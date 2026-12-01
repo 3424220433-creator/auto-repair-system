@@ -1,0 +1,100 @@
+<template>
+  <ToastHost />
+  <RouterView v-if="isPublic" />
+  <div v-else-if="auth.token" class="app-shell">
+    <aside class="sidebar" :class="{ 'sidebar-open': mobileOpen }">
+      <div class="sidebar-brand"><span class="brand-mark">CR</span><div><strong>驰修</strong><small>维修运营管理</small></div></div>
+      <nav class="sidebar-nav" aria-label="主导航">
+        <template v-for="group in visibleGroups" :key="group.label">
+          <p class="nav-section">{{ group.label }}</p>
+          <RouterLink v-for="item in group.items" :key="item.path" :to="item.path" class="nav-link" active-class="active" @click="mobileOpen = false">
+            <span class="nav-symbol">{{ item.symbol }}</span><span>{{ item.title }}</span>
+          </RouterLink>
+        </template>
+      </nav>
+      <div class="sidebar-foot"><span class="status-dot" />数据由后端接口实时提供</div>
+    </aside>
+    <button v-if="mobileOpen" class="sidebar-shade" aria-label="关闭导航" @click="mobileOpen = false" />
+    <div class="app-main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-button" type="button" aria-label="打开导航" @click="mobileOpen = !mobileOpen"><span /><span /><span /></button>
+          <div><p class="topbar-kicker">运营工作台</p><strong>{{ route.meta.title || '驰修管理' }}</strong></div>
+        </div>
+        <div class="user-area">
+          <div class="user-copy"><strong>{{ auth.user?.realName || auth.user?.username }}</strong><span>{{ roleText }}</span></div>
+          <span class="avatar">{{ avatarText }}</span>
+          <button class="button button-small" type="button" :disabled="loggingOut" @click="logout">{{ loggingOut ? '退出中' : '退出' }}</button>
+        </div>
+      </header>
+      <main class="page-content"><RouterView /></main>
+    </div>
+  </div>
+  <div v-else class="boot-screen"><span class="spinner" />正在恢复登录状态</div>
+</template>
+
+<script setup>
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { auth } from './store/auth.js'
+import { post } from './api/client.js'
+import { notify } from './store/toast.js'
+import ToastHost from './components/ToastHost.vue'
+
+const route = useRoute()
+const router = useRouter()
+const mobileOpen = ref(false)
+const loggingOut = ref(false)
+const groups = [
+  { label: '总览', items: [{ path: '/', title: '工作台', symbol: '总' }] },
+  { label: '客户服务', items: [
+    { path: '/vehicles', title: '车辆管理', symbol: '车', permission: 'vehicle:read' },
+    { path: '/appointments', title: '预约管理', symbol: '约', permission: 'appointment:read' },
+    { path: '/work-orders', title: '维修工单', symbol: '修', permission: 'work-order:read' },
+  ] },
+  { label: '维修协同', items: [
+    { path: '/requisitions', title: '领料管理', symbol: '领', permission: 'requisition:read' },
+    { path: '/quality', title: '质检管理', symbol: '检', permission: 'quality:read' },
+    { path: '/settlements', title: '结算管理', symbol: '结', permission: 'settlement:read' },
+  ] },
+  { label: '配件库存', items: [
+    { path: '/parts', title: '配件档案', symbol: '件', permission: 'part:read' },
+    { path: '/inventory', title: '库存流水', symbol: '库', permission: 'inventory:read' },
+  ] },
+  { label: '系统设置', items: [
+    { path: '/users', title: '用户管理', symbol: '用', permission: 'user:read' },
+    { path: '/roles', title: '角色权限', symbol: '权', permission: 'role:read' },
+  ] },
+]
+const visibleGroups = computed(() => groups.map((group) => ({ ...group, items: group.items.filter((item) => !item.permission || auth.can(item.permission)) })).filter((group) => group.items.length))
+const isPublic = computed(() => route.meta.public)
+const roleText = computed(() => auth.user?.roles?.join(' / ') || '当前用户')
+const avatarText = computed(() => (auth.user?.realName || auth.user?.username || '用户').slice(0, 1))
+
+async function logout() {
+  loggingOut.value = true
+  try {
+    await post('/auth/logout')
+    auth.clear()
+    notify('已安全退出登录')
+    await router.replace('/login')
+  } catch (error) {
+    if (auth.token) notify(error.message, 'error')
+  } finally {
+    loggingOut.value = false
+  }
+}
+function expired() {
+  auth.clear()
+  if (!route.meta.public) {
+    notify('登录状态已失效，请重新登录', 'error')
+    router.replace({ path: '/login', query: { redirect: route.fullPath } })
+  }
+}
+watch(() => route.path, () => { mobileOpen.value = false })
+onMounted(() => {
+  window.addEventListener('auth:expired', expired)
+  auth.refresh().catch((error) => { if (auth.token) notify(error.message, 'error') })
+})
+onBeforeUnmount(() => window.removeEventListener('auth:expired', expired))
+</script>

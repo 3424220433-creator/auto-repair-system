@@ -1,0 +1,27 @@
+# Build outputs
+backend/target/
+frontend/dist/
+frontend/node_modules/
+
+# Runtime data
+backend/data/*.db
+backend/data/*.db-*
+*.log
+
+# Local secrets and environment overrides
+.env
+.env.*
+!.env.example
+application-local.yml
+application-local.yaml
+
+# IDE and OS files
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Test and coverage artifacts
+coverage/
+*.exec

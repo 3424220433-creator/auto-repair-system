@@ -1,0 +1,67 @@
+package com.autorepair.service;
+
+import com.autorepair.common.BusinessException;
+import com.autorepair.common.PageResult;
+import com.autorepair.dto.QualityInspectionRequest;
+import com.autorepair.entity.QualityInspection;
+import com.autorepair.entity.WorkOrder;
+import com.autorepair.enums.QualityResult;
+import com.autorepair.enums.WorkOrderStatus;
+import com.autorepair.mapper.QualityInspectionMapper;
+import com.autorepair.security.LoginUser;
+import com.autorepair.security.SecurityUtils;
+import com.autorepair.vo.QualityInspectionResponse;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+@RequiredArgsConstructor
+public class QualityService {
+    private final QualityInspectionMapper qualityMapper;
+    private final WorkOrderService workOrderService;
+
+    public PageResult<QualityInspectionResponse> list(long page, long size, Long orderId) {
+        LoginUser current = SecurityUtils.currentUser();
+        QueryWrapper<QualityInspection> wrapper = new QueryWrapper<>();
+        if (orderId != null) {
+            WorkOrder order = workOrderService.requireOrder(orderId);
+            workOrderService.checkReadAccess(order);
+            wrapper.eq("order_id", orderId);
+        } else if (current.hasRole("OWNER")) {
+            wrapper.inSql("order_id", "SELECT id FROM repair_order WHERE owner_id = " + current.getUserId());
+        } else if (current.hasRole("TECHNICIAN")) {
+            wrapper.inSql("order_id", "SELECT id FROM repair_order WHERE technician_id = " + current.getUserId());
+        }
+        wrapper.orderByDesc("id");
+        Page<QualityInspection> result = qualityMapper.selectPage(new Page<>(page, size), wrapper);
+        List<QualityInspectionResponse> records = result.getRecords().stream()
+                .map(QualityInspectionResponse::from).collect(Collectors.toList());
+        return new PageResult<>(records, result.getTotal(), page, size);
+    }
+
+    @Transactional
+    public QualityInspectionResponse inspect(QualityInspectionRequest request) {
+        WorkOrder order = workOrderService.requireOrder(request.getOrderId());
+        workOrderService.requireStatus(order, WorkOrderStatus.QUALITY_PENDING);
+        QualityInspection inspection = new QualityInspection();
+        inspection.setOrderId(order.getId());
+        inspection.setInspectorId(SecurityUtils.currentUserId());
+        inspection.setResult(request.getResult().name());
+        inspection.setRemark(request.getRemark());
+        qualityMapper.insert(inspection);
+        if (request.getResult() == QualityResult.PASSED) {
+            workOrderService.transition(order, WorkOrderStatus.SETTLEMENT_PENDING,
+                    "QUALITY_PASSED", request.getRemark());
+        } else {
+            workOrderService.transition(order, WorkOrderStatus.REPAIRING,
+                    "QUALITY_FAILED", request.getRemark());
+        }
+        return QualityInspectionResponse.from(inspection);
+    }
+}
