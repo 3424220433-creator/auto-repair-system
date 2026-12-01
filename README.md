@@ -4,17 +4,18 @@
 
 ## 1. 项目简介
 
-系统以维修工单为主线，以配件库存流水和工单状态日志为两条追溯链，解决纸质工单易丢失、配件账实不一致、维修进度难追踪的问题。目标用户包括车主、服务顾问、维修技师、配件管理员、质检员、结算员和系统管理员。
+门店目前用纸质工单记录维修过程，常见问题是工单丢失后查不到维修历史、配件领用和库存对不上、车主无法确认报价和进度。本项目把预约、接车、报价、维修、领料、质检、结算放在同一条工单上，并为每次状态变化和库存变化保留日志。系统按 7 个角色划分操作权限：系统管理员、车主、服务顾问、维修技师、配件管理员、质检员、结算员。
 
 ## 2. 团队与分工
 
-**当前未提供真实成员姓名、学号和人数，因此不能代填或伪造分工。提交前必须由真实成员补全，并确保与 Git 提交记录一致。**
+本项目为 2 人组。下表是后续完善阶段的计划分工，最终贡献比例按 Git 提交统计校准，提交前必须与提交记录一致。
 
 | 姓名 | 学号 | 负责模块 | 主要文件/目录 | 贡献比例 |
 |---|---|---|---|---|
-| 待真实成员填写 | 待真实成员填写 | 待真实成员填写 | 待真实成员填写 | 待真实成员填写 |
+| 苏培恒 | 待补 | 认证与 RBAC、工单状态机、结算与交车、测试与文档 | `backend/src/main/java/com/autorepair/service/AuthService.java`、`WorkOrderService.java`、`SettlementService.java`、`backend/src/test/`、`README.md`、`docs/` | 55%（目标） |
+| 搭档（姓名待补） | 待补 | 车辆与预约、配件与库存、质检、前端联调 | `backend/src/main/java/com/autorepair/service/VehicleService.java`、`AppointmentService.java`、`PartService.java`、`RequisitionService.java`、`QualityService.java`、`frontend/src/views/` | 45%（目标） |
 
-当前代码由 AI 开发代理根据用户确认的需求生成，具体使用记录见 [AI 使用说明与核心 Prompt](docs/prompts.md)。这不能替代学生本人对代码的审查、理解和真实贡献记录。
+搭档需要实际完成后端业务代码和单元测试提交；只做前端或文档不满足任务书对 2 人组的要求。最终贡献比例以 `git shortlog -sn` 和 PR 记录为准。
 
 ## 3. 技术栈
 
@@ -55,7 +56,7 @@ controller/  参数接收、权限注解、统一响应
 service/     认证、归属校验、状态流转、事务和库存一致性
 mapper/      SQL 与数据库访问
 entity/      数据库实体，仅用于服务端内部
- dto/        请求对象与 Bean Validation
+dto/         请求对象与 Bean Validation
 vo/          响应对象，不包含密码
 security/    JWT、当前用户、权限加载
 config/      Security、MyBatis-Plus、OpenAPI、审计字段配置
@@ -88,17 +89,17 @@ sequenceDiagram
 
 RBAC 五表为 `sys_user`、`sys_role`、`sys_permission`、`sys_user_role`、`sys_role_permission`。一个用户可拥有多个角色，权限编码细分到接口操作，例如 `work-order:quote`、`requisition:issue`。
 
-| 角色 | 主要权限范围 |
-|---|---|
-| ADMIN | 全部用户、角色、权限和业务管理权限 |
-| OWNER | 自己的车辆、预约、工单、报价确认/驳回、质检和结算查看 |
-| ADVISOR | 预约受理、接车、检测报价、指派技师、交车 |
-| TECHNICIAN | 分配给自己的工单、维修记录、申请/取消领料、提交质检 |
-| PARTS_MANAGER | 配件档案、入库、发料、退料、库存流水 |
-| INSPECTOR | 工单查看、质检通过或驳回 |
-| CASHIER | 结算单生成、收款、相关工单和质检查看 |
+| 角色 | 权限数 | 关键权限编码 |
+|---|---:|---|
+| ADMIN | 51 | 全部权限 |
+| OWNER | 15 | `vehicle:read/create/update/delete`、`appointment:read/create/update/delete`、`work-order:read/confirm-quote/reject-quote`、`requisition:read`、`quality:read`、`settlement:read`、`work-order-log:read` |
+| ADVISOR | 22 | `user:read`、`vehicle:read/create/update/delete`、`appointment:read/accept/reject/convert`、`work-order:read/create/update/delete/reception/quote/assign/deliver`、`part:read`、`requisition:read`、`quality:read`、`settlement:read`、`work-order-log:read` |
+| TECHNICIAN | 11 | `vehicle:read`、`appointment:read`、`work-order:read/repair/submit-quality`、`part:read`、`requisition:read/create/cancel`、`quality:read`、`work-order-log:read` |
+| PARTS_MANAGER | 12 | `vehicle:read`、`work-order:read`、`part:read/create/update/delete/stock-in`、`requisition:read/issue/return`、`work-order-log:read`、`inventory:read` |
+| INSPECTOR | 6 | `vehicle:read`、`work-order:read`、`requisition:read`、`quality:read/create`、`work-order-log:read` |
+| CASHIER | 8 | `vehicle:read`、`work-order:read`、`requisition:read`、`quality:read`、`settlement:read/create/pay`、`work-order-log:read` |
 
-完整“角色 × 权限”初始化矩阵见 `backend/src/main/resources/data.sql`。权限由 `JwtAuthenticationFilter` 每次请求从数据库重新加载，`@PreAuthorize` 在 Controller 方法上强制执行。归属校验位于 `WorkOrderService`、`VehicleService`、`AppointmentService` 等 Service 中，修改角色权限后无需重启后端。
+公共注册接口默认分配 OWNER。`INSPECTOR` 权限数更少，但属于内部质检岗位，不开放注册；OWNER 是面向外部用户的最低权限业务角色。完整“角色 × 权限”初始化矩阵见 `backend/src/main/resources/data.sql`。权限由 `JwtAuthenticationFilter` 每次请求从数据库重新加载，`@PreAuthorize` 在 Controller 方法上强制执行。归属校验位于 `WorkOrderService`、`VehicleService`、`AppointmentService` 等 Service 中，修改角色权限后无需重启后端。
 
 ## 6. 数据库设计
 
@@ -149,7 +150,7 @@ erDiagram
 - 配件管理员：配件 CRUD、入库、发料、退料、库存流水。
 - 质检员：质检通过或驳回，驳回后返回维修。
 - 结算员：根据维修项目和实际净领料生成结算、确认收款。
-- 通用：服务端分页筛选、参数校验、统一响应、全局异常、操作日志。
+- 通用：服务端分页筛选、参数校验、统一响应、全局异常、工单状态日志。
 
 已知待办和验证边界见本文第 11、15 节，不能把代码存在等同于所有场景已经通过。
 
@@ -251,6 +252,18 @@ cd backend
 - 2026-12-01 升级后实测：打包 jar 在中文路径启动成功（Spring Boot 3.3.5 / Tomcat 10.1.31），`/v3/api-docs` 返回 200，`admin` 登录成功，`/api/auth/me` 返回 51 个权限，无 Token 访问 `/api/work-orders` 返回 401；英文路径下 `spring-boot:run` 4.18 秒启动。
 - 完整业务状态流转由 `RepairBusinessWorkflowIntegrationTest` 真实覆盖，包括报价驳回重报、质检驳回返工、部分退料、重复发料拦截、非法状态跳转和跨车主越权。历史记录中的“结算 74600 分、14 条工单日志、5 条库存流水”和浏览器逐页验证未留存可复核日志或截图，因此不作为独立证据引用。
 
+### 11.1 测试用例清单
+
+| 测试类 | 用例数 | 覆盖内容 |
+|---|---:|---|
+| `AuthAndSecurityIntegrationTest` | 8 | 注册参数校验、重复用户名、登录成功/失败、匿名 401、无权限 403、跨车主越权、退出后旧 Token 失效、畸形 Token |
+| `UserAndRoleIntegrationTest` | 7 | 用户增删改查、禁用用户、管理员自禁用保护、重复/弱密码、角色生命周期、权限变更即时生效、重新分配角色后旧 Token 失效 |
+| `VehicleAndAppointmentIntegrationTest` | 6 | 车辆增删改查与分页筛选、预约创建/修改/取消、预约非法参数、驳回原因、预约转工单、跨车主车辆使用 |
+| `WorkOrderManagementIntegrationTest` | 4 | 工单增删改查/分页/日志/状态限制、报价技师校验与车主确认、技师只能操作自己的工单、非法状态/未知车辆/空报价 |
+| `PartAndInventoryIntegrationTest` | 4 | 配件增删改查、入库与流水筛选、参数校验、禁用配件入库、被库存流水引用的配件删除返回 409 |
+| `RepairBusinessWorkflowIntegrationTest` | 5 | 完整流程（报价驳回重报、返工、净配件结算、收款交车）、库存不足回滚、重复发料拒绝、退料归属校验、待处理领料阻止质检 |
+| **合计** | **34** | 6 个 MockMvc 集成测试类 |
+
 ## 12. 附加分申请
 
 当前不申请附加分。未配置 CI、公网部署、Docker Compose、Redis、WebSocket 或外部系统，不将这些未实现项写为加分成果。
@@ -261,11 +274,13 @@ cd backend
 
 ## 14. AI 使用说明
 
-见 [docs/prompts.md](docs/prompts.md)，其中记录真实用户输入、认证/RBAC/核心业务对应文件和实际验证后修正，不虚构学生人工修改记录。
+本项目在 TraeCode 编程助手辅助下完成。AI 负责后端/前端代码初稿、数据库脚本、测试用例和文档初稿；本人负责需求确认、技术方案取舍、环境配置、运行验收和文档校对。认证、RBAC、工单状态机、库存流水等关键逻辑均已通过自动化测试和真实 HTTP 请求复核。
 
-## 15. 当前真实限制与提交前待办
+使用的核心 Prompt、AI 生成范围、验收内容和已知限制记录在 [docs/prompts.md](docs/prompts.md)。
 
-1. README 分工表仍为占位符，真实成员姓名、学号、负责模块和贡献比例尚未提供；个人简历也未随项目提交。
-2. 当前项目目录没有 `.git`，尚未初始化 Git 仓库，提交次数为 0，因此“30 次提交、跨 3 周、PR Review”均未达标。不得伪造提交记录，需从真实开发过程补足或向教师说明。
-3. 完整业务状态流转已由自动化测试和真实 HTTP 请求验证；本次复核未重新执行浏览器逐页验证，历史浏览器验证也未留存截图或录屏，因此不作为可复核证据。
-4. 提交前每位成员必须能解释自己负责的代码，并根据自己的真实工作补充分工、贡献比例和人工修改说明。
+## 15. 当前限制与提交前待办
+
+1. 分工表目前是后续完善阶段的计划分工，搭档的真实姓名、学号待补；最终贡献比例需按双方实际提交校准。个人简历尚未随项目提交。
+2. Git 已初始化并推送；后续按功能分支和 PR 继续补充提交，提交前核对 30 次提交、跨 3 个不同周和 2 人组 5 个已合并 PR 的要求。
+3. 浏览器逐页验证未留存截图或录屏，因此不作为可复核证据；自动化测试和 HTTP 验证记录见第 11 节。
+4. 提交前每位成员需要能解释自己负责的代码，并按实际工作补充分工和贡献比例。
