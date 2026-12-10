@@ -219,6 +219,22 @@ CREATE TABLE IF NOT EXISTS work_order_log (
     FOREIGN KEY (operator_id) REFERENCES sys_user(id)
 );
 
+CREATE TABLE IF NOT EXISTS sys_audit_log (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    operator_id INTEGER,
+    operator_username TEXT,
+    module TEXT NOT NULL,
+    action TEXT NOT NULL,
+    http_method TEXT NOT NULL,
+    request_uri TEXT NOT NULL,
+    client_ip TEXT,
+    success INTEGER NOT NULL DEFAULT 1,
+    error_message TEXT,
+    duration_ms INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE INDEX IF NOT EXISTS idx_appointment_owner ON appointment(owner_id, status);
 CREATE INDEX IF NOT EXISTS idx_order_owner ON repair_order(owner_id, status);
 CREATE INDEX IF NOT EXISTS idx_order_technician ON repair_order(technician_id, status);
@@ -228,3 +244,4 @@ CREATE INDEX IF NOT EXISTS idx_requisition_item_part ON material_requisition_ite
 CREATE INDEX IF NOT EXISTS idx_inventory_part ON inventory_transaction(part_id, created_at);
 CREATE INDEX IF NOT EXISTS idx_quality_order ON quality_inspection(order_id, created_at);
 CREATE INDEX IF NOT EXISTS idx_work_log_order ON work_order_log(order_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_audit_log_created ON sys_audit_log(created_at, operator_username, module);
