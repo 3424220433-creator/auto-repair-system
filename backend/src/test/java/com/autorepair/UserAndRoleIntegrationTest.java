@@ -171,7 +171,7 @@ class UserAndRoleIntegrationTest extends AbstractIntegrationTest {
                 body("permissionIds", List.of(35, 36)), HttpStatus.OK);
         assertThat(assigned.at("/data/permissionCodes").toString()).contains("part:read", "part:create");
         JsonNode permissions = api(HttpMethod.GET, "/api/permissions", token("admin"), null, HttpStatus.OK);
-        assertThat(permissions.at("/data").size()).isEqualTo(51);
+        assertThat(permissions.at("/data").size()).isEqualTo(52);
 
         JsonNode list = api(HttpMethod.GET, "/api/parts", bearerToken, null, HttpStatus.OK);
         assertThat(list.at("/data/total").asLong()).isEqualTo(2);
