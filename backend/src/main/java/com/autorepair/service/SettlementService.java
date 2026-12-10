@@ -24,6 +24,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -36,6 +37,7 @@ public class SettlementService {
     private final MaterialRequisitionItemMapper requisitionItemMapper;
     private final WorkOrderMapper workOrderMapper;
     private final WorkOrderService workOrderService;
+    private final RedisLockService redisLockService;
 
     public PageResult<SettlementResponse> list(long page, long size, Long orderId, String status) {
         LoginUser current = SecurityUtils.currentUser();
@@ -101,19 +103,21 @@ public class SettlementService {
 
     @Transactional
     public SettlementResponse pay(Long id, PaymentRequest request) {
-        Settlement settlement = requireSettlement(id);
-        if (!SettlementStatus.UNPAID.name().equals(settlement.getStatus())) {
-            throw BusinessException.conflict("结算单已收款，不能重复支付");
+        try (RedisLockService.LockHandle ignored = acquirePayLock(id)) {
+            Settlement settlement = requireSettlement(id);
+            if (!SettlementStatus.UNPAID.name().equals(settlement.getStatus())) {
+                throw BusinessException.conflict("结算单已收款，不能重复支付");
+            }
+            WorkOrder order = workOrderService.requireOrder(settlement.getOrderId());
+            workOrderService.requireStatus(order, WorkOrderStatus.SETTLEMENT_PENDING);
+            settlement.setStatus(SettlementStatus.PAID.name());
+            settlement.setPaymentMethod(request.getPaymentMethod());
+            settlement.setPaidAt(LocalDateTime.now());
+            settlementMapper.updateById(settlement);
+            workOrderService.transition(order, WorkOrderStatus.PENDING_DELIVERY, "PAY",
+                    "结算单 " + settlement.getSettlementNo() + " 已收款，支付方式：" + request.getPaymentMethod());
+            return SettlementResponse.from(settlement);
         }
-        WorkOrder order = workOrderService.requireOrder(settlement.getOrderId());
-        workOrderService.requireStatus(order, WorkOrderStatus.SETTLEMENT_PENDING);
-        settlement.setStatus(SettlementStatus.PAID.name());
-        settlement.setPaymentMethod(request.getPaymentMethod());
-        settlement.setPaidAt(LocalDateTime.now());
-        settlementMapper.updateById(settlement);
-        workOrderService.transition(order, WorkOrderStatus.PENDING_DELIVERY, "PAY",
-                "结算单 " + settlement.getSettlementNo() + " 已收款，支付方式：" + request.getPaymentMethod());
-        return SettlementResponse.from(settlement);
     }
 
     public Settlement requireSettlement(Long id) {
@@ -130,5 +134,14 @@ public class SettlementService {
         } catch (IllegalArgumentException ex) {
             throw BusinessException.badRequest("无效的结算状态");
         }
+    }
+
+    private RedisLockService.LockHandle acquirePayLock(Long id) {
+        RedisLockService.LockHandle handle = redisLockService.tryLock(
+                "lock:settlement:pay:" + id, Duration.ofSeconds(10));
+        if (handle == null) {
+            throw BusinessException.conflict("该结算单正在收款处理中，请稍后重试");
+        }
+        return handle;
     }
 }

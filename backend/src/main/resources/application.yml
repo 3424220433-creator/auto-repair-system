@@ -21,6 +21,14 @@ spring:
       data-locations: classpath:data.sql
       encoding: UTF-8
       continue-on-error: false
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      database: ${REDIS_DATABASE:0}
+      connect-timeout: 500ms
+      timeout: 500ms
   jackson:
     date-format: yyyy-MM-dd HH:mm:ss
     time-zone: Asia/Shanghai
@@ -45,6 +53,10 @@ jwt:
 
 app:
   cors-allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+  redis:
+    enabled: ${REDIS_ENABLED:true}
+  dashboard:
+    cache-ttl-seconds: ${DASHBOARD_CACHE_TTL_SECONDS:30}
 
 springdoc:
   swagger-ui:
