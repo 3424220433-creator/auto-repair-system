@@ -43,6 +43,7 @@ const allShortcuts = [
   { path: '/inventory', title: '库存流水', symbol: '库', description: '追溯每一次库存数量变化', permission: 'inventory:read' },
   { path: '/users', title: '用户管理', symbol: '用', description: '维护用户资料、状态及角色', permission: 'user:read' },
   { path: '/roles', title: '角色权限', symbol: '权', description: '配置角色与后端权限点', permission: 'role:read' },
+  { path: '/audit-logs', title: '审计日志', symbol: '审', description: '追溯登录与核心业务操作记录', permission: 'audit-log:read' },
 ]
 const steps = [
   { title: '预约与接车', text: '车主预约，服务顾问受理后转为工单并确认接车。' },

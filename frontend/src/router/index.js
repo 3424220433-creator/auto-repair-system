@@ -17,6 +17,7 @@ const routes = [
   { path: '/settlements', component: () => import('../views/SettlementsView.vue'), meta: { title: '结算管理', permission: 'settlement:read' } },
   { path: '/users', component: () => import('../views/UsersView.vue'), meta: { title: '用户管理', permission: 'user:read' } },
   { path: '/roles', component: () => import('../views/RolesView.vue'), meta: { title: '角色权限', permission: 'role:read' } },
+  { path: '/audit-logs', component: () => import('../views/AuditLogsView.vue'), meta: { title: '审计日志', permission: 'audit-log:read' } },
   { path: '/403', component: () => import('../views/ForbiddenView.vue'), meta: { title: '无权访问' } },
   { path: '/:pathMatch(.*)*', redirect: '/' },
 ]
