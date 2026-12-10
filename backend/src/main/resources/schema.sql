@@ -47,6 +47,11 @@ CREATE TABLE IF NOT EXISTS sys_role_permission (
     FOREIGN KEY (permission_id) REFERENCES sys_permission(id) ON DELETE CASCADE
 );
 
+CREATE TABLE IF NOT EXISTS sys_seed (
+    seed_key TEXT PRIMARY KEY,
+    applied_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE TABLE IF NOT EXISTS vehicle (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     owner_id INTEGER NOT NULL,
