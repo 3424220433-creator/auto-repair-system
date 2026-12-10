@@ -145,4 +145,41 @@ class WorkOrderManagementIntegrationTest extends AbstractIntegrationTest {
         assertThat(emptyQuoteItems.path("message").asText()).contains("items");
         assertThat(count("SELECT COUNT(*) FROM repair_order")).isZero();
     }
+
+    @Test
+    void multiRoleAccountsGetUnionOfOwnerAndTechnicianScopes() throws Exception {
+        JsonNode multiUser = api(HttpMethod.POST, "/api/users", token("admin"),
+                body("username", "owner_technician", "password", "Passw0rd", "realName", "多角色技师",
+                        "roleIds", List.of(2, 4)), HttpStatus.OK);
+        long multiUserId = multiUser.at("/data/id").asLong();
+        String multiToken = login("owner_technician", "Passw0rd");
+
+        JsonNode vehicle = api(HttpMethod.POST, "/api/vehicles", multiToken,
+                body("plateNumber", "沪MULTI01", "vin", "VINMULTI0000000001", "brand", "测试品牌",
+                        "model", "测试车型", "modelYear", 2024, "mileage", 1000), HttpStatus.OK);
+        long multiVehicleId = vehicle.at("/data/id").asLong();
+
+        JsonNode ownOrder = api(HttpMethod.POST, "/api/work-orders", token("advisor"),
+                body("vehicleId", multiVehicleId, "problemDescription", "多角色自有车工单"), HttpStatus.OK);
+        long ownOrderId = ownOrder.at("/data/id").asLong();
+        JsonNode assignedOrder = api(HttpMethod.POST, "/api/work-orders", token("advisor"),
+                body("vehicleId", 1, "problemDescription", "多角色被指派工单", "technicianId", multiUserId),
+                HttpStatus.OK);
+        long assignedOrderId = assignedOrder.at("/data/id").asLong();
+
+        JsonNode list = api(HttpMethod.GET, "/api/work-orders?page=1&size=10", multiToken, null, HttpStatus.OK);
+        assertThat(list.at("/data/total").asLong()).isEqualTo(2);
+        assertThat(list.at("/data/records/0/id").asLong()).isIn(ownOrderId, assignedOrderId);
+        assertThat(list.at("/data/records/1/id").asLong()).isIn(ownOrderId, assignedOrderId);
+        api(HttpMethod.GET, "/api/work-orders/" + assignedOrderId, multiToken, null, HttpStatus.OK);
+
+        JsonNode adminOwner = api(HttpMethod.POST, "/api/users", token("admin"),
+                body("username", "admin_owner", "password", "Passw0rd", "realName", "管理员兼车主",
+                        "roleIds", List.of(1, 2)), HttpStatus.OK);
+        assertThat(adminOwner.at("/data/roleCodes").toString()).contains("ADMIN", "OWNER");
+        String adminOwnerToken = login("admin_owner", "Passw0rd");
+        JsonNode adminList = api(HttpMethod.GET, "/api/work-orders?page=1&size=10", adminOwnerToken, null,
+                HttpStatus.OK);
+        assertThat(adminList.at("/data/total").asLong()).isEqualTo(2);
+    }
 }
