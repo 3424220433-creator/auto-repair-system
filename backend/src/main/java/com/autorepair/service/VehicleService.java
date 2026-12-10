@@ -27,7 +27,9 @@ public class VehicleService {
     public PageResult<VehicleResponse> list(long page, long size, String plateNumber) {
         LoginUser current = SecurityUtils.currentUser();
         QueryWrapper<Vehicle> wrapper = new QueryWrapper<>();
-        if (current.hasRole("OWNER")) {
+        boolean staffView = current.hasAnyRole("ADMIN", "ADVISOR", "TECHNICIAN",
+                "PARTS_MANAGER", "INSPECTOR", "CASHIER");
+        if (!staffView && current.hasRole("OWNER")) {
             wrapper.eq("owner_id", current.getUserId());
         }
         if (StringUtils.hasText(plateNumber)) {
@@ -47,7 +49,8 @@ public class VehicleService {
 
     public VehicleResponse create(VehicleRequest request) {
         LoginUser current = SecurityUtils.currentUser();
-        Long ownerId = current.hasRole("OWNER") ? current.getUserId() : request.getOwnerId();
+        Long ownerId = current.hasRole("OWNER") && !current.hasAnyRole("ADMIN", "ADVISOR")
+                ? current.getUserId() : request.getOwnerId();
         if (ownerId == null) {
             throw BusinessException.badRequest("车主ID不能为空");
         }
@@ -65,7 +68,7 @@ public class VehicleService {
     public VehicleResponse update(Long id, VehicleRequest request) {
         Vehicle vehicle = requireVehicle(id);
         checkOwnership(vehicle);
-        if (!SecurityUtils.currentUser().hasRole("OWNER") && request.getOwnerId() != null
+        if (SecurityUtils.currentUser().hasAnyRole("ADMIN", "ADVISOR") && request.getOwnerId() != null
                 && !vehicle.getOwnerId().equals(request.getOwnerId())) {
             userService.requireUser(request.getOwnerId());
             vehicle.setOwnerId(request.getOwnerId());
@@ -91,6 +94,10 @@ public class VehicleService {
 
     public void checkOwnership(Vehicle vehicle) {
         LoginUser current = SecurityUtils.currentUser();
+        if (current.hasAnyRole("ADMIN", "ADVISOR", "TECHNICIAN",
+                "PARTS_MANAGER", "INSPECTOR", "CASHIER")) {
+            return;
+        }
         if (current.hasRole("OWNER") && !current.getUserId().equals(vehicle.getOwnerId())) {
             throw BusinessException.forbidden("不能访问其他车主的车辆");
         }

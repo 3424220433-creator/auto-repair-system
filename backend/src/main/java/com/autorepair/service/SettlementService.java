@@ -44,8 +44,15 @@ public class SettlementService {
             WorkOrder order = workOrderService.requireOrder(orderId);
             workOrderService.checkReadAccess(order);
             wrapper.eq("order_id", orderId);
-        } else if (current.hasRole("OWNER")) {
-            wrapper.inSql("order_id", "SELECT id FROM repair_order WHERE owner_id = " + current.getUserId());
+        } else {
+            List<Long> visibleOrderIds = workOrderService.visibleOrderIds(current);
+            if (visibleOrderIds != null) {
+                if (visibleOrderIds.isEmpty()) {
+                    wrapper.apply("1 = 0");
+                } else {
+                    wrapper.in("order_id", visibleOrderIds);
+                }
+            }
         }
         if (StringUtils.hasText(status)) {
             wrapper.eq("status", parseStatus(status));
