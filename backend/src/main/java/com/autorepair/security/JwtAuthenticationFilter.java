@@ -35,6 +35,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         try {
             String token = authorization.substring(7);
             Jws<Claims> claims = jwtService.parseToken(token);
+            String tokenType = claims.getBody().get("tokenType", String.class);
+            if (JwtService.TOKEN_TYPE_REFRESH.equals(tokenType)) {
+                SecurityResponseWriter.write(response, 401, "请使用访问凭证调用接口");
+                return;
+            }
             Long userId = Long.valueOf(claims.getBody().getSubject());
             Integer tokenVersion = claims.getBody().get("tokenVersion", Integer.class);
             loginUser = loginUserService.loadByUserId(userId);
