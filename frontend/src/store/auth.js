@@ -12,6 +12,7 @@ function storedUser() {
 
 export const auth = reactive({
   token: localStorage.getItem('autorepair.token'),
+  refreshToken: localStorage.getItem('autorepair.refreshToken'),
   user: storedUser(),
   ready: false,
   can(permission) {
@@ -22,8 +23,14 @@ export const auth = reactive({
   },
   setSession(data) {
     this.token = data.token
+    this.refreshToken = data.refreshToken || null
     this.user = data.user
     localStorage.setItem('autorepair.token', data.token)
+    if (data.refreshToken) {
+      localStorage.setItem('autorepair.refreshToken', data.refreshToken)
+    } else {
+      localStorage.removeItem('autorepair.refreshToken')
+    }
     localStorage.setItem('autorepair.user', JSON.stringify(data.user))
   },
   setUser(user) {
@@ -32,8 +39,10 @@ export const auth = reactive({
   },
   clear() {
     this.token = null
+    this.refreshToken = null
     this.user = null
     localStorage.removeItem('autorepair.token')
+    localStorage.removeItem('autorepair.refreshToken')
     localStorage.removeItem('autorepair.user')
   },
   async login(credentials) {
@@ -52,4 +61,10 @@ export const auth = reactive({
       this.ready = true
     }
   },
+})
+
+window.addEventListener('auth:refreshed', (event) => {
+  if (event.detail?.token) {
+    auth.setSession(event.detail)
+  }
 })

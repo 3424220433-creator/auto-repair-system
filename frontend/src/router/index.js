@@ -5,6 +5,7 @@ const routes = [
   { path: '/login', component: () => import('../views/LoginView.vue'), meta: { public: true } },
   { path: '/register', component: () => import('../views/RegisterView.vue'), meta: { public: true } },
   { path: '/', component: () => import('../views/DashboardView.vue'), meta: { title: '工作台' } },
+  { path: '/profile', component: () => import('../views/ProfileView.vue'), meta: { title: '个人中心' } },
   { path: '/vehicles', component: () => import('../views/VehiclesView.vue'), meta: { title: '车辆管理', permission: 'vehicle:read' } },
   { path: '/appointments', component: () => import('../views/AppointmentsView.vue'), meta: { title: '预约管理', permission: 'appointment:read' } },
   { path: '/work-orders', component: () => import('../views/WorkOrdersView.vue'), meta: { title: '维修工单', permission: 'work-order:read' } },
