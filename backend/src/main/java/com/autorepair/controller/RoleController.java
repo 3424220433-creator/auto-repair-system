@@ -1,6 +1,7 @@
 package com.autorepair.controller;
 
 import com.autorepair.common.ApiResponse;
+import com.autorepair.common.AuditLog;
 import com.autorepair.dto.PermissionIdsRequest;
 import com.autorepair.dto.RoleRequest;
 import com.autorepair.service.RoleService;
@@ -51,6 +52,7 @@ public class RoleController {
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAuthority('role:delete')")
+    @AuditLog(module = "角色权限", action = "删除角色")
     public ApiResponse<Void> delete(@PathVariable Long id) {
         roleService.delete(id);
         return ApiResponse.ok();
@@ -58,6 +60,7 @@ public class RoleController {
 
     @PutMapping("/{id}/permissions")
     @PreAuthorize("hasAuthority('role:assign-permission')")
+    @AuditLog(module = "角色权限", action = "分配角色权限")
     public ApiResponse<RoleResponse> assignPermissions(@PathVariable Long id,
                                                         @Valid @RequestBody PermissionIdsRequest request) {
         return ApiResponse.ok(roleService.assignPermissions(id, request));

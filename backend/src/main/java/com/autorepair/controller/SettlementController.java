@@ -1,6 +1,7 @@
 package com.autorepair.controller;
 
 import com.autorepair.common.ApiResponse;
+import com.autorepair.common.AuditLog;
 import com.autorepair.common.PageResult;
 import com.autorepair.dto.PaymentRequest;
 import com.autorepair.dto.SettlementCreateRequest;
@@ -52,6 +53,7 @@ public class SettlementController {
 
     @PostMapping("/{id}/pay")
     @PreAuthorize("hasAuthority('settlement:pay')")
+    @AuditLog(module = "结算收款", action = "确认收款")
     public ApiResponse<SettlementResponse> pay(@PathVariable Long id, @Valid @RequestBody PaymentRequest request) {
         return ApiResponse.ok(settlementService.pay(id, request));
     }

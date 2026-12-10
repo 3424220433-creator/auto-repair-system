@@ -1,6 +1,7 @@
 package com.autorepair.controller;
 
 import com.autorepair.common.ApiResponse;
+import com.autorepair.common.AuditLog;
 import com.autorepair.common.PageResult;
 import com.autorepair.dto.RoleIdsRequest;
 import com.autorepair.dto.UserCreateRequest;
@@ -50,6 +51,7 @@ public class UserController {
 
     @PostMapping
     @PreAuthorize("hasAuthority('user:create')")
+    @AuditLog(module = "用户管理", action = "创建用户")
     public ApiResponse<UserResponse> create(@Valid @RequestBody UserCreateRequest request) {
         return ApiResponse.ok(userService.create(request));
     }
@@ -62,6 +64,7 @@ public class UserController {
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAuthority('user:delete')")
+    @AuditLog(module = "用户管理", action = "删除用户")
     public ApiResponse<Void> delete(@PathVariable Long id) {
         userService.delete(id);
         return ApiResponse.ok();
@@ -69,12 +72,14 @@ public class UserController {
 
     @PutMapping("/{id}/roles")
     @PreAuthorize("hasAuthority('user:assign-role')")
+    @AuditLog(module = "用户管理", action = "分配用户角色")
     public ApiResponse<UserResponse> assignRoles(@PathVariable Long id, @Valid @RequestBody RoleIdsRequest request) {
         return ApiResponse.ok(userService.assignRoles(id, request));
     }
 
     @PutMapping("/{id}/status")
     @PreAuthorize("hasAuthority('user:status')")
+    @AuditLog(module = "用户管理", action = "变更用户状态")
     public ApiResponse<UserResponse> changeStatus(@PathVariable Long id, @Valid @RequestBody UserStatusRequest request) {
         return ApiResponse.ok(userService.changeStatus(id, request));
     }

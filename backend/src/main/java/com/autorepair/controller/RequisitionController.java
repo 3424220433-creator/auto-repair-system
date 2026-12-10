@@ -1,6 +1,7 @@
 package com.autorepair.controller;
 
 import com.autorepair.common.ApiResponse;
+import com.autorepair.common.AuditLog;
 import com.autorepair.common.PageResult;
 import com.autorepair.dto.RequisitionCreateRequest;
 import com.autorepair.dto.RequisitionReturnRequest;
@@ -58,12 +59,14 @@ public class RequisitionController {
 
     @PostMapping("/{id}/issue")
     @PreAuthorize("hasAuthority('requisition:issue')")
+    @AuditLog(module = "配件领料", action = "确认发料")
     public ApiResponse<RequisitionResponse> issue(@PathVariable Long id) {
         return ApiResponse.ok(requisitionService.issue(id));
     }
 
     @PostMapping("/{id}/return")
     @PreAuthorize("hasAuthority('requisition:return')")
+    @AuditLog(module = "配件领料", action = "配件退料")
     public ApiResponse<RequisitionResponse> returnParts(@PathVariable Long id,
                                                          @Valid @RequestBody RequisitionReturnRequest request) {
         return ApiResponse.ok(requisitionService.returnParts(id, request));
