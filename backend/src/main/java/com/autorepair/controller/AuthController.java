@@ -8,6 +8,7 @@ import com.autorepair.dto.RefreshTokenRequest;
 import com.autorepair.dto.RegisterRequest;
 import com.autorepair.service.AuthService;
 import com.autorepair.vo.AuthResponse;
+import com.autorepair.vo.CaptchaResponse;
 import com.autorepair.vo.CurrentUserResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -23,6 +24,12 @@ import jakarta.validation.Valid;
 @RequiredArgsConstructor
 public class AuthController {
     private final AuthService authService;
+
+    @GetMapping("/captcha")
+    @RateLimit(windowSeconds = 60, maxRequests = 60, keyPrefix = "auth:captcha")
+    public ApiResponse<CaptchaResponse> captcha() {
+        return ApiResponse.ok(authService.captcha());
+    }
 
     @PostMapping("/register")
     @AuditLog(module = "认证", action = "用户注册")

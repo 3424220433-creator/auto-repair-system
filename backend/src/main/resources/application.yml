@@ -86,6 +86,9 @@ app:
     from: ${MAIL_FROM:no-reply@auto-repair.local}
     subject-prefix: ${MAIL_SUBJECT_PREFIX:[驰修]}
     notify-to: ${MAIL_NOTIFY_TO:}
+  security:
+    captcha-required: ${CAPTCHA_REQUIRED:true}
+    captcha-ttl-seconds: ${CAPTCHA_TTL_SECONDS:180}
 
 springdoc:
   swagger-ui:

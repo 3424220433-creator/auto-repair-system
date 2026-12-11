@@ -17,12 +17,15 @@ import com.autorepair.security.LoginUserService;
 import com.autorepair.security.RefreshTokenService;
 import com.autorepair.security.SecurityUtils;
 import com.autorepair.vo.AuthResponse;
+import com.autorepair.vo.CaptchaResponse;
 import com.autorepair.vo.CurrentUserResponse;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.util.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -43,6 +46,9 @@ public class AuthService {
     private final LoginUserService loginUserService;
     private final LoginAttemptService loginAttemptService;
     private final RefreshTokenService refreshTokenService;
+    private final CaptchaService captchaService;
+    @Value("${app.security.captcha-required:true}")
+    private boolean captchaRequired = true;
 
     @Transactional
     public CurrentUserResponse register(RegisterRequest request) {
@@ -67,8 +73,15 @@ public class AuthService {
         return CurrentUserResponse.from(toLoginUser(user));
     }
 
+    public CaptchaResponse captcha() {
+        return captchaService.generate();
+    }
+
     public AuthResponse login(LoginRequest request) {
         loginAttemptService.checkNotLocked(request.getUsername());
+        if (captchaRequired || StringUtils.hasText(request.getCaptchaId()) || StringUtils.hasText(request.getCaptchaCode())) {
+            captchaService.verify(request.getCaptchaId(), request.getCaptchaCode());
+        }
         User user = userMapper.findByUsername(request.getUsername());
         if (user == null || !Boolean.TRUE.equals(user.getEnabled())
                 || !passwordEncoder.matches(request.getPassword(), user.getPasswordHash())) {
