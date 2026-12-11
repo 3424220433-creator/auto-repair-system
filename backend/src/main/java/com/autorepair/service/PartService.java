@@ -28,6 +28,7 @@ import java.util.stream.Collectors;
 public class PartService {
     private final PartMapper partMapper;
     private final InventoryTransactionMapper inventoryTransactionMapper;
+    private final ReferenceLookupService referenceLookupService;
 
     public PageResult<PartResponse> list(long page, long size, String keyword, Boolean enabled) {
         QueryWrapper<Part> wrapper = new QueryWrapper<>();
@@ -99,8 +100,7 @@ public class PartService {
         }
         wrapper.orderByDesc("id");
         Page<InventoryTransaction> result = inventoryTransactionMapper.selectPage(new Page<>(page, size), wrapper);
-        List<InventoryTransactionResponse> records = result.getRecords().stream()
-                .map(InventoryTransactionResponse::from).collect(Collectors.toList());
+        List<InventoryTransactionResponse> records = referenceLookupService.enrichInventoryTransactions(result.getRecords());
         return new PageResult<>(records, result.getTotal(), page, size);
     }
 

@@ -13,9 +13,14 @@ public class WorkOrderResponse {
     private String orderNo;
     private Long appointmentId;
     private Long ownerId;
+    private String ownerName;
     private Long vehicleId;
+    private String plateNumber;
+    private String vehicleModel;
     private Long advisorId;
+    private String advisorName;
     private Long technicianId;
+    private String technicianName;
     private String status;
     private String problemDescription;
     private String inspectionResult;
@@ -26,9 +31,11 @@ public class WorkOrderResponse {
     private LocalDateTime updatedAt;
 
     public static WorkOrderResponse from(WorkOrder o) {
-        return new WorkOrderResponse(o.getId(), o.getOrderNo(), o.getAppointmentId(), o.getOwnerId(),
-                o.getVehicleId(), o.getAdvisorId(), o.getTechnicianId(), o.getStatus(), o.getProblemDescription(),
-                o.getInspectionResult(), o.getQuoteTotalCents(), o.getActualTotalCents(), o.getQuoteConfirmedAt(),
+        return new WorkOrderResponse(o.getId(), o.getOrderNo(), o.getAppointmentId(),
+                o.getOwnerId(), null, o.getVehicleId(), null, null,
+                o.getAdvisorId(), null, o.getTechnicianId(), null,
+                o.getStatus(), o.getProblemDescription(), o.getInspectionResult(),
+                o.getQuoteTotalCents(), o.getActualTotalCents(), o.getQuoteConfirmedAt(),
                 o.getCreatedAt(), o.getUpdatedAt());
     }
 }
