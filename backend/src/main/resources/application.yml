@@ -34,6 +34,10 @@ spring:
     time-zone: Asia/Shanghai
     serialization:
       write-dates-as-timestamps: false
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 12MB
 
 mybatis-plus:
   configuration:
@@ -57,6 +61,13 @@ app:
     enabled: ${REDIS_ENABLED:true}
   dashboard:
     cache-ttl-seconds: ${DASHBOARD_CACHE_TTL_SECONDS:30}
+  minio:
+    enabled: ${MINIO_ENABLED:false}
+    endpoint: ${MINIO_ENDPOINT:http://localhost:9000}
+    access-key: ${MINIO_ACCESS_KEY:}
+    secret-key: ${MINIO_SECRET_KEY:}
+    bucket: ${MINIO_BUCKET:auto-repair}
+    presign-expiry-seconds: ${MINIO_PRESIGN_EXPIRY_SECONDS:900}
   verification:
     expiry-hours: ${VERIFICATION_EXPIRY_HOURS:72}
 

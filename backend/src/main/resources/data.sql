@@ -149,6 +149,19 @@ WHERE p.code = 'dashboard:read'
 INSERT OR IGNORE INTO sys_seed (seed_key, applied_at)
 VALUES ('dashboard-v1', datetime('now'));
 
+-- 附件权限使用独立种子键，保证已初始化过的数据库也能补发该权限
+INSERT OR IGNORE INTO sys_permission (code, name, description) VALUES
+('work-order:attachment', '管理工单附件', '上传、预览和删除维修工单的图片与 PDF 附件');
+
+INSERT OR IGNORE INTO sys_role_permission (role_id, permission_id)
+SELECT r.id, p.id FROM sys_role r, sys_permission p
+WHERE p.code = 'work-order:attachment'
+  AND r.code IN ('ADMIN', 'ADVISOR', 'TECHNICIAN')
+  AND NOT EXISTS (SELECT 1 FROM sys_seed WHERE seed_key = 'attachment-v1');
+
+INSERT OR IGNORE INTO sys_seed (seed_key, applied_at)
+VALUES ('attachment-v1', datetime('now'));
+
 -- 预约核销权限使用独立种子键，保证已初始化过的数据库也能补发该权限
 INSERT OR IGNORE INTO sys_permission (code, name, description) VALUES
 ('verification:issue', '生成核销码', '为预约生成到店核销二维码'),
