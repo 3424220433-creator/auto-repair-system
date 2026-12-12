@@ -38,6 +38,15 @@ public class LoginUser implements UserDetails {
     public Set<String> getPermissions() { return permissions; }
     public boolean hasRole(String role) { return roles.contains(role); }
 
+    public boolean hasAnyRole(String... roleCodes) {
+        for (String roleCode : roleCodes) {
+            if (roles.contains(roleCode)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         Set<GrantedAuthority> authorities = new HashSet<>();

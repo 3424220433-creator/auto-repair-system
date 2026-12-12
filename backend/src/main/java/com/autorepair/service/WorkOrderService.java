@@ -60,11 +60,7 @@ public class WorkOrderService {
     public PageResult<WorkOrderResponse> list(long page, long size, String status, String keyword) {
         LoginUser current = SecurityUtils.currentUser();
         QueryWrapper<WorkOrder> wrapper = new QueryWrapper<>();
-        if (current.hasRole("OWNER")) {
-            wrapper.eq("owner_id", current.getUserId());
-        } else if (current.hasRole("TECHNICIAN")) {
-            wrapper.eq("technician_id", current.getUserId());
-        }
+        applyDataScope(wrapper, current);
         if (StringUtils.hasText(status)) {
             wrapper.eq("status", parseStatus(status));
         }
@@ -259,12 +255,52 @@ public class WorkOrderService {
 
     public void checkReadAccess(WorkOrder order) {
         LoginUser current = SecurityUtils.currentUser();
-        if (current.hasRole("OWNER") && !current.getUserId().equals(order.getOwnerId())) {
+        if (current.hasAnyRole("ADMIN", "ADVISOR", "INSPECTOR", "CASHIER", "PARTS_MANAGER")) {
+            return;
+        }
+        boolean ownerRole = current.hasRole("OWNER");
+        boolean technicianRole = current.hasRole("TECHNICIAN");
+        if (!ownerRole && !technicianRole) {
+            return;
+        }
+        boolean owner = ownerRole && current.getUserId().equals(order.getOwnerId());
+        boolean technician = technicianRole && current.getUserId().equals(order.getTechnicianId());
+        if (!owner && !technician) {
+            if (technicianRole && !ownerRole) {
+                throw BusinessException.forbidden("不能访问未分配给自己的工单");
+            }
             throw BusinessException.forbidden("不能访问其他车主的工单");
         }
-        if (current.hasRole("TECHNICIAN") && !current.getUserId().equals(order.getTechnicianId())) {
-            throw BusinessException.forbidden("不能访问未分配给自己的工单");
+    }
+
+    private void applyDataScope(QueryWrapper<WorkOrder> wrapper, LoginUser current) {
+        if (current.hasAnyRole("ADMIN", "ADVISOR", "INSPECTOR", "CASHIER", "PARTS_MANAGER")) {
+            return;
         }
+        boolean owner = current.hasRole("OWNER");
+        boolean technician = current.hasRole("TECHNICIAN");
+        if (owner && technician) {
+            wrapper.and(w -> w.eq("owner_id", current.getUserId())
+                    .or().eq("technician_id", current.getUserId()));
+        } else if (owner) {
+            wrapper.eq("owner_id", current.getUserId());
+        } else if (technician) {
+            wrapper.eq("technician_id", current.getUserId());
+        }
+    }
+
+    public List<Long> visibleOrderIds(LoginUser current) {
+        boolean restricted = !current.hasAnyRole("ADMIN", "ADVISOR", "INSPECTOR", "CASHIER", "PARTS_MANAGER")
+                && (current.hasRole("OWNER") || current.hasRole("TECHNICIAN"));
+        if (!restricted) {
+            return null;
+        }
+        QueryWrapper<WorkOrder> wrapper = new QueryWrapper<>();
+        wrapper.select("id");
+        applyDataScope(wrapper, current);
+        return workOrderMapper.selectList(wrapper).stream()
+                .map(WorkOrder::getId)
+                .collect(Collectors.toList());
     }
 
     public void checkAssignedTechnician(WorkOrder order) {

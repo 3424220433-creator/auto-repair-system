@@ -101,9 +101,12 @@ public class RoleService {
     }
 
     private RoleResponse toResponse(Role role) {
-        List<Permission> permissions = permissionMapper.selectList(new QueryWrapper<Permission>()
-                .inSql("id", "SELECT permission_id FROM sys_role_permission WHERE role_id = " + role.getId())
-                .orderByAsc("code"));
+        List<Long> permissionIds = rolePermissionMapper.selectList(
+                        new QueryWrapper<RolePermission>().eq("role_id", role.getId()))
+                .stream().map(RolePermission::getPermissionId).collect(Collectors.toList());
+        List<Permission> permissions = permissionIds.isEmpty() ? List.of()
+                : permissionMapper.selectList(new QueryWrapper<Permission>()
+                        .in("id", permissionIds).orderByAsc("code"));
         return RoleResponse.from(role, permissions);
     }
 

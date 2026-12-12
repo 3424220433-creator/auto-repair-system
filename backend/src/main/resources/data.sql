@@ -74,8 +74,14 @@ INSERT OR IGNORE INTO sys_permission (id, code, name, description) VALUES
 INSERT OR IGNORE INTO sys_user_role (user_id, role_id) VALUES
 (1, 1), (2, 2), (3, 3), (4, 4), (5, 5), (6, 6), (7, 7);
 
+-- 角色权限只在首次初始化时写入；之后管理端修改的权限不会被重启覆盖
+INSERT OR IGNORE INTO sys_seed (seed_key, applied_at)
+SELECT 'rbac-v1', datetime('now')
+WHERE EXISTS (SELECT 1 FROM sys_role_permission);
+
 INSERT OR IGNORE INTO sys_role_permission (role_id, permission_id)
-SELECT 1, id FROM sys_permission;
+SELECT 1, id FROM sys_permission
+WHERE NOT EXISTS (SELECT 1 FROM sys_seed WHERE seed_key = 'rbac-v1');
 
 INSERT OR IGNORE INTO sys_role_permission (role_id, permission_id)
 SELECT 2, id FROM sys_permission WHERE code IN (
@@ -83,7 +89,8 @@ SELECT 2, id FROM sys_permission WHERE code IN (
 'appointment:read', 'appointment:create', 'appointment:update', 'appointment:delete',
 'work-order:read', 'work-order:confirm-quote', 'work-order:reject-quote',
 'requisition:read', 'quality:read', 'settlement:read', 'work-order-log:read'
-);
+)
+AND NOT EXISTS (SELECT 1 FROM sys_seed WHERE seed_key = 'rbac-v1');
 
 INSERT OR IGNORE INTO sys_role_permission (role_id, permission_id)
 SELECT 3, id FROM sys_permission WHERE code IN (
@@ -92,33 +99,41 @@ SELECT 3, id FROM sys_permission WHERE code IN (
 'work-order:read', 'work-order:create', 'work-order:update', 'work-order:delete',
 'work-order:reception', 'work-order:quote', 'work-order:assign', 'work-order:deliver',
 'part:read', 'requisition:read', 'quality:read', 'settlement:read', 'work-order-log:read'
-);
+)
+AND NOT EXISTS (SELECT 1 FROM sys_seed WHERE seed_key = 'rbac-v1');
 
 INSERT OR IGNORE INTO sys_role_permission (role_id, permission_id)
 SELECT 4, id FROM sys_permission WHERE code IN (
 'vehicle:read', 'appointment:read', 'work-order:read', 'work-order:repair',
 'work-order:submit-quality', 'part:read', 'requisition:read', 'requisition:create',
 'requisition:cancel', 'quality:read', 'work-order-log:read'
-);
+)
+AND NOT EXISTS (SELECT 1 FROM sys_seed WHERE seed_key = 'rbac-v1');
 
 INSERT OR IGNORE INTO sys_role_permission (role_id, permission_id)
 SELECT 5, id FROM sys_permission WHERE code IN (
 'vehicle:read', 'work-order:read', 'part:read', 'part:create', 'part:update', 'part:delete',
 'part:stock-in', 'requisition:read', 'requisition:issue', 'requisition:return',
 'work-order-log:read', 'inventory:read'
-);
+)
+AND NOT EXISTS (SELECT 1 FROM sys_seed WHERE seed_key = 'rbac-v1');
 
 INSERT OR IGNORE INTO sys_role_permission (role_id, permission_id)
 SELECT 6, id FROM sys_permission WHERE code IN (
 'vehicle:read', 'work-order:read', 'requisition:read', 'quality:read', 'quality:create',
 'work-order-log:read'
-);
+)
+AND NOT EXISTS (SELECT 1 FROM sys_seed WHERE seed_key = 'rbac-v1');
 
 INSERT OR IGNORE INTO sys_role_permission (role_id, permission_id)
 SELECT 7, id FROM sys_permission WHERE code IN (
 'vehicle:read', 'work-order:read', 'requisition:read', 'quality:read',
 'settlement:read', 'settlement:create', 'settlement:pay', 'work-order-log:read'
-);
+)
+AND NOT EXISTS (SELECT 1 FROM sys_seed WHERE seed_key = 'rbac-v1');
+
+INSERT OR IGNORE INTO sys_seed (seed_key, applied_at)
+VALUES ('rbac-v1', datetime('now'));
 
 INSERT OR IGNORE INTO vehicle (id, owner_id, plate_number, vin, brand, model, model_year, mileage) VALUES
 (1, 2, '沪DEMO01', 'DEMO0000000000001', '演示品牌', '演示车型', 2022, 28000);

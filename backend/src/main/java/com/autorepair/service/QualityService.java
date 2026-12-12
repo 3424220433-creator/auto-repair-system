@@ -33,10 +33,15 @@ public class QualityService {
             WorkOrder order = workOrderService.requireOrder(orderId);
             workOrderService.checkReadAccess(order);
             wrapper.eq("order_id", orderId);
-        } else if (current.hasRole("OWNER")) {
-            wrapper.inSql("order_id", "SELECT id FROM repair_order WHERE owner_id = " + current.getUserId());
-        } else if (current.hasRole("TECHNICIAN")) {
-            wrapper.inSql("order_id", "SELECT id FROM repair_order WHERE technician_id = " + current.getUserId());
+        } else {
+            List<Long> visibleOrderIds = workOrderService.visibleOrderIds(current);
+            if (visibleOrderIds != null) {
+                if (visibleOrderIds.isEmpty()) {
+                    wrapper.apply("1 = 0");
+                } else {
+                    wrapper.in("order_id", visibleOrderIds);
+                }
+            }
         }
         wrapper.orderByDesc("id");
         Page<QualityInspection> result = qualityMapper.selectPage(new Page<>(page, size), wrapper);

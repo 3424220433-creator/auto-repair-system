@@ -36,7 +36,8 @@ public class AppointmentService {
     public PageResult<AppointmentResponse> list(long page, long size, String status) {
         LoginUser current = SecurityUtils.currentUser();
         QueryWrapper<Appointment> wrapper = new QueryWrapper<>();
-        if (current.hasRole("OWNER")) {
+        boolean staffView = current.hasAnyRole("ADMIN", "ADVISOR", "TECHNICIAN");
+        if (!staffView && current.hasRole("OWNER")) {
             wrapper.eq("owner_id", current.getUserId());
         }
         if (StringUtils.hasText(status)) {
@@ -146,6 +147,9 @@ public class AppointmentService {
 
     private void checkReadAccess(Appointment appointment) {
         LoginUser current = SecurityUtils.currentUser();
+        if (current.hasAnyRole("ADMIN", "ADVISOR", "TECHNICIAN")) {
+            return;
+        }
         if (current.hasRole("OWNER") && !current.getUserId().equals(appointment.getOwnerId())) {
             throw BusinessException.forbidden("不能访问其他车主的预约");
         }
