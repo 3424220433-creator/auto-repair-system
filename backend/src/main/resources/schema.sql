@@ -265,3 +265,19 @@ CREATE INDEX IF NOT EXISTS idx_quality_order ON quality_inspection(order_id, cre
 CREATE INDEX IF NOT EXISTS idx_work_log_order ON work_order_log(order_id, created_at);
 CREATE INDEX IF NOT EXISTS idx_audit_log_created ON sys_audit_log(created_at, operator_username, module);
 CREATE INDEX IF NOT EXISTS idx_attachment_order ON work_order_attachment(order_id, created_at);
+
+CREATE TABLE IF NOT EXISTS verification_code (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    biz_type TEXT NOT NULL,
+    biz_id INTEGER NOT NULL,
+    code TEXT NOT NULL UNIQUE,
+    status TEXT NOT NULL,
+    expire_at TEXT,
+    used_at TEXT,
+    used_by INTEGER,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (used_by) REFERENCES sys_user(id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_verification_biz ON verification_code(biz_type, biz_id, status);

@@ -68,6 +68,8 @@ app:
     secret-key: ${MINIO_SECRET_KEY:}
     bucket: ${MINIO_BUCKET:auto-repair}
     presign-expiry-seconds: ${MINIO_PRESIGN_EXPIRY_SECONDS:900}
+  verification:
+    expiry-hours: ${VERIFICATION_EXPIRY_HOURS:72}
 
 springdoc:
   swagger-ui:
