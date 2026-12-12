@@ -54,7 +54,8 @@ public abstract class AbstractIntegrationTest {
 
     @BeforeEach
     void resetDatabase() {
-        List<String> tables = List.of("sys_audit_log", "work_order_log", "inventory_transaction", "quality_inspection",
+        List<String> tables = List.of("sys_audit_log", "verification_code", "work_order_log",
+                "inventory_transaction", "quality_inspection",
                 "settlement", "material_requisition_item", "material_requisition", "repair_item", "part",
                 "repair_order", "appointment", "vehicle", "sys_role_permission", "sys_seed", "sys_user_role",
                 "sys_permission", "sys_role", "sys_user");

@@ -57,6 +57,8 @@ app:
     enabled: ${REDIS_ENABLED:true}
   dashboard:
     cache-ttl-seconds: ${DASHBOARD_CACHE_TTL_SECONDS:30}
+  verification:
+    expiry-hours: ${VERIFICATION_EXPIRY_HOURS:72}
 
 springdoc:
   swagger-ui:
