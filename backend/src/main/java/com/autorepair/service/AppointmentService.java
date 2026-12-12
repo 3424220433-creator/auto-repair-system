@@ -32,6 +32,7 @@ public class AppointmentService {
     private final WorkOrderMapper workOrderMapper;
     private final VehicleService vehicleService;
     private final WorkOrderService workOrderService;
+    private final MailNotificationService mailNotificationService;
 
     public PageResult<AppointmentResponse> list(long page, long size, String status) {
         LoginUser current = SecurityUtils.currentUser();
@@ -71,6 +72,7 @@ public class AppointmentService {
         appointment.setProblemDescription(request.getProblemDescription());
         appointment.setStatus(AppointmentStatus.PENDING.name());
         appointmentMapper.insert(appointment);
+        mailNotificationService.notifyAppointmentEvent(appointment, "待受理");
         return AppointmentResponse.from(appointment);
     }
 
@@ -99,6 +101,7 @@ public class AppointmentService {
         requireStatus(appointment, AppointmentStatus.PENDING);
         appointment.setStatus(AppointmentStatus.ACCEPTED.name());
         appointmentMapper.updateById(appointment);
+        mailNotificationService.notifyAppointmentEvent(appointment, "已受理");
         return AppointmentResponse.from(appointment);
     }
 
@@ -108,6 +111,7 @@ public class AppointmentService {
         appointment.setStatus(AppointmentStatus.REJECTED.name());
         appointment.setRejectReason(request.getReason());
         appointmentMapper.updateById(appointment);
+        mailNotificationService.notifyAppointmentEvent(appointment, "已驳回");
         return AppointmentResponse.from(appointment);
     }
 
