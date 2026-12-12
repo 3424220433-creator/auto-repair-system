@@ -1,6 +1,7 @@
 package com.autorepair.controller;
 
 import com.autorepair.common.ApiResponse;
+import com.autorepair.common.AuditLog;
 import com.autorepair.common.RateLimit;
 import com.autorepair.dto.PasswordChangeRequest;
 import com.autorepair.dto.ProfileUpdateRequest;
@@ -29,11 +30,13 @@ public class ProfileController {
     }
 
     @PutMapping
+    @AuditLog(module = "个人中心", action = "更新个人资料")
     public ApiResponse<ProfileResponse> updateProfile(@Valid @RequestBody ProfileUpdateRequest request) {
         return ApiResponse.ok(profileService.updateProfile(request));
     }
 
     @PutMapping("/password")
+    @AuditLog(module = "个人中心", action = "修改登录密码")
     @RateLimit(windowSeconds = 60, maxRequests = 10, keyPrefix = "profile:password")
     public ApiResponse<Void> changePassword(@Valid @RequestBody PasswordChangeRequest request) {
         profileService.changePassword(request);

@@ -67,6 +67,7 @@ const groups = [
   { label: '系统设置', items: [
     { path: '/users', title: '用户管理', symbol: '用', permission: 'user:read' },
     { path: '/roles', title: '角色权限', symbol: '权', permission: 'role:read' },
+    { path: '/audit-logs', title: '审计日志', symbol: '审', permission: 'audit-log:read' },
   ] },
 ]
 const visibleGroups = computed(() => groups.map((group) => ({ ...group, items: group.items.filter((item) => !item.permission || auth.can(item.permission)) })).filter((group) => group.items.length))

@@ -68,7 +68,8 @@ INSERT OR IGNORE INTO sys_permission (id, code, name, description) VALUES
 (48, 'settlement:create', '生成结算', '根据实际费用生成结算单'),
 (49, 'settlement:pay', '确认收款', '收款并允许交车'),
 (50, 'work-order-log:read', '查看流转记录', '工单状态历史'),
-(51, 'inventory:read', '查看库存流水', '配件出入库记录');
+(51, 'inventory:read', '查看库存流水', '配件出入库记录'),
+(52, 'audit-log:read', '查看审计日志', '查看系统操作审计日志');
 
 INSERT OR IGNORE INTO sys_user_role (user_id, role_id) VALUES
 (1, 1), (2, 2), (3, 3), (4, 4), (5, 5), (6, 6), (7, 7);

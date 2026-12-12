@@ -1,6 +1,7 @@
 package com.autorepair.controller;
 
 import com.autorepair.common.ApiResponse;
+import com.autorepair.common.AuditLog;
 import com.autorepair.common.PageResult;
 import com.autorepair.dto.AssignTechnicianRequest;
 import com.autorepair.dto.QuoteRequest;
@@ -67,6 +68,7 @@ public class WorkOrderController {
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAuthority('work-order:delete')")
+    @AuditLog(module = "工单管理", action = "删除工单")
     public ApiResponse<Void> delete(@PathVariable Long id) {
         workOrderService.delete(id);
         return ApiResponse.ok();
@@ -117,6 +119,7 @@ public class WorkOrderController {
 
     @PostMapping("/{id}/deliver")
     @PreAuthorize("hasAuthority('work-order:deliver')")
+    @AuditLog(module = "工单管理", action = "确认交车")
     public ApiResponse<WorkOrderResponse> deliver(@PathVariable Long id) {
         return ApiResponse.ok(workOrderService.deliver(id));
     }
