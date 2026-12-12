@@ -250,3 +250,19 @@ CREATE INDEX IF NOT EXISTS idx_inventory_part ON inventory_transaction(part_id, 
 CREATE INDEX IF NOT EXISTS idx_quality_order ON quality_inspection(order_id, created_at);
 CREATE INDEX IF NOT EXISTS idx_work_log_order ON work_order_log(order_id, created_at);
 CREATE INDEX IF NOT EXISTS idx_audit_log_created ON sys_audit_log(created_at, operator_username, module);
+
+CREATE TABLE IF NOT EXISTS notification_mail (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    biz_type TEXT NOT NULL,
+    biz_id INTEGER,
+    recipient TEXT,
+    subject TEXT NOT NULL,
+    content TEXT,
+    status TEXT NOT NULL,
+    error_message TEXT,
+    sent_at TEXT,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_notification_mail_biz ON notification_mail(biz_type, biz_id, created_at);

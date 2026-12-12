@@ -34,6 +34,17 @@ spring:
     time-zone: Asia/Shanghai
     serialization:
       write-dates-as-timestamps: false
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:25}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${MAIL_SMTP_AUTH:false}
+      mail.smtp.starttls.enable: ${MAIL_SMTP_STARTTLS:false}
+      mail.smtp.connectiontimeout: 3000
+      mail.smtp.timeout: 3000
+      mail.smtp.writetimeout: 3000
 
 mybatis-plus:
   configuration:
@@ -57,6 +68,11 @@ app:
     enabled: ${REDIS_ENABLED:true}
   dashboard:
     cache-ttl-seconds: ${DASHBOARD_CACHE_TTL_SECONDS:30}
+  mail:
+    enabled: ${MAIL_ENABLED:false}
+    from: ${MAIL_FROM:no-reply@auto-repair.local}
+    subject-prefix: ${MAIL_SUBJECT_PREFIX:[驰修]}
+    notify-to: ${MAIL_NOTIFY_TO:}
 
 springdoc:
   swagger-ui:
