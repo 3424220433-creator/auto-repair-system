@@ -281,3 +281,19 @@ CREATE TABLE IF NOT EXISTS verification_code (
 );
 
 CREATE INDEX IF NOT EXISTS idx_verification_biz ON verification_code(biz_type, biz_id, status);
+
+CREATE TABLE IF NOT EXISTS notification_mail (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    biz_type TEXT NOT NULL,
+    biz_id INTEGER,
+    recipient TEXT,
+    subject TEXT NOT NULL,
+    content TEXT,
+    status TEXT NOT NULL,
+    error_message TEXT,
+    sent_at TEXT,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_notification_mail_biz ON notification_mail(biz_type, biz_id, created_at);
