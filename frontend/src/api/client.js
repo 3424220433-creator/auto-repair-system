@@ -61,7 +61,7 @@ function clearStoredAuth() {
   window.dispatchEvent(new CustomEvent('auth:expired'))
 }
 
-export async function api(path, { method = 'GET', body, params, signal, _retried = false } = {}) {
+export async function api(path, { method = 'GET', body, formData, params, signal, _retried = false } = {}) {
   const token = localStorage.getItem('autorepair.token')
   const headers = { Accept: 'application/json' }
   if (token) headers.Authorization = `Bearer ${token}`
@@ -72,7 +72,7 @@ export async function api(path, { method = 'GET', body, params, signal, _retried
     response = await fetch(buildUrl(path, params), {
       method,
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: formData !== undefined ? formData : body === undefined ? undefined : JSON.stringify(body),
       signal,
     })
   } catch (error) {
@@ -83,7 +83,7 @@ export async function api(path, { method = 'GET', body, params, signal, _retried
   if (response.status === 401 && !_retried && !['/auth/login', '/auth/register', '/auth/refresh', '/auth/logout'].includes(path)) {
     const refreshed = await tryRefreshSession()
     if (refreshed) {
-      return api(path, { method, body, params, signal, _retried: true })
+      return api(path, { method, body, formData, params, signal, _retried: true })
     }
   }
 
@@ -109,3 +109,4 @@ export const get = (path, params, options = {}) => api(path, { ...options, param
 export const post = (path, body) => api(path, { method: 'POST', body })
 export const put = (path, body) => api(path, { method: 'PUT', body })
 export const del = (path) => api(path, { method: 'DELETE' })
+export const upload = (path, formData) => api(path, { method: 'POST', formData })
