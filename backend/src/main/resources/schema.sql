@@ -240,6 +240,20 @@ CREATE TABLE IF NOT EXISTS sys_audit_log (
     updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE IF NOT EXISTS work_order_attachment (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    order_id INTEGER NOT NULL,
+    file_name TEXT NOT NULL,
+    content_type TEXT,
+    size_bytes INTEGER NOT NULL DEFAULT 0 CHECK (size_bytes >= 0),
+    object_key TEXT NOT NULL UNIQUE,
+    uploader_id INTEGER NOT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (order_id) REFERENCES repair_order(id) ON DELETE CASCADE,
+    FOREIGN KEY (uploader_id) REFERENCES sys_user(id)
+);
+
 CREATE INDEX IF NOT EXISTS idx_appointment_owner ON appointment(owner_id, status);
 CREATE INDEX IF NOT EXISTS idx_order_owner ON repair_order(owner_id, status);
 CREATE INDEX IF NOT EXISTS idx_order_technician ON repair_order(technician_id, status);
@@ -250,6 +264,23 @@ CREATE INDEX IF NOT EXISTS idx_inventory_part ON inventory_transaction(part_id, 
 CREATE INDEX IF NOT EXISTS idx_quality_order ON quality_inspection(order_id, created_at);
 CREATE INDEX IF NOT EXISTS idx_work_log_order ON work_order_log(order_id, created_at);
 CREATE INDEX IF NOT EXISTS idx_audit_log_created ON sys_audit_log(created_at, operator_username, module);
+CREATE INDEX IF NOT EXISTS idx_attachment_order ON work_order_attachment(order_id, created_at);
+
+CREATE TABLE IF NOT EXISTS verification_code (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    biz_type TEXT NOT NULL,
+    biz_id INTEGER NOT NULL,
+    code TEXT NOT NULL UNIQUE,
+    status TEXT NOT NULL,
+    expire_at TEXT,
+    used_at TEXT,
+    used_by INTEGER,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (used_by) REFERENCES sys_user(id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_verification_biz ON verification_code(biz_type, biz_id, status);
 
 CREATE TABLE IF NOT EXISTS notification_mail (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
