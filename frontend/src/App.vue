@@ -46,7 +46,10 @@ const router = useRouter()
 const mobileOpen = ref(false)
 const loggingOut = ref(false)
 const groups = [
-  { label: '总览', items: [{ path: '/', title: '工作台', symbol: '总' }] },
+  { label: '总览', items: [
+    { path: '/', title: '工作台', symbol: '总' },
+    { path: '/profile', title: '个人中心', symbol: '我' },
+  ] },
   { label: '客户服务', items: [
     { path: '/vehicles', title: '车辆管理', symbol: '车', permission: 'vehicle:read' },
     { path: '/appointments', title: '预约管理', symbol: '约', permission: 'appointment:read' },

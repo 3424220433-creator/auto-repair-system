@@ -18,7 +18,50 @@ function buildUrl(path, params) {
   return `${url.pathname}${url.search}`
 }
 
-export async function api(path, { method = 'GET', body, params, signal } = {}) {
+let refreshPromise = null
+
+async function tryRefreshSession() {
+  const refreshToken = localStorage.getItem('autorepair.refreshToken')
+  if (!refreshToken) return false
+  if (!refreshPromise) {
+    refreshPromise = (async () => {
+      try {
+        const res = await fetch(`${API_PREFIX}/auth/refresh`, {
+          method: 'POST',
+          headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+          body: JSON.stringify({ refreshToken }),
+        })
+        const payload = await res.json().catch(() => null)
+        if (!res.ok || !payload || payload.code !== 0 || !payload.data?.token) {
+          return false
+        }
+        localStorage.setItem('autorepair.token', payload.data.token)
+        if (payload.data.refreshToken) {
+          localStorage.setItem('autorepair.refreshToken', payload.data.refreshToken)
+        }
+        if (payload.data.user) {
+          localStorage.setItem('autorepair.user', JSON.stringify(payload.data.user))
+        }
+        window.dispatchEvent(new CustomEvent('auth:refreshed', { detail: payload.data }))
+        return true
+      } catch {
+        return false
+      } finally {
+        refreshPromise = null
+      }
+    })()
+  }
+  return refreshPromise
+}
+
+function clearStoredAuth() {
+  localStorage.removeItem('autorepair.token')
+  localStorage.removeItem('autorepair.refreshToken')
+  localStorage.removeItem('autorepair.user')
+  window.dispatchEvent(new CustomEvent('auth:expired'))
+}
+
+export async function api(path, { method = 'GET', body, params, signal, _retried = false } = {}) {
   const token = localStorage.getItem('autorepair.token')
   const headers = { Accept: 'application/json' }
   if (token) headers.Authorization = `Bearer ${token}`
@@ -37,17 +80,23 @@ export async function api(path, { method = 'GET', body, params, signal } = {}) {
     throw new ApiError('无法连接服务器，请检查网络或后端服务状态')
   }
 
+  if (response.status === 401 && !_retried && !['/auth/login', '/auth/register', '/auth/refresh', '/auth/logout'].includes(path)) {
+    const refreshed = await tryRefreshSession()
+    if (refreshed) {
+      return api(path, { method, body, params, signal, _retried: true })
+    }
+  }
+
   let payload
   try {
     payload = await response.json()
   } catch {
+    if (response.status === 401) clearStoredAuth()
     throw new ApiError(`服务器返回了无法解析的响应（HTTP ${response.status}）`, response.status)
   }
 
   if (response.status === 401) {
-    localStorage.removeItem('autorepair.token')
-    localStorage.removeItem('autorepair.user')
-    window.dispatchEvent(new CustomEvent('auth:expired'))
+    clearStoredAuth()
   }
 
   if (!response.ok || payload.code !== 0) {

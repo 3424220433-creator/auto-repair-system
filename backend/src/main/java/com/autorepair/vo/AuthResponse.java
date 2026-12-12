@@ -7,7 +7,9 @@ import lombok.Data;
 @AllArgsConstructor
 public class AuthResponse {
     private String token;
+    private String refreshToken;
     private String tokenType;
     private long expiresIn;
+    private long refreshExpiresIn;
     private CurrentUserResponse user;
 }
