@@ -9,6 +9,8 @@
         <button v-if="isOwner(item) && ['PENDING','ACCEPTED'].includes(item.status) && auth.can('appointment:update')" class="button button-small" :disabled="busyId === item.id" @click="cancel(item)">取消预约</button>
         <button v-if="item.status === 'PENDING' && auth.can('appointment:accept')" class="button button-small button-primary" :disabled="busyId === item.id" @click="accept(item)">受理</button>
         <button v-if="item.status === 'PENDING' && auth.can('appointment:reject')" class="button button-small button-danger" @click="openReject(item)">驳回</button>
+        <button v-if="isOwner(item) && ['PENDING','ACCEPTED'].includes(item.status) && auth.can('verification:issue')" class="button button-small" :disabled="busyId === item.id" @click="openQr(item)">核销码</button>
+        <button v-if="auth.can('verification:consume') && ['PENDING','ACCEPTED'].includes(item.status)" class="button button-small button-dark" @click="openConsume">扫码核销</button>
         <button v-if="item.status === 'ACCEPTED' && auth.can('appointment:convert')" class="button button-small button-dark" :disabled="busyId === item.id" @click="convert(item)">转工单</button>
         <button v-if="canOwnerEdit(item) && auth.can('appointment:delete')" class="button button-small button-danger" :disabled="busyId === item.id" @click="remove(item)">删除</button>
       </div></td></tr></tbody></table></div><AppPagination :page="page.page" :size="page.size" :total="page.total" :loading="loading" @change="changePage" />
@@ -18,6 +20,8 @@
       <template #footer><button class="button" @click="formOpen = false">取消</button><button class="button button-primary" type="submit" form="appointment-form" :disabled="saving">{{ saving ? '提交中…' : '提交预约' }}</button></template>
     </AppModal>
     <AppModal v-if="rejecting" title="驳回预约" eyebrow="REJECT APPOINTMENT" @close="rejecting = null"><form id="reject-form" class="form-stack" @submit.prevent="reject"><p class="muted">预约 {{ rejecting.appointmentNo }} 将被驳回，请填写明确原因。</p><label class="field"><span>驳回原因</span><textarea v-model.trim="reason" required maxlength="500" autofocus /></label><p v-if="formError" class="form-error">{{ formError }}</p></form><template #footer><button class="button" @click="rejecting = null">取消</button><button class="button button-danger" type="submit" form="reject-form" :disabled="saving">确认驳回</button></template></AppModal>
+    <AppModal v-if="qrCode" title="预约到店核销码" eyebrow="CHECK-IN QR CODE" @close="qrCode = null"><div class="qr-panel"><img class="qr-image" :src="`data:image/png;base64,${qrCode.qrImageBase64}`" alt="预约到店核销二维码" /><p class="qr-text">{{ qrCode.code }}</p><p class="muted">有效期至 {{ dateTime(qrCode.expireAt) }}。到店后由服务顾问扫码或输入该核销码完成签到，核销后预约自动进入已受理。</p></div></AppModal>
+    <AppModal v-if="consumeOpen" title="扫码核销预约" eyebrow="VERIFY CHECK-IN CODE" @close="consumeOpen = false"><form id="consume-form" class="form-stack" @submit.prevent="consume"><p class="muted">输入车主出示的核销码（不区分大小写），核销后预约进入已受理状态。</p><label class="field"><span>核销码</span><input v-model.trim="consumeCode" required maxlength="32" placeholder="例如 7KQ2M9XZ4B3D" autofocus /></label><p v-if="formError" class="form-error">{{ formError }}</p></form><template #footer><button class="button" @click="consumeOpen = false">取消</button><button class="button button-primary" type="submit" form="consume-form" :disabled="saving">{{ saving ? '核销中…' : '确认核销' }}</button></template></AppModal>
   </div>
 </template>
 
@@ -40,6 +44,7 @@ const formOpen = ref(false); const editing = ref(null); const vehicles = ref([])
 const form = reactive({ vehicleId: '', expectedTime: '', problemDescription: '' })
 const minimumTime = ref(minAppointmentTime()); const saving = ref(false); const formError = ref('')
 const rejecting = ref(null); const reason = ref('')
+const qrCode = ref(null); const consumeOpen = ref(false); const consumeCode = ref('')
 function isOwner(item) { return Number(auth.user?.id) === Number(item.ownerId) }
 function canOwnerEdit(item) { return isOwner(item) && item.status === 'PENDING' }
 async function load() { loading.value = true; error.value = ''; try { page.value = await get('/appointments', { page: page.value.page || 1, size: 10, status: filters.status }) } catch (err) { error.value = err.message } finally { loading.value = false } }
@@ -55,5 +60,8 @@ async function accept(item) { if (await run(item, 'accept', '预约已受理')) 
 async function cancel(item) { if (!window.confirm(`确定取消预约 ${item.appointmentNo} 吗？`)) return; if (await run(item, 'cancel', '预约已取消')) await load() }
 async function convert(item) { const order = await run(item, 'convert', '预约已成功转为维修工单'); if (order) { await load(); router.push(`/work-orders/${order.id}`) } }
 async function remove(item) { if (!window.confirm(`确定删除待受理预约 ${item.appointmentNo} 吗？`)) return; busyId.value = item.id; try { await del(`/appointments/${item.id}`); notify('预约已删除'); if (page.value.records.length === 1 && page.value.page > 1) page.value.page--; await load() } catch (err) { notify(err.message, 'error') } finally { busyId.value = null } }
+async function openQr(item) { busyId.value = item.id; formError.value = ''; try { qrCode.value = await post(`/appointments/${item.id}/verification-code`) } catch (err) { notify(err.message, 'error') } finally { busyId.value = null } }
+function openConsume() { consumeCode.value = ''; formError.value = ''; consumeOpen.value = true }
+async function consume() { saving.value = true; formError.value = ''; try { const result = await post('/verifications/consume', { code: consumeCode.value }); notify(`核销成功：预约 ${result.appointmentNo} 已进入已受理`); consumeOpen.value = false; await load() } catch (err) { formError.value = err.message } finally { saving.value = false } }
 onMounted(load)
 </script>
