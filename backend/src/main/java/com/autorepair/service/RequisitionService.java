@@ -27,6 +27,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -37,6 +38,7 @@ public class RequisitionService {
     private final MaterialRequisitionItemMapper itemMapper;
     private final WorkOrderService workOrderService;
     private final PartService partService;
+    private final RedisLockService redisLockService;
 
     public PageResult<RequisitionResponse> list(long page, long size, Long orderId, String status) {
         LoginUser current = SecurityUtils.currentUser();
@@ -112,28 +114,30 @@ public class RequisitionService {
 
     @Transactional
     public RequisitionResponse issue(Long id) {
-        MaterialRequisition requisition = requireRequisition(id);
-        requireStatus(requisition, RequisitionStatus.PENDING);
-        WorkOrder order = workOrderService.requireOrder(requisition.getOrderId());
-        workOrderService.requireStatus(order, WorkOrderStatus.REPAIRING);
-        List<MaterialRequisitionItem> items = requireItems(id);
-        for (MaterialRequisitionItem item : items) {
-            Part before = partService.requirePart(item.getPartId());
-            int quantity = item.getRequestedQuantity();
-            if (partMapperDeduct(before.getId(), quantity) == 0) {
-                throw BusinessException.conflict("配件 " + before.getName() + " 库存不足或已停用，发料已回滚");
+        try (RedisLockService.LockHandle ignored = acquireIssueLock(id)) {
+            MaterialRequisition requisition = requireRequisition(id);
+            requireStatus(requisition, RequisitionStatus.PENDING);
+            WorkOrder order = workOrderService.requireOrder(requisition.getOrderId());
+            workOrderService.requireStatus(order, WorkOrderStatus.REPAIRING);
+            List<MaterialRequisitionItem> items = requireItems(id);
+            for (MaterialRequisitionItem item : items) {
+                Part before = partService.requirePart(item.getPartId());
+                int quantity = item.getRequestedQuantity();
+                if (partMapperDeduct(before.getId(), quantity) == 0) {
+                    throw BusinessException.conflict("配件 " + before.getName() + " 库存不足或已停用，发料已回滚");
+                }
+                item.setIssuedQuantity(quantity);
+                itemMapper.updateById(item);
+                Part after = partService.requirePart(before.getId());
+                partService.saveTransaction(before.getId(), item.getId(), InventoryTransactionType.ISSUE,
+                        -quantity, before.getStockQuantity(), after.getStockQuantity(),
+                        "领料单 " + requisition.getRequisitionNo() + " 发料");
             }
-            item.setIssuedQuantity(quantity);
-            itemMapper.updateById(item);
-            Part after = partService.requirePart(before.getId());
-            partService.saveTransaction(before.getId(), item.getId(), InventoryTransactionType.ISSUE,
-                    -quantity, before.getStockQuantity(), after.getStockQuantity(),
-                    "领料单 " + requisition.getRequisitionNo() + " 发料");
+            if (requisitionMapper.markIssued(id, SecurityUtils.currentUserId()) == 0) {
+                throw BusinessException.conflict("领料单已被处理，不能重复发料");
+            }
+            return toResponse(requireRequisition(id));
         }
-        if (requisitionMapper.markIssued(id, SecurityUtils.currentUserId()) == 0) {
-            throw BusinessException.conflict("领料单已被处理，不能重复发料");
-        }
-        return toResponse(requireRequisition(id));
     }
 
     @Transactional
@@ -209,5 +213,14 @@ public class RequisitionService {
         } catch (IllegalArgumentException ex) {
             throw BusinessException.badRequest("无效的领料单状态");
         }
+    }
+
+    private RedisLockService.LockHandle acquireIssueLock(Long id) {
+        RedisLockService.LockHandle handle = redisLockService.tryLock(
+                "lock:requisition:issue:" + id, Duration.ofSeconds(10));
+        if (handle == null) {
+            throw BusinessException.conflict("该领料单正在发料处理中，请稍后重试");
+        }
+        return handle;
     }
 }

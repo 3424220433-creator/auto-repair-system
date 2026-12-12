@@ -71,6 +71,10 @@ INSERT OR IGNORE INTO sys_permission (id, code, name, description) VALUES
 (51, 'inventory:read', '查看库存流水', '配件出入库记录'),
 (52, 'audit-log:read', '查看审计日志', '查看系统操作审计日志');
 
+-- 新增权限不写死主键，避免已有数据库的自增序号冲突
+INSERT OR IGNORE INTO sys_permission (code, name, description) VALUES
+('dashboard:read', '查看运营看板', '查看工单、预约、收入、库存与技师工作量统计');
+
 INSERT OR IGNORE INTO sys_user_role (user_id, role_id) VALUES
 (1, 1), (2, 2), (3, 3), (4, 4), (5, 5), (6, 6), (7, 7);
 
@@ -134,6 +138,16 @@ AND NOT EXISTS (SELECT 1 FROM sys_seed WHERE seed_key = 'rbac-v1');
 
 INSERT OR IGNORE INTO sys_seed (seed_key, applied_at)
 VALUES ('rbac-v1', datetime('now'));
+
+-- 运营看板权限使用独立种子键，保证已初始化过的数据库也能补发该权限
+INSERT OR IGNORE INTO sys_role_permission (role_id, permission_id)
+SELECT r.id, p.id FROM sys_role r, sys_permission p
+WHERE p.code = 'dashboard:read'
+  AND r.code IN ('ADMIN', 'ADVISOR', 'CASHIER', 'PARTS_MANAGER')
+  AND NOT EXISTS (SELECT 1 FROM sys_seed WHERE seed_key = 'dashboard-v1');
+
+INSERT OR IGNORE INTO sys_seed (seed_key, applied_at)
+VALUES ('dashboard-v1', datetime('now'));
 
 INSERT OR IGNORE INTO vehicle (id, owner_id, plate_number, vin, brand, model, model_year, mileage) VALUES
 (1, 2, '沪DEMO01', 'DEMO0000000000001', '演示品牌', '演示车型', 2022, 28000);

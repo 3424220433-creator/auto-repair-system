@@ -4,6 +4,66 @@
       <div><p class="eyebrow light">OPERATIONS OVERVIEW</p><h1>{{ greeting }}，{{ auth.user?.realName }}</h1><p>当前以 {{ auth.user?.roles?.join('、') }} 身份登录。这里汇集了您可以访问的业务入口。</p></div>
       <span class="welcome-index">{{ today }}</span>
     </section>
+
+    <section v-if="canViewDashboard" class="insights-block">
+      <div class="section-heading">
+        <div><p class="eyebrow">OPERATIONS METRICS</p><h2>运营数据概览</h2></div>
+        <div class="insight-actions">
+          <span v-if="generatedAt" class="muted">数据生成于 {{ generatedAt }}</span>
+          <button class="link-button" type="button" :disabled="summaryLoading" @click="loadSummary">刷新</button>
+        </div>
+      </div>
+      <DataState :loading="summaryLoading" :error="summaryError" :empty="false" @retry="loadSummary" />
+      <template v-if="!summaryLoading && !summaryError && summary">
+        <div class="stat-grid">
+          <article v-for="card in statCards" :key="card.label" class="card stat-card">
+            <p class="eyebrow">{{ card.eyebrow }}</p>
+            <strong>{{ card.value }}</strong>
+            <span>{{ card.label }} · {{ card.hint }}</span>
+          </article>
+        </div>
+        <div class="dashboard-grid">
+          <div class="card">
+            <div class="section-heading"><div><p class="eyebrow">WORK ORDER MIX</p><h2>工单状态分布</h2></div></div>
+            <div class="status-overview">
+              <div v-for="item in statusOverview" :key="item.status" class="status-row">
+                <span class="status-label">{{ item.label }}</span>
+                <div class="status-bar"><span :style="{ width: item.width }" /></div>
+                <strong>{{ item.count }}</strong>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="section-heading"><div><p class="eyebrow">TECHNICIAN LOAD</p><h2>技师工作量</h2></div></div>
+            <div v-if="workload.length" class="workload-list">
+              <div v-for="row in workload" :key="row.technicianId" class="workload-row">
+                <div><strong>{{ row.technicianName }}</strong><span>进行中 {{ row.activeCount }} · 累计 {{ row.totalCount }}</span></div>
+                <div class="workload-bar"><span :style="{ width: workloadWidth(row) }" /></div>
+              </div>
+            </div>
+            <div v-else class="state-panel"><strong>暂无技师</strong><p>当前没有启用中的维修技师。</p></div>
+          </div>
+        </div>
+        <div class="card low-stock-card">
+          <div class="section-heading"><div><p class="eyebrow">LOW STOCK ALERT</p><h2>低库存配件</h2></div><span class="muted">共 {{ lowStockParts.length }} 项低于安全库存</span></div>
+          <div v-if="lowStockParts.length" class="table-wrap">
+            <table>
+              <thead><tr><th>配件编号</th><th>配件名称</th><th>当前库存</th><th>安全库存</th></tr></thead>
+              <tbody>
+                <tr v-for="part in lowStockParts" :key="part.id">
+                  <td class="mono">{{ part.partNo }}</td>
+                  <td>{{ part.name }}</td>
+                  <td><span class="badge badge-danger">{{ part.stockQuantity }}</span></td>
+                  <td class="mono">{{ part.minStock }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div v-else class="state-panel"><strong>库存充足</strong><p>当前没有低于安全库存的启用配件。</p></div>
+        </div>
+      </template>
+    </section>
+
     <section class="dashboard-grid">
       <div class="card dashboard-main">
         <div class="section-heading"><div><p class="eyebrow">QUICK ACCESS</p><h2>业务入口</h2></div></div>
@@ -29,8 +89,11 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { auth } from '../store/auth.js'
+import { get } from '../api/client.js'
+import { dateTime, money, statusLabel, workOrderStatus } from '../utils/format.js'
+import DataState from '../components/DataState.vue'
 
 const allShortcuts = [
   { path: '/vehicles', title: '车辆管理', symbol: '车', description: '维护车辆档案与里程信息', permission: 'vehicle:read' },
@@ -51,7 +114,57 @@ const steps = [
   { title: '维修与领料', text: '技师记录维修过程，按需申请配件并提交质检。' },
   { title: '质检与交付', text: '质检通过后生成结算、完成收款，最后交车。' },
 ]
+const summary = ref(null)
+const summaryLoading = ref(false)
+const summaryError = ref('')
 const shortcuts = computed(() => allShortcuts.filter((item) => auth.can(item.permission)))
+const canViewDashboard = computed(() => auth.can('dashboard:read'))
 const greeting = computed(() => { const hour = new Date().getHours(); return hour < 11 ? '早上好' : hour < 14 ? '中午好' : hour < 18 ? '下午好' : '晚上好' })
 const today = new Intl.DateTimeFormat('zh-CN', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' }).format(new Date())
+const activeOrderCount = computed(() => Object.entries(summary.value?.orderStatusCounts || {})
+  .filter(([status]) => status !== 'DELIVERED' && status !== 'CANCELLED')
+  .reduce((total, [, count]) => total + Number(count || 0), 0))
+const statCards = computed(() => {
+  const data = summary.value
+  if (!data) return []
+  return [
+    { eyebrow: 'ACTIVE ORDERS', label: '进行中工单', value: activeOrderCount.value, hint: '不含已交车与已取消' },
+    { eyebrow: 'PENDING APPOINTMENTS', label: '待处理预约', value: data.pendingAppointments, hint: '等待服务顾问受理' },
+    { eyebrow: 'MONTHLY REVENUE', label: '本月结算收入', value: money(data.monthlySettlementIncomeCents), hint: '本月已收款结算合计' },
+    { eyebrow: 'LOW STOCK PARTS', label: '低库存配件', value: data.lowStockCount, hint: '库存不高于安全库存' },
+  ]
+})
+const statusOverview = computed(() => {
+  const entries = Object.entries(summary.value?.orderStatusCounts || {})
+  const max = Math.max(1, ...entries.map(([, count]) => Number(count || 0)))
+  return entries.map(([status, count]) => ({
+    status,
+    label: statusLabel(workOrderStatus, status),
+    count,
+    width: count ? `${Math.max(6, Math.round((count / max) * 100))}%` : '0%',
+  }))
+})
+const workload = computed(() => summary.value?.technicianWorkload || [])
+const lowStockParts = computed(() => summary.value?.lowStockParts || [])
+const maxWorkload = computed(() => Math.max(1, ...workload.value.map((item) => Number(item.activeCount || 0))))
+const generatedAt = computed(() => (summary.value?.generatedAt ? dateTime(summary.value.generatedAt, true) : ''))
+
+function workloadWidth(item) {
+  return item.activeCount ? `${Math.max(6, Math.round((item.activeCount / maxWorkload.value) * 100))}%` : '0%'
+}
+
+async function loadSummary() {
+  if (!canViewDashboard.value) return
+  summaryLoading.value = true
+  summaryError.value = ''
+  try {
+    summary.value = await get('/dashboard/summary')
+  } catch (err) {
+    summaryError.value = err.message
+  } finally {
+    summaryLoading.value = false
+  }
+}
+
+onMounted(loadSummary)
 </script>
