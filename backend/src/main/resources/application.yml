@@ -89,6 +89,12 @@ app:
   security:
     captcha-required: ${CAPTCHA_REQUIRED:true}
     captcha-ttl-seconds: ${CAPTCHA_TTL_SECONDS:180}
+  ai:
+    enabled: ${AI_ENABLED:false}
+    base-url: ${AI_BASE_URL:https://api.openai.com/v1}
+    api-key: ${AI_API_KEY:}
+    model: ${AI_MODEL:gpt-4o-mini}
+    timeout-seconds: ${AI_TIMEOUT_SECONDS:15}
 
 springdoc:
   swagger-ui:

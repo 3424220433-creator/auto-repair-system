@@ -16,3 +16,5 @@ app:
     enabled: false
   security:
     captcha-required: false
+  ai:
+    enabled: false
