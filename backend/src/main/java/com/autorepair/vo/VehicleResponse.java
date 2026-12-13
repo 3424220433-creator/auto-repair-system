@@ -11,6 +11,7 @@ import java.time.LocalDateTime;
 public class VehicleResponse {
     private Long id;
     private Long ownerId;
+    private String ownerName;
     private String plateNumber;
     private String vin;
     private String brand;
@@ -21,7 +22,8 @@ public class VehicleResponse {
     private LocalDateTime updatedAt;
 
     public static VehicleResponse from(Vehicle v) {
-        return new VehicleResponse(v.getId(), v.getOwnerId(), v.getPlateNumber(), v.getVin(), v.getBrand(),
-                v.getModel(), v.getModelYear(), v.getMileage(), v.getCreatedAt(), v.getUpdatedAt());
+        return new VehicleResponse(v.getId(), v.getOwnerId(), null, v.getPlateNumber(), v.getVin(),
+                v.getBrand(), v.getModel(), v.getModelYear(), v.getMileage(),
+                v.getCreatedAt(), v.getUpdatedAt());
     }
 }

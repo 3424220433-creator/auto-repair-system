@@ -4,6 +4,7 @@ import com.autorepair.common.ApiResponse;
 import com.autorepair.common.PageResult;
 import com.autorepair.dto.VehicleRequest;
 import com.autorepair.service.VehicleService;
+import com.autorepair.vo.VehicleHistoryResponse;
 import com.autorepair.vo.VehicleResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -42,6 +43,12 @@ public class VehicleController {
     @PreAuthorize("hasAuthority('vehicle:read')")
     public ApiResponse<VehicleResponse> get(@PathVariable Long id) {
         return ApiResponse.ok(vehicleService.get(id));
+    }
+
+    @GetMapping("/{id}/history")
+    @PreAuthorize("hasAuthority('vehicle:read')")
+    public ApiResponse<VehicleHistoryResponse> history(@PathVariable Long id) {
+        return ApiResponse.ok(vehicleService.history(id));
     }
 
     @PostMapping

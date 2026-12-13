@@ -25,6 +25,7 @@ import java.util.stream.Collectors;
 public class QualityService {
     private final QualityInspectionMapper qualityMapper;
     private final WorkOrderService workOrderService;
+    private final ReferenceLookupService referenceLookupService;
 
     public PageResult<QualityInspectionResponse> list(long page, long size, Long orderId) {
         LoginUser current = SecurityUtils.currentUser();
@@ -45,8 +46,7 @@ public class QualityService {
         }
         wrapper.orderByDesc("id");
         Page<QualityInspection> result = qualityMapper.selectPage(new Page<>(page, size), wrapper);
-        List<QualityInspectionResponse> records = result.getRecords().stream()
-                .map(QualityInspectionResponse::from).collect(Collectors.toList());
+        List<QualityInspectionResponse> records = referenceLookupService.enrichQualityInspections(result.getRecords());
         return new PageResult<>(records, result.getTotal(), page, size);
     }
 
@@ -67,6 +67,6 @@ public class QualityService {
             workOrderService.transition(order, WorkOrderStatus.REPAIRING,
                     "QUALITY_FAILED", request.getRemark());
         }
-        return QualityInspectionResponse.from(inspection);
+        return referenceLookupService.enrichQualityInspection(inspection);
     }
 }

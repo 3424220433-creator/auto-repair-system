@@ -10,6 +10,9 @@ public class RequisitionItemResponse {
     private Long id;
     private Long requisitionId;
     private Long partId;
+    private String partNo;
+    private String partName;
+    private String partUnit;
     private Integer requestedQuantity;
     private Integer issuedQuantity;
     private Integer returnedQuantity;
@@ -17,7 +20,7 @@ public class RequisitionItemResponse {
 
     public static RequisitionItemResponse from(MaterialRequisitionItem item) {
         return new RequisitionItemResponse(item.getId(), item.getRequisitionId(), item.getPartId(),
-                item.getRequestedQuantity(), item.getIssuedQuantity(), item.getReturnedQuantity(),
-                item.getUnitPriceCents());
+                null, null, null, item.getRequestedQuantity(), item.getIssuedQuantity(),
+                item.getReturnedQuantity(), item.getUnitPriceCents());
     }
 }

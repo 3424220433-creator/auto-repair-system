@@ -28,7 +28,9 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.time.Duration;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
@@ -39,6 +41,7 @@ public class RequisitionService {
     private final WorkOrderService workOrderService;
     private final PartService partService;
     private final RedisLockService redisLockService;
+    private final ReferenceLookupService referenceLookupService;
 
     public PageResult<RequisitionResponse> list(long page, long size, Long orderId, String status) {
         LoginUser current = SecurityUtils.currentUser();
@@ -62,7 +65,15 @@ public class RequisitionService {
         }
         wrapper.orderByDesc("id");
         Page<MaterialRequisition> result = requisitionMapper.selectPage(new Page<>(page, size), wrapper);
-        List<RequisitionResponse> records = result.getRecords().stream().map(this::toResponse).collect(Collectors.toList());
+        List<MaterialRequisition> requisitions = result.getRecords();
+        Map<Long, List<MaterialRequisitionItem>> itemsByReqId = Collections.emptyMap();
+        if (!requisitions.isEmpty()) {
+            List<Long> reqIds = requisitions.stream().map(MaterialRequisition::getId).collect(Collectors.toList());
+            itemsByReqId = itemMapper.selectList(new QueryWrapper<MaterialRequisitionItem>()
+                            .in("requisition_id", reqIds).orderByAsc("id"))
+                    .stream().collect(Collectors.groupingBy(MaterialRequisitionItem::getRequisitionId));
+        }
+        List<RequisitionResponse> records = referenceLookupService.enrichRequisitions(requisitions, itemsByReqId);
         return new PageResult<>(records, result.getTotal(), page, size);
     }
 
@@ -195,10 +206,11 @@ public class RequisitionService {
     }
 
     private RequisitionResponse toResponse(MaterialRequisition requisition) {
-        List<RequisitionItemResponse> items = itemMapper.selectList(new QueryWrapper<MaterialRequisitionItem>()
-                        .eq("requisition_id", requisition.getId()).orderByAsc("id"))
-                .stream().map(RequisitionItemResponse::from).collect(Collectors.toList());
-        return RequisitionResponse.from(requisition, items);
+        List<MaterialRequisitionItem> items = itemMapper.selectList(new QueryWrapper<MaterialRequisitionItem>()
+                .eq("requisition_id", requisition.getId()).orderByAsc("id"));
+        return referenceLookupService.enrichRequisitions(
+                List.of(requisition),
+                Map.of(requisition.getId(), items)).get(0);
     }
 
     private void requireStatus(MaterialRequisition requisition, RequisitionStatus expected) {

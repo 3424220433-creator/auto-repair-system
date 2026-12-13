@@ -33,6 +33,7 @@ public class AppointmentService {
     private final VehicleService vehicleService;
     private final WorkOrderService workOrderService;
     private final MailNotificationService mailNotificationService;
+    private final ReferenceLookupService referenceLookupService;
 
     public PageResult<AppointmentResponse> list(long page, long size, String status) {
         LoginUser current = SecurityUtils.currentUser();
@@ -46,15 +47,14 @@ public class AppointmentService {
         }
         wrapper.orderByDesc("id");
         Page<Appointment> result = appointmentMapper.selectPage(new Page<>(page, size), wrapper);
-        List<AppointmentResponse> records = result.getRecords().stream()
-                .map(AppointmentResponse::from).collect(Collectors.toList());
+        List<AppointmentResponse> records = referenceLookupService.enrichAppointments(result.getRecords());
         return new PageResult<>(records, result.getTotal(), page, size);
     }
 
     public AppointmentResponse get(Long id) {
         Appointment appointment = requireAppointment(id);
         checkReadAccess(appointment);
-        return AppointmentResponse.from(appointment);
+        return referenceLookupService.enrichAppointment(appointment);
     }
 
     public AppointmentResponse create(AppointmentRequest request) {
@@ -73,7 +73,7 @@ public class AppointmentService {
         appointment.setStatus(AppointmentStatus.PENDING.name());
         appointmentMapper.insert(appointment);
         mailNotificationService.notifyAppointmentEvent(appointment, "待受理");
-        return AppointmentResponse.from(appointment);
+        return referenceLookupService.enrichAppointment(appointment);
     }
 
     public AppointmentResponse update(Long id, AppointmentRequest request) {
@@ -86,7 +86,7 @@ public class AppointmentService {
         appointment.setExpectedTime(request.getExpectedTime());
         appointment.setProblemDescription(request.getProblemDescription());
         appointmentMapper.updateById(appointment);
-        return AppointmentResponse.from(appointment);
+        return referenceLookupService.enrichAppointment(appointment);
     }
 
     public void delete(Long id) {
@@ -102,7 +102,7 @@ public class AppointmentService {
         appointment.setStatus(AppointmentStatus.ACCEPTED.name());
         appointmentMapper.updateById(appointment);
         mailNotificationService.notifyAppointmentEvent(appointment, "已受理");
-        return AppointmentResponse.from(appointment);
+        return referenceLookupService.enrichAppointment(appointment);
     }
 
     public AppointmentResponse reject(Long id, ReasonRequest request) {
@@ -112,7 +112,7 @@ public class AppointmentService {
         appointment.setRejectReason(request.getReason());
         appointmentMapper.updateById(appointment);
         mailNotificationService.notifyAppointmentEvent(appointment, "已驳回");
-        return AppointmentResponse.from(appointment);
+        return referenceLookupService.enrichAppointment(appointment);
     }
 
     public AppointmentResponse cancel(Long id) {
@@ -124,7 +124,7 @@ public class AppointmentService {
         }
         appointment.setStatus(AppointmentStatus.CANCELLED.name());
         appointmentMapper.updateById(appointment);
-        return AppointmentResponse.from(appointment);
+        return referenceLookupService.enrichAppointment(appointment);
     }
 
     @Transactional

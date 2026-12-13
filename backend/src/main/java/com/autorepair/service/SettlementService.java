@@ -38,6 +38,7 @@ public class SettlementService {
     private final WorkOrderMapper workOrderMapper;
     private final WorkOrderService workOrderService;
     private final RedisLockService redisLockService;
+    private final ReferenceLookupService referenceLookupService;
 
     public PageResult<SettlementResponse> list(long page, long size, Long orderId, String status) {
         LoginUser current = SecurityUtils.currentUser();
@@ -61,8 +62,7 @@ public class SettlementService {
         }
         wrapper.orderByDesc("id");
         Page<Settlement> result = settlementMapper.selectPage(new Page<>(page, size), wrapper);
-        List<SettlementResponse> records = result.getRecords().stream()
-                .map(SettlementResponse::from).collect(Collectors.toList());
+        List<SettlementResponse> records = referenceLookupService.enrichSettlements(result.getRecords());
         return new PageResult<>(records, result.getTotal(), page, size);
     }
 
@@ -70,7 +70,7 @@ public class SettlementService {
         Settlement settlement = requireSettlement(id);
         WorkOrder order = workOrderService.requireOrder(settlement.getOrderId());
         workOrderService.checkReadAccess(order);
-        return SettlementResponse.from(settlement);
+        return referenceLookupService.enrichSettlement(settlement);
     }
 
     @Transactional
@@ -98,7 +98,7 @@ public class SettlementService {
         if (workOrderMapper.updateById(order) == 0) {
             throw BusinessException.conflict("工单已被其他操作修改");
         }
-        return SettlementResponse.from(settlement);
+        return referenceLookupService.enrichSettlement(settlement);
     }
 
     @Transactional
@@ -116,7 +116,7 @@ public class SettlementService {
             settlementMapper.updateById(settlement);
             workOrderService.transition(order, WorkOrderStatus.PENDING_DELIVERY, "PAY",
                     "结算单 " + settlement.getSettlementNo() + " 已收款，支付方式：" + request.getPaymentMethod());
-            return SettlementResponse.from(settlement);
+            return referenceLookupService.enrichSettlement(settlement);
         }
     }
 

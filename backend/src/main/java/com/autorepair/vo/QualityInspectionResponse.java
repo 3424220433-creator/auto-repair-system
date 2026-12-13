@@ -11,13 +11,15 @@ import java.time.LocalDateTime;
 public class QualityInspectionResponse {
     private Long id;
     private Long orderId;
+    private String orderNo;
     private Long inspectorId;
+    private String inspectorName;
     private String result;
     private String remark;
     private LocalDateTime createdAt;
 
     public static QualityInspectionResponse from(QualityInspection q) {
-        return new QualityInspectionResponse(q.getId(), q.getOrderId(), q.getInspectorId(), q.getResult(),
-                q.getRemark(), q.getCreatedAt());
+        return new QualityInspectionResponse(q.getId(), q.getOrderId(), null,
+                q.getInspectorId(), null, q.getResult(), q.getRemark(), q.getCreatedAt());
     }
 }

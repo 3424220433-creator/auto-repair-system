@@ -12,7 +12,10 @@ public class AppointmentResponse {
     private Long id;
     private String appointmentNo;
     private Long ownerId;
+    private String ownerName;
     private Long vehicleId;
+    private String plateNumber;
+    private String vehicleModel;
     private LocalDateTime expectedTime;
     private String problemDescription;
     private String status;
@@ -21,8 +24,8 @@ public class AppointmentResponse {
     private LocalDateTime updatedAt;
 
     public static AppointmentResponse from(Appointment a) {
-        return new AppointmentResponse(a.getId(), a.getAppointmentNo(), a.getOwnerId(), a.getVehicleId(),
-                a.getExpectedTime(), a.getProblemDescription(), a.getStatus(), a.getRejectReason(),
-                a.getCreatedAt(), a.getUpdatedAt());
+        return new AppointmentResponse(a.getId(), a.getAppointmentNo(), a.getOwnerId(), null,
+                a.getVehicleId(), null, null, a.getExpectedTime(), a.getProblemDescription(),
+                a.getStatus(), a.getRejectReason(), a.getCreatedAt(), a.getUpdatedAt());
     }
 }

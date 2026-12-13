@@ -5,10 +5,15 @@ import com.autorepair.common.PageResult;
 import com.autorepair.dto.VehicleRequest;
 import com.autorepair.entity.User;
 import com.autorepair.entity.Vehicle;
+import com.autorepair.entity.WorkOrder;
+import com.autorepair.enums.WorkOrderStatus;
 import com.autorepair.mapper.VehicleMapper;
+import com.autorepair.mapper.WorkOrderMapper;
 import com.autorepair.security.LoginUser;
 import com.autorepair.security.SecurityUtils;
+import com.autorepair.vo.VehicleHistoryResponse;
 import com.autorepair.vo.VehicleResponse;
+import com.autorepair.vo.WorkOrderResponse;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
@@ -23,6 +28,8 @@ import java.util.stream.Collectors;
 public class VehicleService {
     private final VehicleMapper vehicleMapper;
     private final UserService userService;
+    private final WorkOrderMapper workOrderMapper;
+    private final ReferenceLookupService referenceLookupService;
 
     public PageResult<VehicleResponse> list(long page, long size, String plateNumber) {
         LoginUser current = SecurityUtils.currentUser();
@@ -37,14 +44,43 @@ public class VehicleService {
         }
         wrapper.orderByDesc("id");
         Page<Vehicle> result = vehicleMapper.selectPage(new Page<>(page, size), wrapper);
-        List<VehicleResponse> records = result.getRecords().stream().map(VehicleResponse::from).collect(Collectors.toList());
+        List<VehicleResponse> records = referenceLookupService.enrichVehicles(result.getRecords());
         return new PageResult<>(records, result.getTotal(), page, size);
     }
 
     public VehicleResponse get(Long id) {
         Vehicle vehicle = requireVehicle(id);
         checkOwnership(vehicle);
-        return VehicleResponse.from(vehicle);
+        return referenceLookupService.enrichVehicle(vehicle);
+    }
+
+    public VehicleHistoryResponse history(Long id) {
+        Vehicle vehicle = requireVehicle(id);
+        checkOwnership(vehicle);
+        LoginUser current = SecurityUtils.currentUser();
+        QueryWrapper<WorkOrder> wrapper = new QueryWrapper<WorkOrder>().eq("vehicle_id", id);
+        if (!current.hasAnyRole("ADMIN", "ADVISOR", "INSPECTOR", "CASHIER", "PARTS_MANAGER", "OWNER")
+                && current.hasRole("TECHNICIAN")) {
+            wrapper.eq("technician_id", current.getUserId());
+        }
+        wrapper.orderByDesc("id");
+        List<WorkOrder> rawOrders = workOrderMapper.selectList(wrapper);
+        List<WorkOrderResponse> orders = referenceLookupService.enrichWorkOrders(rawOrders);
+        long completedCount = rawOrders.stream()
+                .filter(o -> WorkOrderStatus.DELIVERED.name().equals(o.getStatus()))
+                .count();
+        long totalSpentCents = rawOrders.stream()
+                .filter(o -> WorkOrderStatus.DELIVERED.name().equals(o.getStatus())
+                        || WorkOrderStatus.PENDING_DELIVERY.name().equals(o.getStatus()))
+                .mapToLong(o -> o.getActualTotalCents() == null ? 0L : o.getActualTotalCents())
+                .sum();
+        return new VehicleHistoryResponse(
+                referenceLookupService.enrichVehicle(vehicle),
+                orders.size(),
+                completedCount,
+                totalSpentCents,
+                orders
+        );
     }
 
     public VehicleResponse create(VehicleRequest request) {
@@ -62,7 +98,7 @@ public class VehicleService {
         vehicle.setOwnerId(ownerId);
         apply(vehicle, request);
         vehicleMapper.insert(vehicle);
-        return VehicleResponse.from(vehicle);
+        return referenceLookupService.enrichVehicle(vehicle);
     }
 
     public VehicleResponse update(Long id, VehicleRequest request) {
@@ -75,7 +111,7 @@ public class VehicleService {
         }
         apply(vehicle, request);
         vehicleMapper.updateById(vehicle);
-        return VehicleResponse.from(vehicle);
+        return referenceLookupService.enrichVehicle(vehicle);
     }
 
     public void delete(Long id) {

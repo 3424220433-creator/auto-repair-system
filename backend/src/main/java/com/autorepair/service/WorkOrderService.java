@@ -56,6 +56,7 @@ public class WorkOrderService {
     private final VehicleService vehicleService;
     private final UserMapper userMapper;
     private final RoleMapper roleMapper;
+    private final ReferenceLookupService referenceLookupService;
 
     public PageResult<WorkOrderResponse> list(long page, long size, String status, String keyword) {
         LoginUser current = SecurityUtils.currentUser();
@@ -69,15 +70,14 @@ public class WorkOrderService {
         }
         wrapper.orderByDesc("id");
         Page<WorkOrder> result = workOrderMapper.selectPage(new Page<>(page, size), wrapper);
-        List<WorkOrderResponse> records = result.getRecords().stream()
-                .map(WorkOrderResponse::from).collect(Collectors.toList());
+        List<WorkOrderResponse> records = referenceLookupService.enrichWorkOrders(result.getRecords());
         return new PageResult<>(records, result.getTotal(), page, size);
     }
 
     public WorkOrderResponse get(Long id) {
         WorkOrder order = requireOrder(id);
         checkReadAccess(order);
-        return WorkOrderResponse.from(order);
+        return referenceLookupService.enrichWorkOrder(order);
     }
 
     public List<RepairItemResponse> getItems(Long orderId) {
@@ -90,9 +90,9 @@ public class WorkOrderService {
     public List<WorkOrderLogResponse> getLogs(Long orderId) {
         WorkOrder order = requireOrder(orderId);
         checkReadAccess(order);
-        return workOrderLogMapper.selectList(new QueryWrapper<WorkOrderLog>()
-                        .eq("order_id", orderId).orderByAsc("id"))
-                .stream().map(WorkOrderLogResponse::from).collect(Collectors.toList());
+        List<WorkOrderLog> logs = workOrderLogMapper.selectList(new QueryWrapper<WorkOrderLog>()
+                .eq("order_id", orderId).orderByAsc("id"));
+        return referenceLookupService.enrichWorkOrderLogs(logs);
     }
 
     @Transactional
@@ -104,7 +104,7 @@ public class WorkOrderService {
         WorkOrder order = initializeOrder(vehicle, request.getProblemDescription(), request.getTechnicianId());
         workOrderMapper.insert(order);
         saveLog(order.getId(), null, order.getStatus(), "CREATE", "现场送修创建工单");
-        return WorkOrderResponse.from(order);
+        return referenceLookupService.enrichWorkOrder(order);
     }
 
     @Transactional
@@ -115,7 +115,7 @@ public class WorkOrderService {
         workOrderMapper.insert(order);
         saveLog(order.getId(), null, order.getStatus(), "CREATE_FROM_APPOINTMENT",
                 "由预约 " + appointment.getAppointmentNo() + " 生成");
-        return WorkOrderResponse.from(order);
+        return referenceLookupService.enrichWorkOrder(order);
     }
 
     public WorkOrderResponse update(Long id, WorkOrderUpdateRequest request) {
@@ -125,7 +125,7 @@ public class WorkOrderService {
         if (workOrderMapper.updateById(order) == 0) {
             throw BusinessException.conflict("工单已被其他操作修改");
         }
-        return WorkOrderResponse.from(order);
+        return referenceLookupService.enrichWorkOrder(order);
     }
 
     public void delete(Long id) {
@@ -143,7 +143,7 @@ public class WorkOrderService {
         WorkOrder order = requireOrder(id);
         requireStatus(order, WorkOrderStatus.PENDING_RECEPTION);
         transition(order, WorkOrderStatus.INSPECTING, "RECEPTION", "服务顾问确认接车，开始检测");
-        return WorkOrderResponse.from(order);
+        return referenceLookupService.enrichWorkOrder(order);
     }
 
     public WorkOrderResponse assignTechnician(Long id, AssignTechnicianRequest request) {
@@ -158,7 +158,7 @@ public class WorkOrderService {
         if (workOrderMapper.updateById(order) == 0) {
             throw BusinessException.conflict("工单已被其他操作修改");
         }
-        return WorkOrderResponse.from(order);
+        return referenceLookupService.enrichWorkOrder(order);
     }
 
     @Transactional
@@ -185,7 +185,7 @@ public class WorkOrderService {
         order.setInspectionResult(request.getInspectionResult());
         order.setQuoteTotalCents(total);
         transition(order, WorkOrderStatus.QUOTE_PENDING, "SUBMIT_QUOTE", "报价合计（分）：" + total);
-        return WorkOrderResponse.from(order);
+        return referenceLookupService.enrichWorkOrder(order);
     }
 
     @Transactional
@@ -195,7 +195,7 @@ public class WorkOrderService {
         requireStatus(order, WorkOrderStatus.QUOTE_PENDING);
         order.setQuoteConfirmedAt(LocalDateTime.now());
         transition(order, WorkOrderStatus.REPAIRING, "CONFIRM_QUOTE", "车主确认报价");
-        return WorkOrderResponse.from(order);
+        return referenceLookupService.enrichWorkOrder(order);
     }
 
     @Transactional
@@ -204,7 +204,7 @@ public class WorkOrderService {
         checkOwner(order);
         requireStatus(order, WorkOrderStatus.QUOTE_PENDING);
         transition(order, WorkOrderStatus.INSPECTING, "REJECT_QUOTE", request.getReason());
-        return WorkOrderResponse.from(order);
+        return referenceLookupService.enrichWorkOrder(order);
     }
 
     @Transactional
@@ -216,7 +216,7 @@ public class WorkOrderService {
             throw BusinessException.conflict("工单已被其他操作修改");
         }
         saveLog(id, order.getStatus(), order.getStatus(), "REPAIR_NOTE", request.getReason());
-        return WorkOrderResponse.from(order);
+        return referenceLookupService.enrichWorkOrder(order);
     }
 
     @Transactional
@@ -230,7 +230,7 @@ public class WorkOrderService {
             throw BusinessException.conflict("仍有待发料领料单，不能提交质检");
         }
         transition(order, WorkOrderStatus.QUALITY_PENDING, "SUBMIT_QUALITY", "技师完成维修并提交质检");
-        return WorkOrderResponse.from(order);
+        return referenceLookupService.enrichWorkOrder(order);
     }
 
     @Transactional
@@ -242,7 +242,7 @@ public class WorkOrderService {
             throw BusinessException.conflict("结算单未收款，不能交车");
         }
         transition(order, WorkOrderStatus.DELIVERED, "DELIVER", "车辆交付车主，工单完成");
-        return WorkOrderResponse.from(order);
+        return referenceLookupService.enrichWorkOrder(order);
     }
 
     public WorkOrder requireOrder(Long id) {
