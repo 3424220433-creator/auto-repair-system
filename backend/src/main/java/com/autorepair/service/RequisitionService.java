@@ -28,6 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.time.Duration;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -42,6 +43,7 @@ public class RequisitionService {
     private final PartService partService;
     private final RedisLockService redisLockService;
     private final ReferenceLookupService referenceLookupService;
+    private final RealtimeNotificationService realtimeNotificationService;
 
     public PageResult<RequisitionResponse> list(long page, long size, Long orderId, String status) {
         LoginUser current = SecurityUtils.currentUser();
@@ -147,6 +149,16 @@ public class RequisitionService {
             if (requisitionMapper.markIssued(id, SecurityUtils.currentUserId()) == 0) {
                 throw BusinessException.conflict("领料单已被处理，不能重复发料");
             }
+            realtimeNotificationService.notifyOrderEvent(
+                    Arrays.asList(requisition.getApplicantId()),
+                    null,
+                    "REQUISITION_EVENT",
+                    "领料已出库",
+                    "领料单 " + requisition.getRequisitionNo() + "（工单 " + order.getOrderNo() + "）已完成发料",
+                    order.getId(),
+                    order.getOrderNo(),
+                    order.getStatus()
+            );
             return toResponse(requireRequisition(id));
         }
     }

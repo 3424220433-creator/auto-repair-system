@@ -42,6 +42,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
+import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -57,6 +58,7 @@ public class WorkOrderService {
     private final UserMapper userMapper;
     private final RoleMapper roleMapper;
     private final ReferenceLookupService referenceLookupService;
+    private final RealtimeNotificationService realtimeNotificationService;
 
     public PageResult<WorkOrderResponse> list(long page, long size, String status, String keyword) {
         LoginUser current = SecurityUtils.currentUser();
@@ -125,6 +127,16 @@ public class WorkOrderService {
         if (workOrderMapper.updateById(order) == 0) {
             throw BusinessException.conflict("工单已被其他操作修改");
         }
+        realtimeNotificationService.notifyOrderEvent(
+                Arrays.asList(order.getTechnicianId()),
+                null,
+                "WORK_ORDER_EVENT",
+                "新工单已指派",
+                "工单 " + order.getOrderNo() + " 已指派给您处理",
+                order.getId(),
+                order.getOrderNo(),
+                order.getStatus()
+        );
         return referenceLookupService.enrichWorkOrder(order);
     }
 
@@ -158,6 +170,16 @@ public class WorkOrderService {
         if (workOrderMapper.updateById(order) == 0) {
             throw BusinessException.conflict("工单已被其他操作修改");
         }
+        realtimeNotificationService.notifyOrderEvent(
+                Arrays.asList(order.getTechnicianId()),
+                null,
+                "WORK_ORDER_EVENT",
+                "新工单已指派",
+                "工单 " + order.getOrderNo() + " 已指派给您处理",
+                order.getId(),
+                order.getOrderNo(),
+                order.getStatus()
+        );
         return referenceLookupService.enrichWorkOrder(order);
     }
 
@@ -185,6 +207,16 @@ public class WorkOrderService {
         order.setInspectionResult(request.getInspectionResult());
         order.setQuoteTotalCents(total);
         transition(order, WorkOrderStatus.QUOTE_PENDING, "SUBMIT_QUOTE", "报价合计（分）：" + total);
+        realtimeNotificationService.notifyOrderEvent(
+                Arrays.asList(order.getOwnerId()),
+                null,
+                "WORK_ORDER_EVENT",
+                "检测报价待确认",
+                "工单 " + order.getOrderNo() + " 已提交维修报价，请及时确认",
+                order.getId(),
+                order.getOrderNo(),
+                order.getStatus()
+        );
         return referenceLookupService.enrichWorkOrder(order);
     }
 
@@ -195,6 +227,16 @@ public class WorkOrderService {
         requireStatus(order, WorkOrderStatus.QUOTE_PENDING);
         order.setQuoteConfirmedAt(LocalDateTime.now());
         transition(order, WorkOrderStatus.REPAIRING, "CONFIRM_QUOTE", "车主确认报价");
+        realtimeNotificationService.notifyOrderEvent(
+                Arrays.asList(order.getAdvisorId(), order.getTechnicianId()),
+                null,
+                "WORK_ORDER_EVENT",
+                "车主已确认报价",
+                "工单 " + order.getOrderNo() + " 报价已确认，进入维修阶段",
+                order.getId(),
+                order.getOrderNo(),
+                order.getStatus()
+        );
         return referenceLookupService.enrichWorkOrder(order);
     }
 
@@ -204,6 +246,16 @@ public class WorkOrderService {
         checkOwner(order);
         requireStatus(order, WorkOrderStatus.QUOTE_PENDING);
         transition(order, WorkOrderStatus.INSPECTING, "REJECT_QUOTE", request.getReason());
+        realtimeNotificationService.notifyOrderEvent(
+                Arrays.asList(order.getAdvisorId(), order.getTechnicianId()),
+                null,
+                "WORK_ORDER_EVENT",
+                "车主驳回报价",
+                "工单 " + order.getOrderNo() + " 报价被驳回：" + request.getReason(),
+                order.getId(),
+                order.getOrderNo(),
+                order.getStatus()
+        );
         return referenceLookupService.enrichWorkOrder(order);
     }
 
@@ -230,6 +282,16 @@ public class WorkOrderService {
             throw BusinessException.conflict("仍有待发料领料单，不能提交质检");
         }
         transition(order, WorkOrderStatus.QUALITY_PENDING, "SUBMIT_QUALITY", "技师完成维修并提交质检");
+        realtimeNotificationService.notifyOrderEvent(
+                Arrays.asList(order.getAdvisorId()),
+                Arrays.asList("INSPECTOR"),
+                "WORK_ORDER_EVENT",
+                "工单待质检",
+                "工单 " + order.getOrderNo() + " 已提交质检，请安排检验",
+                order.getId(),
+                order.getOrderNo(),
+                order.getStatus()
+        );
         return referenceLookupService.enrichWorkOrder(order);
     }
 
@@ -242,6 +304,16 @@ public class WorkOrderService {
             throw BusinessException.conflict("结算单未收款，不能交车");
         }
         transition(order, WorkOrderStatus.DELIVERED, "DELIVER", "车辆交付车主，工单完成");
+        realtimeNotificationService.notifyOrderEvent(
+                Arrays.asList(order.getOwnerId()),
+                null,
+                "WORK_ORDER_EVENT",
+                "车辆已交付",
+                "工单 " + order.getOrderNo() + " 已完成交车，感谢您的光临",
+                order.getId(),
+                order.getOrderNo(),
+                order.getStatus()
+        );
         return referenceLookupService.enrichWorkOrder(order);
     }
 
