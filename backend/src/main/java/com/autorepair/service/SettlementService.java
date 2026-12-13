@@ -26,6 +26,7 @@ import org.springframework.util.StringUtils;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -39,6 +40,7 @@ public class SettlementService {
     private final WorkOrderService workOrderService;
     private final RedisLockService redisLockService;
     private final ReferenceLookupService referenceLookupService;
+    private final RealtimeNotificationService realtimeNotificationService;
 
     public PageResult<SettlementResponse> list(long page, long size, Long orderId, String status) {
         LoginUser current = SecurityUtils.currentUser();
@@ -98,6 +100,16 @@ public class SettlementService {
         if (workOrderMapper.updateById(order) == 0) {
             throw BusinessException.conflict("工单已被其他操作修改");
         }
+        realtimeNotificationService.notifyOrderEvent(
+                Arrays.asList(order.getOwnerId(), order.getAdvisorId()),
+                null,
+                "SETTLEMENT_EVENT",
+                "结算单已生成",
+                "工单 " + order.getOrderNo() + " 已生成结算单 " + settlement.getSettlementNo(),
+                order.getId(),
+                order.getOrderNo(),
+                order.getStatus()
+        );
         return referenceLookupService.enrichSettlement(settlement);
     }
 
@@ -116,6 +128,16 @@ public class SettlementService {
             settlementMapper.updateById(settlement);
             workOrderService.transition(order, WorkOrderStatus.PENDING_DELIVERY, "PAY",
                     "结算单 " + settlement.getSettlementNo() + " 已收款，支付方式：" + request.getPaymentMethod());
+            realtimeNotificationService.notifyOrderEvent(
+                    Arrays.asList(order.getAdvisorId(), order.getOwnerId()),
+                    null,
+                    "SETTLEMENT_EVENT",
+                    "结算单已收款",
+                    "工单 " + order.getOrderNo() + " 已完成收款，等待服务顾问交车",
+                    order.getId(),
+                    order.getOrderNo(),
+                    order.getStatus()
+            );
             return referenceLookupService.enrichSettlement(settlement);
         }
     }
