@@ -89,7 +89,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { auth } from '../store/auth.js'
 import { get } from '../api/client.js'
 import { dateTime, money, statusLabel, workOrderStatus } from '../utils/format.js'
@@ -166,5 +166,13 @@ async function loadSummary() {
   }
 }
 
-onMounted(loadSummary)
+function onWsNotice() {
+  if (canViewDashboard.value) loadSummary()
+}
+
+onMounted(() => {
+  window.addEventListener('ws:notice', onWsNotice)
+  loadSummary()
+})
+onBeforeUnmount(() => window.removeEventListener('ws:notice', onWsNotice))
 </script>

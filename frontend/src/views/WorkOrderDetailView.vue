@@ -30,7 +30,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { del, get, post, put, upload } from '../api/client.js'
 import { auth } from '../store/auth.js'; import { notify } from '../store/toast.js'
@@ -71,6 +71,15 @@ async function submitReason() { const type = reasonType.value; saving.value = tr
 async function submitQuality() { if (!window.confirm('确认维修已完成并提交质检吗？仍有待发料领料单时后端将拒绝提交。')) return; busy.value = true; try { await post(`/work-orders/${order.value.id}/submit-quality`); notify('已提交质检，工单进入待质检状态'); await refresh() } catch (err) { notify(err.message, 'error') } finally { busy.value = false } }
 async function deliver() { if (!window.confirm('确认车辆已交付车主吗？仅已收款工单可交车。')) return; busy.value = true; try { await post(`/work-orders/${order.value.id}/deliver`); notify('交车完成，维修工单已闭环'); await refresh() } catch (err) { notify(err.message, 'error') } finally { busy.value = false } }
 function goCreate(path) { router.push({ path, query: { orderId: order.value.id, create: '1' } }) }
+function onWsNotice(event) {
+  if (Number(event.detail?.orderId) === Number(order.value?.id)) {
+    load()
+  }
+}
 watch(() => route.params.id, (value, old) => { if (value && value !== old) load() })
-onMounted(load)
+onMounted(() => {
+  window.addEventListener('ws:notice', onWsNotice)
+  load()
+})
+onBeforeUnmount(() => window.removeEventListener('ws:notice', onWsNotice))
 </script>

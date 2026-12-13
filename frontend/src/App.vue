@@ -22,6 +22,32 @@
           <div><p class="topbar-kicker">运营工作台</p><strong>{{ route.meta.title || '驰修管理' }}</strong></div>
         </div>
         <div class="user-area">
+          <div class="notice-anchor">
+            <button class="button button-small" type="button" :aria-label="`实时通知${realtime.unreadCount ? `（${realtime.unreadCount}条未读）` : ''}`" @click="toggleNotices">
+              <span class="ws-dot" :class="{ online: realtime.connected }" />
+              <span>消息</span>
+              <span v-if="realtime.unreadCount" class="notice-badge">{{ realtime.unreadCount }}</span>
+            </button>
+            <div v-if="noticeOpen" class="notice-panel card">
+              <div class="notice-head">
+                <strong>实时消息（{{ realtime.connected ? '已连接' : '重连中' }}）</strong>
+                <button class="link-button" type="button" @click="noticeOpen = false">关闭</button>
+              </div>
+              <ul v-if="realtime.notices.length" class="notice-list">
+                <li v-for="item in realtime.notices" :key="item.id">
+                  <RouterLink v-if="item.orderId" :to="`/work-orders/${item.orderId}`" @click="noticeOpen = false">
+                    <strong>{{ item.title }}</strong>
+                    <p>{{ item.content }}</p>
+                  </RouterLink>
+                  <div v-else>
+                    <strong>{{ item.title }}</strong>
+                    <p>{{ item.content }}</p>
+                  </div>
+                </li>
+              </ul>
+              <p v-else class="muted">暂无实时推送消息。</p>
+            </div>
+          </div>
           <div class="user-copy"><strong>{{ auth.user?.realName || auth.user?.username }}</strong><span>{{ roleText }}</span></div>
           <span class="avatar">{{ avatarText }}</span>
           <button class="button button-small" type="button" :disabled="loggingOut" @click="logout">{{ loggingOut ? '退出中' : '退出' }}</button>
@@ -37,6 +63,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { auth } from './store/auth.js'
+import { connectRealtime, disconnectRealtime, markNoticesRead, realtime } from './store/realtime.js'
 import { post } from './api/client.js'
 import { notify } from './store/toast.js'
 import ToastHost from './components/ToastHost.vue'
@@ -45,6 +72,7 @@ const route = useRoute()
 const router = useRouter()
 const mobileOpen = ref(false)
 const loggingOut = ref(false)
+const noticeOpen = ref(false)
 const groups = [
   { label: '总览', items: [
     { path: '/', title: '工作台', symbol: '总' },
@@ -75,10 +103,15 @@ const isPublic = computed(() => route.meta.public)
 const roleText = computed(() => auth.user?.roles?.join(' / ') || '当前用户')
 const avatarText = computed(() => (auth.user?.realName || auth.user?.username || '用户').slice(0, 1))
 
+function toggleNotices() {
+  noticeOpen.value = !noticeOpen.value
+  if (noticeOpen.value) markNoticesRead()
+}
 async function logout() {
   loggingOut.value = true
   try {
     await post('/auth/logout')
+    disconnectRealtime()
     auth.clear()
     notify('已安全退出登录')
     await router.replace('/login')
@@ -89,16 +122,24 @@ async function logout() {
   }
 }
 function expired() {
+  disconnectRealtime()
   auth.clear()
   if (!route.meta.public) {
     notify('登录状态已失效，请重新登录', 'error')
     router.replace({ path: '/login', query: { redirect: route.fullPath } })
   }
 }
-watch(() => route.path, () => { mobileOpen.value = false })
+watch(() => auth.token, (token) => {
+  if (token) connectRealtime(() => auth.token)
+  else disconnectRealtime()
+}, { immediate: true })
+watch(() => route.path, () => { mobileOpen.value = false; noticeOpen.value = false })
 onMounted(() => {
   window.addEventListener('auth:expired', expired)
   auth.refresh().catch((error) => { if (auth.token) notify(error.message, 'error') })
 })
-onBeforeUnmount(() => window.removeEventListener('auth:expired', expired))
+onBeforeUnmount(() => {
+  window.removeEventListener('auth:expired', expired)
+  disconnectRealtime()
+})
 </script>
