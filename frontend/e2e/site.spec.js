@@ -43,14 +43,15 @@ test('the public site preserves the film, form and locale across its account rou
   await submitSignIn(page, name, 'Revline123')
   await expect(page).toHaveURL(/\/appointments$/)
   await expect(page.locator('h1')).toHaveText('Appointments')
-  await expect(page.locator('.sidebar a[href="/users"]')).toHaveCount(0)
+  await expect(page.locator('.workspace-nav a[href="/users"]')).toHaveCount(0)
   await page.goto('/users')
   await expect(page).toHaveURL(/\/403$/)
   await page.getByRole('link', { name: 'Back to dashboard' }).click()
   await expect(page).toHaveURL(/\/dashboard$/)
-  await page.locator('.sidebar-brand').click()
+  await page.locator('.workspace-brand').click()
   await expect(page.locator('.sign-link')).toHaveText('Dashboard')
   await page.locator('.sign-link').click()
+  await page.getByRole('button', { name: 'Account menu' }).click()
   await page.getByRole('button', { name: 'Sign out' }).click()
   await expect(page).toHaveURL(/\/$/)
 })
@@ -68,7 +69,11 @@ test('reduced motion, direct links and mobile layout', async ({ page }) => {
   await submitSignIn(page, 'owner', 'Owner123')
   await expect(page).toHaveURL(/\/work-orders\?from=home$/)
   await page.getByLabel('Open menu').click()
-  await page.locator('.sidebar a[href="/vehicles"]').click()
+  await page
+    .locator('.workspace-nav')
+    .getByRole('button', { name: /service/i })
+    .click()
+  await page.locator('.workspace-nav a[href="/vehicles"]').click()
   await expect(page.locator('tbody')).toContainText('沪DEMO01')
   await expect(page.getByRole('heading', { name: 'Vehicles', exact: true, level: 1 })).toBeVisible()
   await page.getByRole('button', { name: 'Add vehicle' }).click()
@@ -79,7 +84,8 @@ test('reduced motion, direct links and mobile layout', async ({ page }) => {
   await expect(modal).toContainText('保存车辆')
   await page.keyboard.press('Escape')
   await expect(modal).toHaveCount(0)
-  await page.getByLabel('退出').click()
+  await page.getByLabel('账户菜单').click()
+  await page.getByRole('button', { name: '退出' }).click()
   await expect(page).toHaveURL(/\/$/)
 })
 
@@ -94,10 +100,43 @@ test('administrator navigation and system tools in both languages', async ({ pag
   await submitSignIn(page, 'admin', 'Admin123')
   await expect(page).toHaveURL(/\/dashboard$/)
   const nav = page.getByRole('navigation', { name: 'Main navigation' })
-  await expect(nav.locator('.nav-link')).toHaveCount(13)
-  const urls = await nav.locator('.nav-link').evaluateAll((links) => links.map((l) => l.getAttribute('href')))
+  await expect(nav.locator('.category')).toHaveCount(5)
+  await expect(nav.locator('.subnav a')).toHaveCount(11)
+  const urls = [
+    '/dashboard',
+    '/profile',
+    '/vehicles',
+    '/appointments',
+    '/work-orders',
+    '/requisitions',
+    '/quality',
+    '/settlements',
+    '/parts',
+    '/inventory',
+    '/users',
+    '/roles',
+    '/audit-logs',
+  ]
+  const photos = new Set()
   for (const url of urls) {
-    await page.locator('.sidebar a[href="' + url + '"]').click()
+    if (url === '/profile') {
+      await page.getByRole('button', { name: 'Account menu' }).click()
+      await page.locator('#workspace-account a').click()
+    } else {
+      const link = nav.locator('a[href="' + url + '"]')
+      if (url !== '/dashboard')
+        await nav
+          .locator('.nav-category')
+          .filter({ has: page.locator('a[href="' + url + '"]') })
+          .locator('button')
+          .click()
+      await link.click()
+    }
+    await expect(page).toHaveURL(url)
+    const photo = page.locator('.workspace-photo img[src="/media/workspace' + url + '.webp"]')
+    await expect(photo).toBeVisible()
+    await photo.evaluate((img) => img.decode())
+    photos.add(await photo.getAttribute('src'))
     await expect(page.locator('h1')).toBeVisible()
     await expect(page.locator('.state-panel .spinner')).toHaveCount(0)
     await expect(page.locator('.state-error')).toHaveCount(0)
@@ -123,7 +162,9 @@ test('administrator navigation and system tools in both languages', async ({ pag
     expect(await page.evaluate(() => document.documentElement.scrollWidth), url).toBeLessThanOrEqual(390)
     await page.setViewportSize({ width: 1280, height: 820 })
   }
+  await page.getByRole('button', { name: 'Account menu' }).click()
   await page.getByRole('button', { name: 'Sign out' }).click()
   await expect(page).toHaveURL(/\/$/)
+  expect(photos.size).toBe(urls.length)
   expect(problems).toEqual([])
 })

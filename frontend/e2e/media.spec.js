@@ -11,6 +11,12 @@ test('GT3 RS film keeps its controls, mask and framing when the device rotates',
   await expect(video).toHaveJSProperty('loop', true)
   await expect(video).toHaveJSProperty('duration', 18)
   await expect(video).toHaveJSProperty('videoWidth', 1920)
+  await expect(page.locator('.transport > *')).toHaveCount(1)
+  await expect(page.locator('.film-meter')).toHaveCount(0)
+  await video.evaluate((el) => {
+    el.currentTime = 17.75
+  })
+  await expect.poll(() => video.evaluate((el) => el.currentTime)).toBeLessThan(5)
   await page.getByRole('button', { name: 'Pause film' }).click()
   await video.evaluate((el) => (el.currentTime = 10))
   await expect(film).toHaveClass(/road/)

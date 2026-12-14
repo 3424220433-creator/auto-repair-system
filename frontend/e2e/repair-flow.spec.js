@@ -18,6 +18,7 @@ async function loginThroughUi(page, username, password) {
 }
 
 async function logoutThroughUi(page) {
+  await page.getByRole('button', { name: '账户菜单' }).click()
   await page.getByRole('button', { name: '退出' }).click()
   await expect(page).toHaveURL(/\/$/)
 }
@@ -32,6 +33,7 @@ test('full repair flow with captcha, AI precheck/summary, keyboard modal, WebSoc
   // 1. Owner logs in with real SVG captcha & checks vehicle history modal via keyboard Esc
   await loginThroughUi(page, 'owner', 'Owner123')
   const mainNav = page.getByRole('navigation', { name: '主导航' })
+  await mainNav.getByRole('button', { name: '客户服务' }).click()
   await mainNav.getByRole('link', { name: /车辆管理/ }).click()
   await expect(page.locator('tbody').getByText('沪DEMO01')).toBeVisible()
   await expect(page.locator('tbody').getByText('演示车主')).toBeVisible()
@@ -45,6 +47,7 @@ test('full repair flow with captcha, AI precheck/summary, keyboard modal, WebSoc
   await expect(historyButton).toBeFocused()
 
   // 2. Owner creates an appointment and uses AI fault precheck
+  await mainNav.getByRole('button', { name: '客户服务' }).click()
   await mainNav.getByRole('link', { name: /预约管理/ }).click()
   await page.getByRole('button', { name: '新建预约' }).click()
   const apptDialog = page.getByRole('dialog')
@@ -67,6 +70,7 @@ test('full repair flow with captcha, AI precheck/summary, keyboard modal, WebSoc
 
   await loginThroughUi(page, 'advisor', 'Advisor123')
   await expect(page.getByText('待处理预约')).toBeVisible()
+  await mainNav.getByRole('button', { name: '客户服务' }).click()
   await mainNav.getByRole('link', { name: /预约管理/ }).click()
 
   const targetRow = page.locator('tbody tr', { hasText: '刹车踩下去异响明显' }).first()
@@ -100,7 +104,10 @@ test('full repair flow with captcha, AI precheck/summary, keyboard modal, WebSoc
   await logoutThroughUi(page)
 
   // 4. Owner confirms quote, checks AI summary, then logs out cleanly
-  await liveOwnerPage.goto(orderUrl)
+  await liveOwnerPage.getByLabel(/消息通知/).click()
+  await liveOwnerPage.locator('#realtime-notice-panel a').first().click()
+  await expect(liveOwnerPage).toHaveURL(orderUrl)
+  await expect(liveOwnerPage.locator('.notice-badge')).toHaveCount(0)
   await expect(liveOwnerPage.getByText('演示服务顾问').first()).toBeVisible()
   await expect(liveOwnerPage.getByText('演示维修技师').first()).toBeVisible()
   await liveOwnerPage.getByRole('button', { name: '生成智能摘要' }).click()
