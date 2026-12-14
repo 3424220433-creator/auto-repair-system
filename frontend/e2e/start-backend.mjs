@@ -1,4 +1,5 @@
 import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
 import { spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
@@ -8,8 +9,9 @@ const repoRoot = path.resolve(__dirname, '../..')
 const backendDir = path.join(repoRoot, 'backend')
 const jarPath = path.join(backendDir, 'target/auto-repair-backend-1.0.0.jar')
 const bundledJava = path.resolve(repoRoot, '../../env/jdk-17/Contents/Home/bin/java')
+const javaExe = process.platform === 'win32' ? 'bin/java.exe' : 'bin/java'
 const javaBin = process.env.JAVA_HOME
-  ? path.join(process.env.JAVA_HOME, 'bin/java')
+  ? path.join(process.env.JAVA_HOME, javaExe)
   : (fs.existsSync(bundledJava) ? bundledJava : 'java')
 
 if (!fs.existsSync(jarPath)) {
@@ -17,7 +19,7 @@ if (!fs.existsSync(jarPath)) {
   process.exit(1)
 }
 
-const dbPath = '/tmp/autorepair-e2e.db'
+const dbPath = path.join(os.tmpdir(), 'autorepair-e2e.db')
 for (const suffix of ['', '-wal', '-shm']) {
   const target = `${dbPath}${suffix}`
   if (fs.existsSync(target)) {
