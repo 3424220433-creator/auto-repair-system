@@ -1,17 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-function extractCaptchaCode(dataUrl) {
-  const prefix = 'data:image/svg+xml;base64,'
-  if (!dataUrl || !dataUrl.startsWith(prefix)) {
-    throw new Error(`Unexpected captcha image URL: ${dataUrl}`)
-  }
-  const svg = Buffer.from(dataUrl.slice(prefix.length), 'base64').toString('utf8')
-  const chars = [...svg.matchAll(/<text[^>]*>([A-Za-z0-9])<\/text>/g)].map((m) => m[1])
-  if (chars.length !== 4) {
-    throw new Error(`Expected 4 captcha characters in SVG, found ${chars.length}`)
-  }
-  return chars.join('')
-}
+import { submitSignIn } from './signin.js'
 
 function futureInputDateTime(daysAhead = 2) {
   const date = new Date(Date.now() + daysAhead * 24 * 60 * 60 * 1000)
@@ -21,24 +10,23 @@ function futureInputDateTime(daysAhead = 2) {
 
 async function loginThroughUi(page, username, password) {
   await page.goto('/login')
-  const captchaImg = page.locator('img.captcha-image')
-  await expect(captchaImg).toBeVisible()
-  const src = await captchaImg.getAttribute('src')
-  const captchaCode = extractCaptchaCode(src)
-
-  await page.getByLabel('用户名').fill(username)
-  await page.getByLabel('密码').fill(password)
-  await page.getByRole('textbox', { name: '图形验证码' }).fill(captchaCode)
-  await page.getByRole('button', { name: '登录' }).click()
-  await expect(page).toHaveURL(/\/$/)
+  if ((await page.locator('html').getAttribute('lang')) === 'en') {
+    await page.getByRole('dialog').locator('.locale-switch').click()
+  }
+  await submitSignIn(page, username, password)
+  await expect(page).toHaveURL(/\/dashboard$/)
 }
 
 async function logoutThroughUi(page) {
   await page.getByRole('button', { name: '退出' }).click()
-  await expect(page).toHaveURL(/\/login/)
+  await expect(page).toHaveURL(/\/$/)
 }
 
-test('full repair flow with captcha, AI precheck/summary, keyboard modal, WebSocket push, and logout', async ({ browser, page }) => {
+test('full repair flow with captcha, AI precheck/summary, keyboard modal, WebSocket push, and logout', async ({
+  browser,
+  page,
+}) => {
+  test.setTimeout(120_000)
   page.on('dialog', (dialog) => dialog.accept())
 
   // 1. Owner logs in with real SVG captcha & checks vehicle history modal via keyboard Esc
@@ -126,4 +114,58 @@ test('full repair flow with captcha, AI precheck/summary, keyboard modal, WebSoc
   await liveOwnerPage.goto('/work-orders')
   await expect(liveOwnerPage).toHaveURL(/\/login/)
   await ownerContext.close()
+
+  // Repair, parts issue, inspection, cash desk and delivery use the same order.
+  const action = (name) => page.getByRole('button', { name, exact: true })
+  const panel = page.getByRole('dialog')
+  const openOrder = async (user, pass) => {
+    await loginThroughUi(page, user, pass)
+    await page.goto(orderUrl)
+    await expect(page.locator('.order-strip')).toBeVisible()
+  }
+  await openOrder('technician', 'Tech123')
+  await action('填写维修记录').click()
+  await panel.locator('textarea').fill('检查前轮，更换制动片')
+  await action('确认提交').click()
+  await expect(panel).toBeHidden()
+  await expect(page.locator('.timeline')).toContainText('检查前轮，更换制动片')
+  await action('申请领料').click()
+  await panel.locator('select').last().selectOption('2')
+  await action('提交领料申请').click()
+  await expect(page.locator('tbody')).toContainText('待发料')
+  await logoutThroughUi(page)
+
+  await loginThroughUi(page, 'parts', 'Parts123')
+  await page.goto('/requisitions')
+  await action('发料').click()
+  await expect(page.locator('tbody .badge').first()).toHaveText('已发料')
+  await page.goto('/inventory')
+  await expect(page.locator('tbody')).toContainText('发料出库')
+  await logoutThroughUi(page)
+
+  await openOrder('technician', 'Tech123')
+  await action('提交质检').click()
+  await expect(page.locator('.order-strip')).toContainText('待质检')
+  await logoutThroughUi(page)
+
+  await openOrder('inspector', 'Quality123')
+  await action('执行质检').click()
+  await panel.locator('textarea').fill('质检合格')
+  await action('提交质检结果').click()
+  await expect(page.locator('tbody')).toContainText('质检通过')
+  await logoutThroughUi(page)
+
+  await openOrder('cashier', 'Cashier123')
+  await action('生成结算单').click()
+  await panel.locator('[type="submit"]').click()
+  await expect(page.locator('tbody')).toContainText('648.00')
+  await action('确认收款').click()
+  await action('确认已收款').click()
+  await expect(page.locator('tbody')).toContainText('已收款')
+  await logoutThroughUi(page)
+
+  await openOrder('advisor', 'Advisor123')
+  await action('确认交车').click()
+  await expect(page.locator('.order-strip')).toContainText('已交车')
+  await logoutThroughUi(page)
 })

@@ -37,6 +37,7 @@ export default defineConfig({
   webServer: [
     {
       command: 'node ./e2e/start-backend.mjs',
+      gracefulShutdown: { signal: 'SIGTERM', timeout: 5000 },
       url: 'http://127.0.0.1:18080/api/auth/captcha',
       reuseExistingServer: false,
       timeout: 60_000,
