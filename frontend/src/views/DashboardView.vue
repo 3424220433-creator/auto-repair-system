@@ -1,15 +1,7 @@
 <template>
   <div class="dashboard">
     <section class="dashboard-lead">
-      <div class="greeting">
-        <p class="eyebrow">{{ today }}</p>
-        <h1>
-          {{ greeting }}{{ locale === 'en' ? ',' : '，' }}<span :title="name">{{ name }}</span>
-        </h1>
-        <RouterLink v-if="primary" class="button button-primary lead-action" :to="primary.path">
-          {{ $t(primary.title) }} <LineIcon name="arrow" />
-        </RouterLink>
-      </div>
+      <h1 class="dashboard-title">{{ $t('工作台') }}</h1>
       <div v-if="canViewDashboard" class="numbers">
         <DataState
           v-if="!summary || summaryError"
@@ -37,6 +29,9 @@
           {{ $t(item.title) }} <LineIcon name="arrow" />
         </RouterLink>
       </div>
+      <RouterLink v-if="primary" class="button button-primary lead-action" :to="primary.path">
+        {{ $t(primary.title) }} <LineIcon name="arrow" />
+      </RouterLink>
       <button class="below" :aria-label="$t('向下浏览')" @click="showOverview">
         <svg viewBox="0 0 28 18" aria-hidden="true"><path d="m4 4 10 9 10-9" /></svg>
       </button>
@@ -160,7 +155,7 @@
 </template>
 
 <script setup>
-import { tr, message, locale } from '../i18n.js'
+import { tr, message } from '../i18n.js'
 
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { auth } from '../store/auth.js'
@@ -184,7 +179,6 @@ const summary = ref(null)
 const summaryLoading = ref(false)
 const summaryError = ref('')
 const overview = ref(null)
-const name = computed(() => auth.user?.realName || auth.user?.username)
 function showOverview() {
   overview.value.focus({ preventScroll: true })
   overview.value.scrollIntoView({
@@ -236,18 +230,6 @@ const personal = computed(() => {
   return list.length ? list : shortcuts.value.slice(0, 4)
 })
 const canViewDashboard = computed(() => auth.can('dashboard:read'))
-const greeting = computed(() => {
-  const hour = new Date().getHours()
-  return hour < 11 ? tr('早上好') : hour < 14 ? tr('中午好') : hour < 18 ? tr('下午好') : tr('晚上好')
-})
-const today = computed(() =>
-  new Intl.DateTimeFormat(locale.value === 'zh' ? 'zh-CN' : 'en-US', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-    weekday: 'long',
-  }).format(new Date()),
-)
 const activeOrderCount = computed(() =>
   Object.entries(summary.value?.orderStatusCounts || {})
     .filter(([status]) => status !== 'DELIVERED' && status !== 'CANCELLED')

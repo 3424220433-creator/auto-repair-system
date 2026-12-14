@@ -39,6 +39,7 @@
   justify-content: space-between;
   padding: 0 var(--rim);
   color: white;
+  text-shadow: 0 1px 6px #0006;
   transition:
     background 0.3s,
     height 0.3s,
@@ -68,7 +69,7 @@
 .category,
 .topbar .subnav a {
   text-transform: uppercase;
-  font: 660 clamp(12px, 1vw, 16px)/1.4 Manrope, system-ui, sans-serif;
+  font: 650 clamp(12.5px, 1.06vw, 16px)/1.4 Manrope, system-ui, sans-serif;
   letter-spacing: 0.085em;
   color: #fff;
   transition: opacity 0.22s;

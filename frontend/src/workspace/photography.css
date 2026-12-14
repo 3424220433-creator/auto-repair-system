@@ -1,0 +1,76 @@
+.workspace-photo {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: clamp(430px, 58svh, 640px);
+  overflow: hidden;
+  pointer-events: none;
+}
+.workspace-photo img {
+  position: absolute;
+  right: 0;
+  width: 74%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--focus);
+  filter: saturate(var(--saturation));
+  mask-image: linear-gradient(90deg, transparent, black 45%);
+}
+.workspace-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, #030405cf, #03040522 32%, #03040514 43%, #090a0ca8 71%, var(--canvas) 98%),
+    linear-gradient(90deg, #07080ac9 20%, #0506095e 53%, #05060928 94%);
+}
+.workspace-photo.order-detail {
+  height: clamp(490px, 68svh, 680px);
+}
+.workspace-photo.forbidden img {
+  width: 100%;
+}
+.exposure-enter-active,
+.exposure-leave-active {
+  transition: opacity 0.45s ease;
+}
+.exposure-enter-from,
+.exposure-leave-to {
+  opacity: 0;
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .workspace-photo.dashboard img {
+      animation: workshop-shift linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 95svh;
+    }
+    @keyframes workshop-shift {
+      to {
+        transform: translateY(10%);
+        opacity: 0.5;
+      }
+    }
+  }
+}
+
+.workspace-photo.dashboard {
+  height: 100svh;
+}
+.workspace-photo.dashboard img {
+  width: 100%;
+  mask-image: none;
+}
+.workspace-photo.dashboard::after {
+  background: linear-gradient(#030405e0, #0304058f 7%, transparent 22%, transparent 60%, #040507aa 84%, #050609ec);
+}
+@media (max-width: 980px) {
+  .workspace-photo img {
+    width: 100%;
+    mask-image: none;
+    object-position: var(--portrait);
+  }
+  .workspace-photo.dashboard::after {
+    background: linear-gradient(#030405d9, transparent 18%, transparent 50%, #040507ac 76%, #050609ed);
+  }
+}
