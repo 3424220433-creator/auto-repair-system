@@ -10,12 +10,16 @@ try {
 } catch {
   /* private storage */
 }
+// Keep translation keys stable. Only change punctuation in Chinese display copy.
+function chineseCopy(text) {
+  return text.replace(/。+(?=\s|$)/g, '').replaceAll('。', '，')
+}
 export const i18n = createI18n({
   legacy: false,
   locale: initial,
   fallbackLocale: 'zh',
   messageResolver: (bundle, id) => (Object.hasOwn(bundle, id) ? bundle[id] : null),
-  messages: { en: copy, zh: Object.fromEntries(Object.keys(copy).map((id) => [id, id])) },
+  messages: { en: copy, zh: Object.fromEntries(Object.keys(copy).map((id) => [id, chineseCopy(id)])) },
 })
 export const { locale, t: tr } = i18n.global
 watchEffect(() => {
@@ -46,6 +50,10 @@ const patterns = Object.keys(copy)
       /^(工单 |领料单 |配件 |AI 服务响应|调用 AI 服务|(?:预约|工单|领料单)当前状态为)/.test(id) && id.includes('{0}'),
   )
   .map((id) => [id, new RegExp('^' + id.replace(/\{\d\}/g, '([\\s\\S]*?)') + '$')])
+export function displayCopy(text) {
+  return locale.value === 'zh' && typeof text === 'string' ? chineseCopy(text) : text
+}
+
 export function noticeText(value) {
   if (locale.value === 'en') {
     for (const [key, pattern] of patterns) {
@@ -53,10 +61,11 @@ export function noticeText(value) {
       if (match) return tr(key, match.slice(1))
     }
   }
-  return value
+  return displayCopy(value)
 }
 export function message(value) {
-  if (typeof value !== 'string' || locale.value === 'zh') return value
+  if (typeof value !== 'string') return value
+  if (locale.value === 'zh') return chineseCopy(value)
   if (Object.hasOwn(copy, value)) return tr(value)
   if (/^\w+: /.test(value)) {
     return value

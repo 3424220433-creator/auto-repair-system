@@ -127,11 +127,11 @@
         </dl>
         <div class="description-box">
           <strong>{{ $t('车主问题描述') }}</strong>
-          <p>{{ order.problemDescription }}</p>
+          <p>{{ displayCopy(order.problemDescription) }}</p>
         </div>
         <div v-if="order.inspectionResult" class="description-box">
           <strong>{{ $t('检测结果') }}</strong>
-          <p>{{ order.inspectionResult }}</p>
+          <p>{{ displayCopy(order.inspectionResult) }}</p>
         </div>
       </section>
       <div class="detail-columns">
@@ -156,7 +156,7 @@
                 <tr v-for="item in items" :key="item.id">
                   <td>
                     <span class="cell-main">{{ item.itemName }}</span><span class="cell-sub">{{
-                      item.description || $t('无补充说明')
+                      displayCopy(item.description) || $t('无补充说明')
                     }}</span>
                   </td>
                   <td>{{ item.quantity }}</td>
@@ -188,7 +188,7 @@
                   dateTime(log.createdAt, true)
                 }}</time>
               </div>
-              <p>{{ log.remark || $t('无备注') }}</p>
+              <p>{{ displayCopy(log.remark) || $t('无备注') }}</p>
               <small
                 >{{ log.operatorName ? `${log.operatorName} (#${log.operatorId})` : $t('操作人 #{0}', [log.operatorId])
                 }}<template v-if="log.fromStatus">
@@ -210,12 +210,12 @@
           </button>
         </div>
         <div v-if="aiSummary" class="ai-panel">
-          <p>{{ aiSummary.summary }}</p>
+          <p>{{ displayCopy(aiSummary.summary) }}</p>
           <p>
-            <strong>{{ $t('费用解读：') }}</strong>{{ aiSummary.costBreakdown }}
+            <strong>{{ $t('费用解读：') }}</strong>{{ displayCopy(aiSummary.costBreakdown) }}
           </p>
           <p>
-            <strong>{{ $t('后续建议：') }}</strong>{{ aiSummary.nextStepAdvice }}
+            <strong>{{ $t('后续建议：') }}</strong>{{ displayCopy(aiSummary.nextStepAdvice) }}
           </p>
           <small
             >{{ $t('分析引擎：')
@@ -397,7 +397,7 @@
 </template>
 
 <script setup>
-import { tr, message } from '../i18n.js'
+import { tr, message, displayCopy } from '../i18n.js'
 
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'

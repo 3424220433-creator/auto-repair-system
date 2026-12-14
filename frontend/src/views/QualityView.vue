@@ -53,7 +53,7 @@
               </td>
               <td>{{ item.inspectorName || `#${item.inspectorId}` }}</td>
               <td><StatusBadge :map="qualityResult" :value="item.result" /></td>
-              <td class="description-cell">{{ item.remark }}</td>
+              <td class="description-cell">{{ displayCopy(item.remark) }}</td>
               <td class="nowrap">{{ dateTime(item.createdAt, true) }}</td>
             </tr>
           </tbody>
@@ -100,7 +100,7 @@
 </template>
 
 <script setup>
-import { tr, message } from '../i18n.js'
+import { tr, message, displayCopy } from '../i18n.js'
 
 import { onMounted, reactive, ref } from 'vue'
 import { useRoute } from 'vue-router'

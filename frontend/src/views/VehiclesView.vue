@@ -183,7 +183,7 @@
                     order.orderNo
                   }}</RouterLink>
                 </td>
-                <td class="description-cell">{{ order.problemDescription }}</td>
+                <td class="description-cell">{{ displayCopy(order.problemDescription) }}</td>
                 <td>
                   {{
                     order.technicianName || (order.technicianId ? $t('技师 #{0}', [order.technicianId]) : $t('未指派'))
@@ -205,7 +205,7 @@
 </template>
 
 <script setup>
-import { tr, message } from '../i18n.js'
+import { tr, message, displayCopy } from '../i18n.js'
 
 import { computed, onMounted, reactive, ref } from 'vue'
 import { del, get, post, put } from '../api/client.js'

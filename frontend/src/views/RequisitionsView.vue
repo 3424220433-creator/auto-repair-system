@@ -55,7 +55,7 @@
             <tr v-for="item in page.records" :key="item.id">
               <td>
                 <span class="cell-main mono">{{ item.requisitionNo }}</span
-                ><span class="cell-sub">{{ item.remark || $t('无备注') }}</span>
+                ><span class="cell-sub">{{ displayCopy(item.remark) || $t('无备注') }}</span>
               </td>
               <td>
                 <RouterLink :to="`/work-orders/${item.orderId}`">{{
@@ -230,7 +230,7 @@
 </template>
 
 <script setup>
-import { tr, message } from '../i18n.js'
+import { tr, message, displayCopy } from '../i18n.js'
 
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useRoute } from 'vue-router'

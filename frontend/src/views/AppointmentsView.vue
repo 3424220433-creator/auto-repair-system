@@ -71,9 +71,9 @@
               </td>
               <td class="nowrap">{{ dateTime(item.expectedTime) }}</td>
               <td class="description-cell">
-                {{ item.problemDescription
+                {{ displayCopy(item.problemDescription)
                 }}<span v-if="item.rejectReason" class="cell-sub text-danger"
-                  >{{ $t('驳回原因：') }}{{ item.rejectReason }}</span
+                  >{{ $t('驳回原因：') }}{{ displayCopy(item.rejectReason) }}</span
                 >
               </td>
               <td><StatusBadge :map="appointmentStatus" :value="item.status" /></td>
@@ -189,12 +189,12 @@
         </div>
         <div v-if="aiPrecheck" class="ai-panel">
           <strong>{{ aiPrecheck.category }}{{ $t('（风险：') }}{{ aiPrecheck.severity }})</strong>
-          <p>{{ aiPrecheck.estimatedNote }}</p>
+          <p>{{ displayCopy(aiPrecheck.estimatedNote) }}</p>
           <ul>
-            <li v-for="check in aiPrecheck.suggestedChecks" :key="check">{{ check }}</li>
+            <li v-for="check in aiPrecheck.suggestedChecks" :key="check">{{ displayCopy(check) }}</li>
           </ul>
           <small v-if="aiPrecheck.recommendedParts?.length"
-            >{{ $t('关联配件：') }}{{ aiPrecheck.recommendedParts.join('、') }}</small
+            >{{ $t('关联配件：') }}{{ aiPrecheck.recommendedParts.map(displayCopy).join('、') }}</small
           >
         </div>
         <p v-if="formError" class="form-error">{{ message(formError) }}</p>
@@ -252,7 +252,7 @@
 </template>
 
 <script setup>
-import { tr, message } from '../i18n.js'
+import { tr, message, displayCopy } from '../i18n.js'
 
 import { onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'

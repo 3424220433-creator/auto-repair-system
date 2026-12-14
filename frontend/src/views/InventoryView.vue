@@ -69,7 +69,7 @@
               <td>{{ item.operatorName || `#${item.operatorId}` }}</td>
               <td>
                 <span class="cell-main nowrap">{{ dateTime(item.createdAt, true) }}</span
-                ><span class="cell-sub">{{ item.remark || $t('无备注') }}</span>
+                ><span class="cell-sub">{{ displayCopy(item.remark) || $t('无备注') }}</span>
               </td>
             </tr>
           </tbody>
@@ -81,7 +81,7 @@
 </template>
 
 <script setup>
-import { tr, message } from '../i18n.js'
+import { tr, message, displayCopy } from '../i18n.js'
 
 import { computed, onMounted, reactive, ref } from 'vue'
 import { get } from '../api/client.js'

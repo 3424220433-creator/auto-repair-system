@@ -68,7 +68,7 @@
               <td>
                 {{ order.technicianId ? order.technicianName || $t('技师 #{0}', [order.technicianId]) : $t('待指派') }}
               </td>
-              <td class="description-cell">{{ order.problemDescription }}</td>
+              <td class="description-cell">{{ displayCopy(order.problemDescription) }}</td>
               <td class="nowrap">{{ money(order.quoteTotalCents) }}</td>
               <td><StatusBadge :map="workOrderStatus" :value="order.status" /></td>
               <td class="nowrap">{{ dateTime(order.createdAt) }}</td>
@@ -145,7 +145,7 @@
 </template>
 
 <script setup>
-import { tr, message } from '../i18n.js'
+import { tr, message, displayCopy } from '../i18n.js'
 
 import { onMounted, reactive, ref } from 'vue'
 import { del, get, post, put } from '../api/client.js'
