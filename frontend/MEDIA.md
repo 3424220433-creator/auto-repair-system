@@ -35,7 +35,7 @@ The service sequence uses original photographic material. The two expanded lands
 
 The Unsplash originals are offered under the [Unsplash License](https://unsplash.com/license). Porsche footage and frames remain the property of their respective rightsholders. No redistribution or advertising license was obtained for this demo. Before public release or redistribution, replace those assets or obtain the necessary permission. See the [Porsche media notice](https://newsroom.porsche.com/en/legal-notice.html).
 
-The REVLINE wordmark and interface icons are original SVGs. Manrope and Barlow Condensed are bundled locally via Fontsource under SIL OFL 1.1. Chinese text uses installed system fonts.
+The REVLINE wordmark and interface icons are original SVGs. [Nunito](https://fontsource.org/fonts/nunito) is bundled locally via Fontsource under SIL OFL 1.1 (see [license](./public/fonts/Nunito-OFL.txt)). Chinese text uses installed system fonts.
 
 ## V3 workspace photography
 

@@ -14,22 +14,23 @@
 .page-heading .eyebrow,
 .narrow-card .eyebrow {
   text-transform: uppercase;
-  font-size: clamp(15px, 1.1vw, 19px);
-  letter-spacing: 0.16em;
+  font-size: clamp(12px, .92vw, 16px);
+  letter-spacing: 0.14em;
   color: #d1d3d7;
   margin: 0 0 12px;
 }
 .page-heading h1,
 .narrow-card h1 {
   font-size: clamp(48px, min(5vw, 8svh), 88px);
-  letter-spacing: -0.044em;
+  letter-spacing: -0.035em;
   line-height: 1.1;
   font-weight: 490;
   margin: 0;
 }
 .page-heading h1:lang(zh-CN) {
   font-size: clamp(42px, min(4.3vw, 7svh), 77px);
-  letter-spacing: -0.026em;
+  letter-spacing: 0;
+  font-weight: 450;
 }
 .page-heading p:not(.eyebrow) {
   color: #d1d2d6;
@@ -145,10 +146,9 @@
   padding-block: 15px;
   background: none;
   color: #c9cbd0;
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.065em;
-  font-weight: 550;
+  font-size: 13px;
+  letter-spacing: .018em;
+  font-weight: 650;
 }
 .page-content td {
   padding-block: 18px;

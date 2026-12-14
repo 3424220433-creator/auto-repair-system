@@ -59,7 +59,7 @@
   font-size: clamp(30px, min(3.1vw, 5.5svh), 62px);
   line-height: 1.18;
   font-weight: 480;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
   max-width: 100%;
@@ -79,7 +79,7 @@
   font-size: clamp(15px, 1.36vw, 25px);
   color: white;
   font-weight: 500;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.012em;
   min-height: 44px;
 }
 .metric .line-icon {

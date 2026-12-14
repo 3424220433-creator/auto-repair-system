@@ -4,7 +4,8 @@
 .mast{position:fixed;inset:0 0 auto;z-index:50;justify-content:space-between;padding:0 var(--edge);height:clamp(78px,10.6vh,108px);text-shadow:0 1px 4px #000a,0 0 16px #0008}
 .mast .wordmark{filter:drop-shadow(0 1px 4px #0007)}
 .mast nav{gap:clamp(26px,3.9vw,68px);position:absolute;left:50%;transform:translateX(-50%)}
-.mast nav a,.sign-link,.caption{font:500 17px/1.2 'Barlow Condensed',system-ui,sans-serif;letter-spacing:.105em;text-transform:uppercase}
+.mast nav a,.sign-link{font-size:clamp(15px,1.22vw,19px);line-height:1.36;font-weight:650;letter-spacing:.012em}
+.caption{font-size:clamp(12px,1vw,16px);line-height:1.3;font-weight:650;text-transform:uppercase}
 .mast nav a{padding:12px 0;opacity:.82;transition:opacity .2s}
 .mast nav a:is([aria-current],:hover,:focus-visible){opacity:1}
 .mast-actions{gap:clamp(20px,2.8vw,46px)}
@@ -34,7 +35,7 @@
 .film.road:before {opacity:.45}
 .film:after{position:absolute;inset:0;content:'';background:linear-gradient(180deg,#000b 0%,transparent 30%,transparent 67%,#0009 100%)}
 .opening-copy{position:absolute;bottom:14%;left:var(--edge)}
-.site h1,.site h2{font-size:clamp(68px,min(8.3vw,13.6svh),165px);font-weight:500;line-height:1.015;letter-spacing:-.046em;margin:0;text-wrap:balance}
+.site h1,.site h2{font-size:clamp(68px,min(8.3vw,13.6svh),165px);font-weight:500;line-height:1.015;letter-spacing:-.039em;margin:0;text-wrap:balance}
 .opening-copy p,.scene-description{margin:clamp(18px,2.8svh,40px) 0 clamp(28px,4.6svh,54px);font-size:clamp(18px,1.65vw,29px);letter-spacing:-.022em;color:#dedee1}
 .site .explore{display:inline-flex;gap:34px;border-radius:12px;font-size:16px;line-height:1.4;letter-spacing:-.02em;font-weight:650;padding:16px 24px;background:#fff;color:#0c0d0f;transition:background .25s}
 .site .explore:hover{color:black;background:#e2e3e6}
@@ -98,7 +99,7 @@
 .site footer{justify-content:space-between;padding:44px var(--edge);gap:24px;color:#aeb0b6;font-size:13px}
 .site footer .wordmark{width:135px}
 .site footer a:hover{color:#fff}
-:lang(zh-CN) .site :is(h1,h2,h3){letter-spacing:-.035em;line-height:1.16}
+:lang(zh-CN) .site :is(h1,h2,h3){letter-spacing:0;font-weight:450;line-height:1.16}
 :lang(zh-CN) .site :is(.caption,.mast a){font-size:15px;letter-spacing:.06em}
 .site .auth-overlay{background:#05060888;backdrop-filter:blur(12px)}
 .auth-overlay .modal{width:min(465px,100%);max-height:calc(100dvh - 32px)}

@@ -1,7 +1,7 @@
-@font-face { font-family: Manrope; font-weight: 200 800; font-display: swap; src: url("@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2") format("woff2"); }
+@font-face { font-family: Nunito; font-weight: 200 1000; font-display: swap; src: url("@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2") format("woff2"); }
 
 :root {
-  font-family: Manrope, -apple-system, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  font-family: Nunito, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, sans-serif;
   color-scheme: dark;
   color: var(--ink);
   background: var(--canvas);
@@ -62,11 +62,11 @@ header:is(.topbar, .mast):has(:focus-visible) { transition: none; }
 .heading-actions, .table-actions, .inline-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .section-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 18px; }
 .section-heading h2, .section-heading p { margin-bottom: 0; }
-.eyebrow { font-family: "Barlow Condensed", system-ui,sans-serif; margin-bottom: 8px; color: var(--muted); font-size: 14px; font-weight: 500; letter-spacing: .13em; }
+.eyebrow { margin-bottom: 8px; color: var(--muted); font-size: 13px; font-weight: 650; letter-spacing: .1em; }
 .eyebrow.light { color: #d5d6df; }
 .muted { color: var(--muted); }
 .fine-print { margin: 14px 0 0; font-size: 12px; line-height: 1.6; color: var(--muted); }
-.mono { font-family: Manrope, ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+.mono { font-family: Nunito, ui-monospace, monospace; font-variant-numeric: tabular-nums; }
 .text-danger { color: var(--danger); }
 .text-success { color: #78deb2; }
 .text-warning { color: var(--warning); }
@@ -172,7 +172,7 @@ td .cell-sub { display: block; margin-top: 3px; color: var(--muted); font-size: 
 .narrow-card .button { margin-top: 15px; }
 
 .detail-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; }
-.detail-header h1 { font-family: Manrope, sans-serif; }
+.detail-header h1 { font-family: Nunito, sans-serif; }
 .detail-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
 .detail-item dt { color: var(--muted); font-size: 12px; margin-bottom: 5px; }
 .detail-item dd { margin: 0; font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
