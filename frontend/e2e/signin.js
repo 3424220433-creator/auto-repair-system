@@ -19,7 +19,7 @@ export async function submitSignIn(page, username, password) {
   const src = await captchaImg.getAttribute('src')
   const captchaCode = extractCaptchaCode(src)
 
-  const panel = page.getByRole('dialog')
+  const panel = page.locator('#account')
   const zh = (await page.locator('html').getAttribute('lang')) === 'zh-CN'
   await panel.getByLabel(zh ? '用户名' : 'Username', { exact: true }).fill(username)
   await panel.getByLabel(zh ? '密码' : 'Password', { exact: true }).fill(password)

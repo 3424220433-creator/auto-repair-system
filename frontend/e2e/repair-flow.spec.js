@@ -11,7 +11,8 @@ function futureInputDateTime(daysAhead = 2) {
 async function loginThroughUi(page, username, password) {
   await page.goto('/login')
   if ((await page.locator('html').getAttribute('lang')) === 'en') {
-    await page.getByRole('dialog').locator('.locale-switch').click()
+    await page.locator('.mast .settings-toggle').click()
+    await page.locator('.mast .locale-switch').click()
   }
   await submitSignIn(page, username, password)
   await expect(page).toHaveURL(/\/dashboard$/)
@@ -57,6 +58,7 @@ test('full repair flow with captcha, AI precheck/summary, keyboard modal, WebSoc
   await apptDialog.locator('textarea').fill('刹车踩下去异响明显，请检查前轮制动片')
   await apptDialog.getByRole('button', { name: 'AI 故障预检' }).click()
   await expect(apptDialog.getByText('制动与安全系统')).toBeVisible()
+  await expect(apptDialog.locator('.ai-panel')).not.toContainText('。')
   await apptDialog.getByRole('button', { name: '提交预约' }).click()
   await expect(apptDialog).toBeHidden()
   await expect(page.getByText('刹车踩下去异响明显，请检查前轮制动片').first()).toBeVisible()
@@ -116,6 +118,8 @@ test('full repair flow with captcha, AI precheck/summary, keyboard modal, WebSoc
   await expect(liveOwnerPage.getByText('演示服务顾问').first()).toBeVisible()
   await expect(liveOwnerPage.getByText('演示维修技师').first()).toBeVisible()
   await liveOwnerPage.getByRole('button', { name: '生成智能摘要' }).click()
+  await expect(liveOwnerPage.locator('.ai-panel')).toBeVisible()
+  await expect(liveOwnerPage.locator('.ai-panel')).not.toContainText('。')
   await expect(liveOwnerPage.getByText(/320\.00/).first()).toBeVisible()
 
   liveOwnerPage.on('dialog', (d) => d.accept())
