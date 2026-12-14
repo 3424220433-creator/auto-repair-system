@@ -480,5 +480,11 @@ async function consume() {
     saving.value = false
   }
 }
-onMounted(load)
+onMounted(() => {
+  load()
+  if (router.currentRoute.value.query.create === '1' && auth.hasRole('OWNER') && auth.can('appointment:create')) {
+    openCreate()
+    router.replace({ query: { ...router.currentRoute.value.query, create: undefined } })
+  }
+})
 </script>
