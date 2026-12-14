@@ -368,7 +368,18 @@ td .cell-sub { display: block; margin-top: 3px; color: var(--muted); font-size: 
 .page-heading .eyebrow, .section-heading .eyebrow, .modal-header .eyebrow { color:#b7b9c0 }
 .page-heading .eyebrow:before { content:'';display:inline-block;width:19px;height:2px;background:var(--accent);vertical-align:middle;margin-right:10px }
 .card .section-heading p:not(.eyebrow) { margin:6px 0;color:var(--muted);font-size:13px }
-.welcome-panel { padding:clamp(28px,3.25vw,60px); min-height:clamp(200px,17vw,315px); display:flex; align-items:center; margin-bottom:28px; border:1px solid var(--line); border-radius:20px; background:linear-gradient(90deg,#030303 15%,transparent 70%),black url('/media/silver.webp') right 56% / 62% auto no-repeat }
+.welcome-panel { padding:clamp(28px,3.25vw,60px); min-height:clamp(200px,17vw,315px); display:flex; align-items:center; margin-bottom:28px; border:1px solid var(--line); border-radius:20px; position:relative;isolation:isolate;background:#050505;overflow:hidden }
+.welcome-panel::before {
+  content:"";
+  position:absolute;
+  inset:0 0 0 auto;
+  z-index:-1;
+  background:url('/media/silver.webp') right center/cover no-repeat;
+  height:150%;
+  margin-block:auto;
+  aspect-ratio:16/9;
+  mask-image:linear-gradient(90deg,transparent,black 55%);
+}
 .welcome-panel>div { max-width:57%;overflow-wrap:anywhere }
 .welcome-panel .eyebrow { color:#c5c7cd;letter-spacing:.17em }
 .welcome-panel h1 { font-weight:500;line-height:1.2;font-size:clamp(28px,2.5vw,48px);margin:14px 0 }
@@ -415,7 +426,13 @@ td .cell-main { font-weight:600 }
  .notice-panel{position:fixed;top:68px;right:14px;width:min(360px,calc(100vw - 28px))}
 }
 @media(max-width:650px){
- .welcome-panel{padding:24px 20px 126px;background:linear-gradient(180deg,#030303,transparent 60%),black url('/media/silver.webp') right 90%/85% auto no-repeat}
+ .welcome-panel{padding:24px 20px 126px}
+ .welcome-panel::before {
+   top:auto;
+   height:68%;
+   mask-image:linear-gradient(transparent,black 38%),linear-gradient(90deg,transparent,black 36%);
+   mask-composite:intersect;
+ }
  .welcome-panel>div{max-width:100%}
  .topbar-left{gap:8px;min-width:0}
  .topbar-left strong{display:block;font-size:14px;overflow-wrap:anywhere}

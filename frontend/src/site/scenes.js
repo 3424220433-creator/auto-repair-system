@@ -23,9 +23,8 @@ export function useScenes(site, reduced) {
         scrollTrigger: { trigger: '.studio', start: 'top 93%', end: 'bottom 25%', scrub: 0.35 },
       })
       unveil
-        .from('.studio-art', { opacity: 0.35, scale: 1.11, duration: 1 }, 0)
+        .from('.studio-art img', { opacity: 0.45, scale: 1.045, duration: 1 }, 0)
         .from('.studio .scene-copy', { opacity: 0, y: 40, duration: 0.47 }, 0.08)
-        .fromTo('.highlight', { '--glint': '12%' }, { '--glint': '115%', ease: 'none', duration: 1.2 }, 0)
       // The CSS sticky stage stays in normal document flow, including on resize.
       const shots = gsap.utils.toArray('.shot', root)
       const story = gsap.timeline({
@@ -44,7 +43,7 @@ export function useScenes(site, reduced) {
           story.from(shot, { opacity: 0, duration: 0.52 }, at - 0.52)
           story.from(words, { opacity: 0, y: 32, duration: 0.35 }, at - 0.31)
         }
-        story.fromTo(shot.querySelector('img'), { scale: 1.02 }, { scale: 1.135, duration: 1.4 }, Math.max(0, at - 0.42))
+        story.fromTo(shot.querySelector('img'), { scale: 1 }, { scale: 1.052, duration: 1.4 }, Math.max(0, at - 0.42))
         if (i < shots.length - 1) story.to(words, { opacity: 0, y: -18, duration: 0.25 }, at + 0.62)
       })
       gsap.from('.journey li', {

@@ -72,7 +72,6 @@
       <section id="services" class="studio">
         <div class="studio-art">
           <img loading="lazy" src="/media/silver.webp" alt="" />
-          <div class="highlight"></div>
         </div>
         <div class="scene-copy">
           <p class="caption">{{ $t('维修与养护') }}</p>
@@ -81,7 +80,7 @@
       </section>
       <section class="reel" :aria-label="$t('服务项目')">
         <div class="reel-stage">
-          <article v-for="(scene, i) in scenes" :key="scene[0]" class="shot">
+          <article v-for="(scene, i) in scenes" :key="scene[0]" class="shot" :class="scene[0]">
             <img loading="lazy" :src="'/media/' + scene[0] + '.webp'" alt="" />
             <div class="scene-copy">
               <p class="caption">0{{ i + 1 }} / 04</p>

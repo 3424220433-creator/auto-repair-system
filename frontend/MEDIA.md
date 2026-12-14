@@ -1,33 +1,38 @@
-# REVLINE assets
+# REVLINE · GT3 RS media
 
-The silent opening film is edited, graded and encoded locally for desktop and mobile from [Michael Pronin’s tracking shot](https://www.pexels.com/video/sleek-red-sports-car-in-dramatic-lighting-29498797/), [wheel close-up](https://www.pexels.com/video/speeding-red-sports-car-close-up-29498801/), [rear lights](https://www.pexels.com/video/sleek-red-sports-car-in-dramatic-lighting-29498799/) ([Pexels license](https://www.pexels.com/license/)) and [Mixkit 52427](https://mixkit.co/free-stock-video/a-red-sports-car-traveling-along-a-curvy-asphalt-road-52427/) ([Stock Video Free License](https://mixkit.co/license/)). The JPEG covers come from the edits. Vehicles are illustrative, without endorsement.
+The frontend serves every asset from the local project. These edits are for the private course demo. The cars and workshops illustrate the service and have no affiliation with REVLINE.
 
-The wordmark and UI line icons are original SVG. Manrope and Barlow Condensed are bundled locally via Fontsource under SIL OFL 1.1. The Chinese font stack uses the device fonts.
+## Opening film
 
-## Original WebP stills in public/media
+[911 GT3 RS – Ice Grey Metallic](https://newstv.porsche.com/en/article/220072.html), Porsche AG / Porsche NewsTV, is the source for both silent H.264 cuts. Each cut has 450 frames at 25 fps. The desktop file is 1920 × 1080 and the portrait file is 920 × 1000. The website frames the film over black with a responsive mask. JPEG posters are the opening frames.
 
-Generated using built-in imagegen for this project. Prompts below.
+| Edit, seconds | Source, seconds | Shot |
+| --- | --- | --- |
+| 0–2.80 | 145.60–148.40 | Rear tracking close-up |
+| 2.80–4.76 | 53.32–55.28 | Rear wing |
+| 4.76–7.56 | 80.16–82.96 | Spinning front wheel |
+| 7.56–8.64 | 148.40–149.48 | Headlight |
+| 8.64–11.76 | 115.24–118.36 | Front three-quarter tracking |
+| 11.76–16.40 | 30.76–35.40 | Low rear tracking and pull-away |
+| 16.40–18.00 | 144.00–145.60 | Return to the opening take |
 
-### silver.webp
+The source car has red wheels and side graphics. Selective colour grading gives those details a graphite finish while preserving the rear light strip. The last shot ends immediately before the first source frame. Keep the two cuts in sync with the wide-shot mask in `src/site/film.js`.
 
-Use case: photorealistic-natural. Create a widescreen 2048 by 1152 photographic automotive campaign still, edge to edge landscape. Right aligned, a breathtaking low, metallic SILVER modern European performance coupe (a 911-like race bred fastback, NO visible branding, large dark gunmetal centerlock wheels and a glimpse of deep red brake calipers), parked in a pitch black studio. Camera extremely low from rear three quarter side, car facing to the right, entire car shown on the RIGHT two thirds, elongated profile and muscular rear haunches, a single hairline illuminated red tail light across its rear. Leave the left third pure black for future type. High contrast, dramatic long softbox glancing over roof and carving out the shoulder, near black windows and background, grounded by subtle reflections on dark satin studio floor. Dreamlike yet impeccably real, like a premium high-end car manufacturer's film still, crisp fenders and realistic metal and rubber micro detail. Large car dominates frame, extends close to right edge. No text or graphics, no collage, no extra objects, no scenery, no people.
+## Photographs and frames
 
-### diagnostics.webp
+| Local file in public/media | Source and treatment |
+| --- | --- |
+| silver.webp | [Santiago Vilchis](https://unsplash.com/photos/a-grey-porsche-gt3-rs-with-a-large-rear-spoiler-k9kfkhOZMbo). AI-assisted landscape expansion, garage background and illuminated tail lamp. Shared with the dashboard. |
+| diagnostics.webp | [Porsche NewsTV, Ice Grey Metallic](https://newstv.porsche.com/en/article/220072.html), 220.96 s. Same wheel colour correction as the film. |
+| repair.webp | [Jimmy Nilsson Masth](https://unsplash.com/photos/a-man-working-on-a-vehicle-with-a-wrench-HYCy1IHYUo0). Workshop photograph from Falun, Sweden. |
+| quality.webp | [Porsche NewsTV, Nürburgring](https://newstv.porsche.com/en/article/226786.html), 28.32 s. Wheel inspection in the pit area. Reduced saturation on the page. |
+| delivery.webp | [Niklas Neuwelt](https://unsplash.com/photos/a-sleek-grey-porsche-is-parked-indoors-vtA6s55rPUo). Indoor 992 GT3 RS with headlights on. |
+| finish.webp | [D Panyukov](https://unsplash.com/photos/a-white-sports-car-driving-down-a-mountain-road-76Y_UEcLFoE). AI-assisted expansion of the mountain road and changes to the paint, wheels and decal colours. |
 
-Wide landscape 16:9 2048 by 1152 realistic high-end automotive photography for a full-bleed European performance car workshop editorial. Dramatic chiaroscuro, cold white slivers of rim lighting against deep natural obsidian shadows. Darker left third in soft focus negative space for future copy, main subject on the RIGHT two thirds. Highly detailed realistic materials, no logos or text or watermarks, no graphics, no UI. A macro photograph of a sports car front wheel. Gleaming dark graphite alloy spokes of a lightweight performance rim, deep scarlet red brake caliper on a silver cross-drilled carbon ceramic rotor. Oblique view with shallow focus, tiny curved edge of silver fender at top right. Extreme macro, tactile and sculptural, brake disc fills the entire right side.
+The service sequence uses original photographic material. The two expanded landscape images were edited with OpenAI ImageGen. The footage and stills show several different cars, so plates and some details vary.
 
-### repair.webp
+## Sources and reuse
 
-Wide landscape 16:9 2048 by 1152 realistic high-end automotive photography for a full-bleed European performance car workshop editorial. Dramatic chiaroscuro, cold white slivers of rim lighting against deep natural obsidian shadows. Darker left third in soft focus negative space for future copy, main subject on the RIGHT two thirds. Highly detailed realistic materials, no logos or text or watermarks, no graphics, no UI. Close-up of a beautiful horizontally opposed race car engine open in a workshop. A precisely machined polished silver camshaft, beautiful metallic valve springs and chain drive in a cast aluminium engine head, small glints of warm light on machined surfaces, layered and rich. Macro lens with shallow focus, diagonally composed, mesmerizing Swiss watch-like precision.
+The four Unsplash originals are offered under the [Unsplash License](https://unsplash.com/license). Porsche footage and frames remain the property of their respective rightsholders. No redistribution or advertising license was obtained for this demo. Before public release or redistribution, replace those assets or obtain the necessary permission. See the [Porsche media notice](https://newsroom.porsche.com/en/legal-notice.html).
 
-### quality.webp
-
-Wide landscape 16:9 2048 by 1152 realistic high-end automotive photography for a full-bleed European performance car workshop editorial. Dramatic chiaroscuro, cold white slivers of rim lighting against deep natural obsidian shadows. Darker left third in soft focus negative space for future copy, main subject on the RIGHT two thirds. Highly detailed realistic materials, no logos or text or watermarks, no graphics, no UI. In a dark modern high performance garage a professional auto technician in black fabric coveralls and black gloves checks a precision torque wrench on a large sports car wheel. Focus tightly on the gloved hands on the chrome tool finishing work on the fasteners of a modern satin graphite alloy sport wheel, hint of red caliper and metallic silver fender, face out of view. Authentic documentary photography, close shot.
-
-### delivery.webp
-
-Wide landscape 16:9 2048 by 1152 realistic high-end automotive photography for a full-bleed European performance car workshop editorial. Dramatic chiaroscuro, cold white slivers of rim lighting against deep natural obsidian shadows. Darker left third in soft focus negative space for future copy, main subject on the RIGHT two thirds. Highly detailed realistic materials, no logos or text or watermarks, no graphics, no UI. Dusk, from a low vantage point, a beautiful unbranded metallic silver modern German sports coupe with 911-like proportions, dark wheels, and twin bright round headlamps drives out of a shadowy concrete workshop onto an empty asphalt surface, seen from the front three-quarter angle, facing slightly left, very subtle motion blur in wheels. Atmosphere of blue hour. A few quiet architectural concrete pillars, light glancing over hood, headlamps reflected softly in ground, premium cinematic photograph.
-
-### finish.webp
-
-Wide 16:9 photorealistic cinematic advertising photograph, full bleed, one entire deep metallic red European performance coupe on a vast empty mountain road, rear three quarter view low camera, a thin illuminated scarlet rear light strip, nearly black graphite wheels, elegant fastback, NO spoiler. Car is large and on the RIGHT HALF of the composition facing right and away, tires touch the road, its silhouette readable against the lighter mountains. Slate blue alpine mountain ridges receding layer after layer into the last pale sunset light, thin band of warm light very low on the horizon, finely textured dark asphalt sweeping away, streaked motion of pavement. The LEFT third of the frame stays dark and unoccupied in the shadow of a roadside outcrop. Luxury driving magazine cover, authentic lens and dramatic natural contrast. No other vehicles. No text, letters, numbers, visible branding, watermarks or graphics.
+The REVLINE wordmark and interface icons are original SVGs. Manrope and Barlow Condensed are bundled locally via Fontsource under SIL OFL 1.1. Chinese text uses installed system fonts.

@@ -16,8 +16,8 @@ export function useFilm(hero, video, route) {
   const road = ref(false)
   function onTime({ target }) {
     progress.value = target.currentTime / target.duration || 0
-    // The outdoor shot fits between two dark fades in both film edits.
-    road.value = target.currentTime >= 8.35 && target.currentTime < 12.92
+    // Both 25 fps edits open to the wider tracking shots at frames 216–409.
+    road.value = target.currentTime >= 8.64 && target.currentTime < 16.4
   }
   function orient() {
     small.value = portrait.matches
@@ -46,12 +46,21 @@ export function useFilm(hero, video, route) {
     () => {
       const el = video.value
       if (!el) return
+      const src = base.value + '.mp4'
+      const current = el.getAttribute('src')
+      if (current && current !== src) {
+        // The other cut has different framing. Display the new poster even while paused.
+        el.removeAttribute('src')
+        el.load()
+        progress.value = 0
+        road.value = false
+        failed.value = false
+      }
       if (paused.value || route.meta.panel || !visible.value || !onScreen.value) {
         el.pause()
         return
       }
-      const src = base.value + '.mp4'
-      if (el.getAttribute('src') !== src) {
+      if (current !== src) {
         el.src = src
         el.muted = true
       }
