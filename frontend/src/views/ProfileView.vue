@@ -2,7 +2,7 @@
   <div class="page-stack">
     <section class="page-heading">
       <div>
-        <p class="eyebrow">PERSONAL CENTER</p>
+        <p class="eyebrow">{{ $t('我的账号') }}</p>
         <h1>{{ $t('个人中心') }}</h1>
         <p>{{ $t('维护个人联系资料、修改登录密码并查看当前账号所拥有的角色与权限。') }}</p>
       </div>
@@ -15,7 +15,7 @@
         <section class="card">
           <div class="section-heading">
             <div>
-              <p class="eyebrow">BASIC INFORMATION</p>
+              <p class="eyebrow">{{ $t('联系信息') }}</p>
               <h2>{{ $t('基本资料') }}</h2>
               <p class="muted">{{ $t('修改真实姓名与联系电话后会同步更新顶部账号显示。') }}</p>
             </div>
@@ -27,18 +27,33 @@
             </label>
             <label class="field">
               <span>{{ $t('真实姓名') }}</span>
-              <input v-model.trim="profileForm.realName" required maxlength="50" autocomplete="name" :placeholder="$t('请输入真实姓名')" />
+              <input
+                v-model.trim="profileForm.realName"
+                required
+                maxlength="50"
+                autocomplete="name"
+                :placeholder="$t('请输入真实姓名')"
+              />
             </label>
             <label class="field">
-              <span>{{ $t('联系电话') }} <small>{{ $t('选填') }}</small></span>
-              <input v-model.trim="profileForm.phone" maxlength="20" autocomplete="tel" :placeholder="$t('请输入联系电话')" />
+              <span
+                >{{ $t('联系电话') }} <small>{{ $t('选填') }}</small></span
+              >
+              <input
+                v-model.trim="profileForm.phone"
+                maxlength="20"
+                autocomplete="tel"
+                :placeholder="$t('请输入联系电话')"
+              />
             </label>
             <p v-if="profileError" class="form-error" role="alert">{{ message(profileError) }}</p>
             <div class="inline-actions">
               <button class="button button-primary" type="submit" :disabled="savingProfile">
                 {{ savingProfile ? $t('保存中…') : $t('保存资料') }}
               </button>
-              <button class="button" type="button" :disabled="savingProfile" @click="resetProfileForm">{{ $t('重置') }}</button>
+              <button class="button" type="button" :disabled="savingProfile" @click="resetProfileForm">
+                {{ $t('重置') }}
+              </button>
             </div>
           </form>
         </section>
@@ -46,7 +61,7 @@
         <section class="card">
           <div class="section-heading">
             <div>
-              <p class="eyebrow">PASSWORD &amp; SECURITY</p>
+              <p class="eyebrow">{{ $t('账号安全') }}</p>
               <h2>{{ $t('修改登录密码') }}</h2>
               <p class="muted">{{ $t('修改成功后服务端会立即使原有登录凭证失效，需要重新登录。') }}</p>
             </div>
@@ -54,15 +69,37 @@
           <form class="form-stack" @submit.prevent="savePassword">
             <label class="field">
               <span>{{ $t('原密码') }}</span>
-              <input v-model="passwordForm.oldPassword" type="password" required maxlength="64" autocomplete="current-password" :placeholder="$t('请输入当前密码')" />
+              <input
+                v-model="passwordForm.oldPassword"
+                type="password"
+                required
+                maxlength="64"
+                autocomplete="current-password"
+                :placeholder="$t('请输入当前密码')"
+              />
             </label>
             <label class="field">
               <span>{{ $t('新密码') }}</span>
-              <input v-model="passwordForm.newPassword" type="password" required minlength="6" maxlength="64" autocomplete="new-password" :placeholder="$t('6-64 位，须同时包含字母和数字')" />
+              <input
+                v-model="passwordForm.newPassword"
+                type="password"
+                required
+                minlength="6"
+                maxlength="64"
+                autocomplete="new-password"
+                :placeholder="$t('6-64 位，须同时包含字母和数字')"
+              />
             </label>
             <label class="field">
               <span>{{ $t('确认新密码') }}</span>
-              <input v-model="passwordForm.confirmPassword" type="password" required maxlength="64" autocomplete="new-password" :placeholder="$t('请再次输入新密码')" />
+              <input
+                v-model="passwordForm.confirmPassword"
+                type="password"
+                required
+                maxlength="64"
+                autocomplete="new-password"
+                :placeholder="$t('请再次输入新密码')"
+              />
             </label>
             <p v-if="passwordError" class="form-error" role="alert">{{ message(passwordError) }}</p>
             <div class="inline-actions">
@@ -75,15 +112,33 @@
       </div>
 
       <aside class="card profile-card">
-        <p class="eyebrow">ACCOUNT SUMMARY</p>
+        <p class="eyebrow">{{ $t('账号信息') }}</p>
         <h2>{{ $t('账号与权限概览') }}</h2>
         <dl class="profile-list">
-          <div><dt>{{ $t('用户编号') }}</dt><dd>#{{ profile.id }}</dd></div>
-          <div><dt>{{ $t('登录账号') }}</dt><dd>{{ profile.username }}</dd></div>
-          <div><dt>{{ $t('账号状态') }}</dt><dd>{{ profile.enabled ? $t('已启用') : $t('已禁用') }}</dd></div>
-          <div><dt>{{ $t('持有角色') }}</dt><dd>{{ (profile.roles || []).join('、') || $t('未分配') }}</dd></div>
-          <div><dt>{{ $t('创建时间') }}</dt><dd>{{ dateTime(profile.createdAt, true) }}</dd></div>
-          <div><dt>{{ $t('最近更新') }}</dt><dd>{{ dateTime(profile.updatedAt, true) }}</dd></div>
+          <div>
+            <dt>{{ $t('用户编号') }}</dt>
+            <dd>#{{ profile.id }}</dd>
+          </div>
+          <div>
+            <dt>{{ $t('登录账号') }}</dt>
+            <dd>{{ profile.username }}</dd>
+          </div>
+          <div>
+            <dt>{{ $t('账号状态') }}</dt>
+            <dd>{{ profile.enabled ? $t('已启用') : $t('已禁用') }}</dd>
+          </div>
+          <div>
+            <dt>{{ $t('持有角色') }}</dt>
+            <dd>{{ rolesLabel(profile.roles) || $t('未分配') }}</dd>
+          </div>
+          <div>
+            <dt>{{ $t('创建时间') }}</dt>
+            <dd>{{ dateTime(profile.createdAt, true) }}</dd>
+          </div>
+          <div>
+            <dt>{{ $t('最近更新') }}</dt>
+            <dd>{{ dateTime(profile.updatedAt, true) }}</dd>
+          </div>
         </dl>
         <div class="permission-box">
           <strong>{{ $t('当前已授予') }} {{ (profile.permissions || []).length }} {{ $t('项权限') }}</strong>
@@ -97,7 +152,7 @@
 </template>
 
 <script setup>
-import { tr, message } from '../i18n.js'
+import { rolesLabel, tr, message } from '../i18n.js'
 
 import { onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'

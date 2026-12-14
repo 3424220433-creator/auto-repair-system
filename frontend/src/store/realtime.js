@@ -78,7 +78,7 @@ export function connectRealtime(getToken) {
         realtime.notices.length = 20
       }
       realtime.unreadCount += 1
-      notify([message(payload.title), noticeText(payload.content)].join(" · "))
+      notify([message(payload.title), noticeText(payload.content)].join(' · '))
       window.dispatchEvent(new CustomEvent('ws:notice', { detail: payload }))
     } catch {
       // Ignore malformed non-JSON messages

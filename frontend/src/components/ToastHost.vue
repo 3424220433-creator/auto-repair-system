@@ -1,6 +1,13 @@
 <template>
   <div class="toast-stack" aria-live="polite">
-    <button v-for="toast in toasts" :key="toast.id" class="toast" :class="`toast-${toast.type}`" type="button" @click="dismiss(toast.id)">
+    <button
+      v-for="toast in toasts"
+      :key="toast.id"
+      class="toast"
+      :class="`toast-${toast.type}`"
+      type="button"
+      @click="dismiss(toast.id)"
+    >
       <span>{{ message(toast.message) }}</span><span aria-hidden="true">×</span>
     </button>
   </div>

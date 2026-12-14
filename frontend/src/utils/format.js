@@ -1,4 +1,3 @@
-
 import { tr, message, locale } from '../i18n.js'
 export const appointmentStatus = {
   PENDING: ['待受理', 'warning'],
@@ -79,7 +78,9 @@ export function centsToYuan(cents) {
 
 export function dateTime(value, seconds = false) {
   if (!value) return '—'
-  return String(value).replace('T', ' ').slice(0, seconds ? 19 : 16)
+  return String(value)
+    .replace('T', ' ')
+    .slice(0, seconds ? 19 : 16)
 }
 
 export function inputDateTime(value) {

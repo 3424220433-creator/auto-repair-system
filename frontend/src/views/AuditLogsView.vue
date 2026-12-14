@@ -2,7 +2,7 @@
   <div class="page-stack">
     <section class="page-heading">
       <div>
-        <p class="eyebrow">SECURITY AUDIT LOG</p>
+        <p class="eyebrow">{{ $t('安全审计') }}</p>
         <h1>{{ $t('操作审计日志') }}</h1>
         <p>{{ $t('由 Spring AOP 自动记录认证、权限变更与核心业务关键操作，仅具备审计权限的管理员可查看。') }}</p>
       </div>
@@ -41,7 +41,13 @@
         <strong>{{ $t('审计明细') }}</strong>
         <span>{{ $t('共') }} {{ page.total }} {{ $t('条记录 · 失败调用会记录异常摘要，不记录明文密码') }}</span>
       </div>
-      <DataState :loading="loading" :error="error" :empty="!page.records.length" :empty-text="$t('当前条件下没有审计日志。')" @retry="load" />
+      <DataState
+        :loading="loading"
+        :error="error"
+        :empty="!page.records.length"
+        :empty-text="$t('当前条件下没有审计日志。')"
+        @retry="load"
+      />
       <div v-if="!loading && !error && page.records.length" class="table-wrap">
         <table>
           <thead>

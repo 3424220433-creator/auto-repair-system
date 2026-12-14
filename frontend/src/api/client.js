@@ -1,4 +1,3 @@
-
 import { tr } from '../i18n.js'
 const API_PREFIX = '/api'
 
@@ -82,7 +81,11 @@ export async function api(path, { method = 'GET', body, formData, params, signal
     throw new ApiError(tr('无法连接服务器，请检查网络或后端服务状态'))
   }
 
-  if (response.status === 401 && !_retried && !['/auth/login', '/auth/register', '/auth/refresh', '/auth/logout'].includes(path)) {
+  if (
+    response.status === 401 &&
+    !_retried &&
+    !['/auth/login', '/auth/register', '/auth/refresh', '/auth/logout'].includes(path)
+  ) {
     const refreshed = await tryRefreshSession()
     if (refreshed) {
       return api(path, { method, body, formData, params, signal, _retried: true })

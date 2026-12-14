@@ -1,5 +1,4 @@
-import { createApp } from 'vue'
-import { watchEffect } from 'vue'
+import { createApp, watchEffect } from 'vue'
 import App from './App.vue'
 import router from './router/index.js'
 import { i18n, message } from './i18n.js'

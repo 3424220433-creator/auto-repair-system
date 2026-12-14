@@ -1,6 +1,14 @@
 <template>
   <div class="modal-backdrop" @mousedown.self="$emit('close')">
-    <section ref="dialogRef" class="modal" :class="wide ? 'modal-wide' : ''" role="dialog" aria-modal="true" :aria-labelledby="titleId" tabindex="-1">
+    <section
+      ref="dialogRef"
+      class="modal"
+      :class="wide ? 'modal-wide' : ''"
+      role="dialog"
+      aria-modal="true"
+      :aria-labelledby="titleId"
+      tabindex="-1"
+    >
       <header class="modal-header">
         <div>
           <p v-if="eyebrow" class="eyebrow">{{ eyebrow }}</p>
@@ -27,9 +35,11 @@ let previouslyFocused = null
 
 function focusableElements() {
   if (!dialogRef.value) return []
-  return Array.from(dialogRef.value.querySelectorAll(
-    'a[href], summary, button:not(:disabled), input:not(:disabled):not([type="hidden"]), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])'
-  ))
+  return Array.from(
+    dialogRef.value.querySelectorAll(
+      'a[href], summary, button:not(:disabled), input:not(:disabled):not([type="hidden"]), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])',
+    ),
+  ).filter((element) => element.getClientRects().length)
 }
 
 function onKey(event) {
@@ -60,7 +70,9 @@ onMounted(async () => {
   document.body.classList.add('modal-open')
   window.addEventListener('keydown', onKey)
   await nextTick()
-  const autofocused = dialogRef.value?.querySelector('[autofocus], input:not([type=hidden]):not(:disabled), textarea:not(:disabled), select:not(:disabled)')
+  const autofocused = dialogRef.value?.querySelector(
+    '[autofocus], input:not([type=hidden]):not(:disabled), textarea:not(:disabled), select:not(:disabled)',
+  )
   const focusables = focusableElements()
   if (autofocused instanceof HTMLElement) {
     autofocused.focus()
