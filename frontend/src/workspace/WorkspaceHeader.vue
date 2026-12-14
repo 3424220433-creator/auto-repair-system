@@ -3,7 +3,8 @@
   <header
     ref="header"
     class="topbar"
-    :class="{ solid: scrolled, expanded: mobileOpen }"
+    :class="{ solid: scrolled, expanded: mobileOpen, 'nav-away': hidden && !panel && !mobileOpen }"
+    @focusin="reveal"
     @keydown.esc.stop="escape"
     @focusout="leaveHeader"
   >
@@ -133,6 +134,7 @@ import { markNoticesRead, realtime } from '../store/realtime.js'
 import LocaleSwitch from '../components/LocaleSwitch.vue'
 import Wordmark from '../components/Wordmark.vue'
 import LineIcon from '../components/LineIcon.vue'
+import { useHeaderScroll } from '../components/useHeaderScroll.js'
 import { visibleGroups } from './navigation.js'
 import './header.css'
 
@@ -143,7 +145,7 @@ const route = useRoute()
 const active = (item) => route.path === item.path || route.path.startsWith(item.path + '/')
 const header = ref(null)
 const menuToggle = ref(null)
-const scrolled = ref(false)
+const { scrolled, hidden, reveal } = useHeaderScroll()
 const panel = ref('')
 const mobileOpen = ref(false)
 const narrow = matchMedia('(max-width: 980px)')
@@ -153,6 +155,7 @@ let hovered = false
 function setPanel(key = '') {
   clearTimeout(timer)
   hovered = false
+  if (key) reveal()
   panel.value = key
 }
 function close() {
@@ -166,6 +169,7 @@ function toggle(key) {
 }
 function toggleMobile() {
   setPanel()
+  reveal()
   mobileOpen.value = !mobileOpen.value
 }
 function dismissGroup() {
@@ -210,21 +214,24 @@ function escape() {
 function onKey(e) {
   if (e.key === 'Escape' && panel.value) close()
 }
-function onScroll() {
-  scrolled.value = window.scrollY > 32
-}
-watch(() => route.fullPath, close)
+watch(hidden, (away) => {
+  if (!away) return
+  if (!panel.value) clearTimeout(timer)
+  if (hovered) dismissGroup()
+  else if (panel.value || mobileOpen.value) reveal()
+})
+watch(() => route.fullPath, () => {
+  close()
+  reveal()
+})
 watch(mobileOpen, (open) => document.body.classList.toggle('workspace-menu-open', open))
 onMounted(() => {
-  onScroll()
-  window.addEventListener('scroll', onScroll, { passive: true })
   window.addEventListener('keydown', onKey)
   narrow.addEventListener('change', close)
 })
 onBeforeUnmount(() => {
   clearTimeout(timer)
   document.body.classList.remove('workspace-menu-open')
-  window.removeEventListener('scroll', onScroll)
   window.removeEventListener('keydown', onKey)
   narrow.removeEventListener('change', close)
 })

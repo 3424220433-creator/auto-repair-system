@@ -1,7 +1,12 @@
 <template>
   <div class="site" ref="site">
     <a href="#overview" class="skip-link">{{ $t('跳转到主要内容') }}</a>
-    <header class="mast" :class="{ solid: scrolled || menu }" @keydown.esc="menu = false">
+    <header
+      class="mast"
+      :class="{ solid: scrolled || menu, 'nav-away': hidden && !menu }"
+      @focusin="reveal"
+      @keydown.esc="menu = false"
+    >
       <a href="#overview" @click.prevent="jump('overview')" aria-label="REVLINE"><Wordmark /></a>
       <nav :class="{ expanded: menu }" id="sections" :aria-label="$t('主导航')">
         <a
@@ -133,6 +138,7 @@ import { auth } from '../store/auth.js'
 import Wordmark from '../components/Wordmark.vue'
 import AppModal from '../components/AppModal.vue'
 import LocaleSwitch from '../components/LocaleSwitch.vue'
+import { useHeaderScroll } from '../components/useHeaderScroll.js'
 import { useFilm } from '../site/film.js'
 import { useScenes } from '../site/scenes.js'
 import '../site/site.css'
@@ -157,7 +163,7 @@ const video = ref(null)
 const route = useRoute()
 const router = useRouter()
 const year = new Date().getFullYear()
-const scrolled = ref(false)
+const { scrolled, hidden, reveal } = useHeaderScroll()
 const menu = ref(false)
 const active = ref('overview')
 const canBook = computed(() => !auth.token || auth.can('appointment:read'))
@@ -176,7 +182,6 @@ function jump(id) {
   document.getElementById(id)?.scrollIntoView({ behavior: reduced.value ? 'instant' : 'smooth' })
 }
 function updateNav() {
-  scrolled.value = window.scrollY > 32
   active.value =
     Object.keys(sections)
       .filter((id) => document.getElementById(id).getBoundingClientRect().top <= innerHeight * 0.32)
