@@ -8,6 +8,7 @@
   gap: 24px;
   align-items: flex-end;
   justify-content: space-between;
+  text-shadow: 0 1px 14px #0006;
   animation: arrive 0.5s ease-out;
 }
 .page-heading .eyebrow,
@@ -522,6 +523,87 @@
   }
   .profile-page .field input {
     font-size: 16px;
+  }
+}
+
+/* Vary the opening composition and keep records on a shared, full-width baseline. */
+[data-layout='center'] .page-heading {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 22px;
+}
+[data-layout='center'] .page-content > .page-stack,
+[data-layout='panorama'] .page-content > .page-stack {
+  padding-top: calc(var(--bar) + clamp(88px, 12svh, 145px));
+}
+[data-layout='center'] .page-heading + .table-card {
+  margin-top: 0;
+}
+[data-layout='closed'] .narrow-card {
+  margin: 0 auto;
+  text-align: center;
+}
+@media (min-width: 651px) {
+  [data-layout='reverse'] .page-heading {
+    padding-left: 54%;
+  }
+  [data-layout='reverse'] .page-content > .page-stack {
+    gap: clamp(38px, 6svh, 70px);
+  }
+  [data-layout='panorama'] .page-heading h1 {
+    font-size: clamp(56px, 6.5vw, 110px);
+    line-height: 1;
+  }
+  [data-layout='panorama'] .page-heading p:not(.eyebrow) {
+    max-width: 36vw;
+  }
+  [data-layout='spread'] .page-heading > div {
+    display: grid;
+    width: 100%;
+    grid-template-columns: 58% 38%;
+    justify-content: space-between;
+    align-items: end;
+  }
+  [data-layout='spread'] .eyebrow {
+    grid-column: 1/-1;
+  }
+  [data-layout='spread'] .page-heading p:not(.eyebrow) {
+    text-align: right;
+    justify-self: end;
+    max-width: 25em;
+    margin: 0 0 4px;
+  }
+  :is([data-layout='spread'], [data-layout='inline']) .page-heading h1 {
+    font-size: clamp(37px, 4vw, 75px);
+  }
+  [data-layout='inline'] .page-content > .page-stack {
+    padding-top: calc(var(--bar) + clamp(90px, 13svh, 160px));
+  }
+}
+@media (min-width: 981px) {
+  [data-layout='inline'] .page-content > .page-stack {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(370px, 42%);
+    align-items: end;
+  }
+  [data-layout='inline'] .filter-bar .field {
+    max-width: none;
+  }
+  [data-layout='inline'] .table-card {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 650px) {
+  [data-layout='reverse'] .page-heading {
+    align-items: flex-end;
+    text-align: right;
+  }
+  [data-layout='reverse'] .page-content > .page-stack {
+    padding-top: calc(var(--bar) + clamp(90px, 14svh, 132px));
+  }
+  [data-layout='panorama'] .page-heading h1 {
+    font-size: clamp(46px, 14vw, 75px);
   }
 }
 

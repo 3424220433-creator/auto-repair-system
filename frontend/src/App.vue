@@ -1,9 +1,9 @@
 <template>
   <ToastHost />
   <RouterView v-if="isPublic" />
-  <div v-else-if="auth.token" class="app-shell">
+  <div v-else-if="auth.token" class="app-shell" :data-layout="scene?.layout">
     <a class="skip-link" href="#main-content">{{ $t('跳转到主要内容') }}</a>
-    <WorkspacePhoto />
+    <WorkspacePhoto :shot="scene" />
     <WorkspaceHeader :logging-out="loggingOut" @logout="logout" />
     <main id="main-content" class="page-content" tabindex="-1"><RouterView /></main>
   </div>
@@ -19,12 +19,14 @@ import { auth } from './store/auth.js'
 import { connectRealtime, disconnectRealtime } from './store/realtime.js'
 import { post } from './api/client.js'
 import { notify } from './store/toast.js'
+import { scenes } from './workspace/scenes.js'
 import WorkspacePhoto from './workspace/WorkspacePhoto.vue'
 import WorkspaceHeader from './workspace/WorkspaceHeader.vue'
 import ToastHost from './components/ToastHost.vue'
 
 const route = useRoute()
 const router = useRouter()
+const scene = computed(() => scenes[route.matched.at(-1)?.path])
 const loggingOut = ref(false)
 const isPublic = computed(() => route.meta.public)
 
