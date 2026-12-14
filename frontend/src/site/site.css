@@ -91,15 +91,20 @@
 .journey{--canvas:#0d0e10;padding:clamp(74px,7.2vw,150px) var(--edge);background:#0d0e10}
 @supports (animation-timeline: view()){
   @media (prefers-reduced-motion:no-preference){
-    .journey {
-      background-image: radial-gradient(ellipse 30% 50% at center, #97aecb21, transparent);
-      background-size: 160% 115%;
-      animation: studio-light linear both;
-      animation-timeline: view();
+    .journey {position:relative;isolation:isolate}
+    .journey::before {
+      content:'';
+      position:absolute;
+      inset:0;
+      z-index:-1;
+      pointer-events:none;
+      background:url('../graphite.svg') repeat;
+      animation:studio-grain linear both;
+      animation-timeline:view();
     }
-    @keyframes studio-light {
-      from {background-position: 100% 0%}
-      to {background-position: 0% 100%}
+    @keyframes studio-grain {
+      from,to {opacity:0}
+      50% {opacity:.75}
     }
   }
 }

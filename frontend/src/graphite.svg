@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192">
+  <filter id="grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".72" numOctaves="2" stitchTiles="stitch"/>
+    <!-- Use one noise channel for all three inks so the grain stays neutral. -->
+    <feColorMatrix values=".092 0 0 0 0
+                           .092 0 0 0 .004
+                           .092 0 0 0 .012
+                           0    0 0 0 1"/>
+  </filter>
+  <rect width="100%" height="100%" filter="url(#grain)"/>
+</svg>

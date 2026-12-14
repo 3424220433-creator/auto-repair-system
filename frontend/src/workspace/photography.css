@@ -139,28 +139,22 @@
       48% { opacity: .85; }
       to { transform: translateY(23%) scale(1.095); opacity: .2; }
     }
-    /* Light travels across the graphite surface below the photograph. */
+    /* Keep the grain behind the photo and vary only its contrast on scroll. */
     .app-shell::before {
       content: '';
       position: fixed;
+      inset: 0;
+      z-index: -3;
       pointer-events: none;
-      inset: 0 -26vw;
+      background: url('../graphite.svg') repeat;
       opacity: 0;
-      z-index: -1;
-      background:
-        radial-gradient(ellipse 34% 56% at 59% 63%, #aabddc22, transparent),
-        radial-gradient(ellipse 34% 46% at 28% 41%, #ddba9211, transparent);
-      animation: workspace-light linear both;
+      animation: graphite-grain linear both;
       animation-timeline: scroll(root);
     }
-    .app-shell:has(.service-note.art-first, .process-body)::before {
-      scale: -1 1;
-    }
-    @keyframes workspace-light {
-      from { transform: translate3d(-24vw,-12%,0); opacity: 0; }
-      32% { opacity: .6; }
-      67% { opacity: 1; }
-      to { transform: translate3d(12vw,7%,0); opacity: .87; }
+    @keyframes graphite-grain {
+      from { opacity: 0; }
+      45% { opacity: .54; }
+      to { opacity: .78; }
     }
   }
 }
