@@ -1,4 +1,5 @@
 .app-shell {
+  position: relative;
   --rim: clamp(24px, 4.2vw, 100px);
   --edge: max(6vw, (100vw - 1600px)/2);
   --bar: clamp(76px, 10svh, 96px);

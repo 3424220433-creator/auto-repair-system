@@ -22,7 +22,7 @@ The source car has red wheels and side graphics. Selective colour grading gives 
 
 | Local file in public/media | Source and treatment |
 | --- | --- |
-| silver.webp | [Santiago Vilchis](https://unsplash.com/photos/a-grey-porsche-gt3-rs-with-a-large-rear-spoiler-k9kfkhOZMbo). AI-assisted landscape expansion, garage background and illuminated tail lamp. Shared with the dashboard. |
+| silver.webp | [Santiago Vilchis](https://unsplash.com/photos/a-grey-porsche-gt3-rs-with-a-large-rear-spoiler-k9kfkhOZMbo). AI-assisted landscape expansion, garage background and illuminated tail lamp. |
 | diagnostics.webp | [Porsche NewsTV, Ice Grey Metallic](https://newstv.porsche.com/en/article/220072.html), 220.96 s. Same wheel colour correction as the film. |
 | repair.webp | [Jimmy Nilsson Masth](https://unsplash.com/photos/a-man-working-on-a-vehicle-with-a-wrench-HYCy1IHYUo0). Workshop photograph from Falun, Sweden. |
 | quality.webp | [Porsche NewsTV, Nürburgring](https://newstv.porsche.com/en/article/226786.html), 28.32 s. Wheel inspection in the pit area. Reduced saturation on the page. |
@@ -33,6 +33,28 @@ The service sequence uses original photographic material. The two expanded lands
 
 ## Sources and reuse
 
-The four Unsplash originals are offered under the [Unsplash License](https://unsplash.com/license). Porsche footage and frames remain the property of their respective rightsholders. No redistribution or advertising license was obtained for this demo. Before public release or redistribution, replace those assets or obtain the necessary permission. See the [Porsche media notice](https://newsroom.porsche.com/en/legal-notice.html).
+The Unsplash originals are offered under the [Unsplash License](https://unsplash.com/license). Porsche footage and frames remain the property of their respective rightsholders. No redistribution or advertising license was obtained for this demo. Before public release or redistribution, replace those assets or obtain the necessary permission. See the [Porsche media notice](https://newsroom.porsche.com/en/legal-notice.html).
 
 The REVLINE wordmark and interface icons are original SVGs. Manrope and Barlow Condensed are bundled locally via Fontsource under SIL OFL 1.1. Chinese text uses installed system fonts.
+
+## V3 workspace photography
+
+Each protected route uses one local WebP still under `public/media/workspace`. The views use CSS masks, focal positions and reduced saturation. The workspace photographs have no generative edits. The dashboard uses a workshop photograph in place of the V2 welcome banner.
+
+| File | Original photograph or film frame |
+| --- | --- |
+| dashboard.webp | [Lorenzo Fustaino](https://unsplash.com/photos/mechanic-working-on-cars-in-a-dimly-lit-garage-WbKt-WmdMf8) · Unsplash |
+| work-orders.webp | [CONNOR BOTTS](https://unsplash.com/photos/a-car-is-being-worked-on-in-a-garage-wacb2ChxA4k) · Unsplash |
+| order-detail.webp | [Jimmy Nilsson Masth](https://unsplash.com/photos/a-person-in-black-gloves-working-on-a-car-ekfueZznN1o) · Unsplash |
+| requisitions.webp | [Vladislav Klapin](https://unsplash.com/photos/a-set-of-metal-wrenches-in-a-toolbox-pMRBBWD7Xyk) · Unsplash |
+| settlements.webp | [Reynier Carl](https://unsplash.com/photos/hand-holding-car-key-in-front-of-black-porsche-qG6xhY4jKk8) · Unsplash |
+| parts.webp | [Adem Percem](https://unsplash.com/photos/close-up-view-of-a-complex-engine-mechanism-X0O5qtzQ91o) · Unsplash |
+| inventory.webp | [AFINIS Group](https://unsplash.com/photos/a-bunch-of-tires-are-stacked-on-a-shelf-IN0uI_T0vMs) · Unsplash |
+| users.webp | [BHARAT VISHAWAKARMA](https://unsplash.com/photos/auto-mechanic-working-in-a-service-garage-rml9rMBCI70) · Unsplash |
+| roles.webp | [Fabio Sasso](https://unsplash.com/photos/a-parking-garage-with-lights-on-and-a-car-parked-underneath-Fi1XqtMAESw) · Unsplash |
+| forbidden.webp | [the blowup](https://unsplash.com/photos/gray-roll-up-door-closed-Jbp6RxDZITU) · Unsplash |
+| vehicles.webp | [Porsche NewsTV](https://newstv.porsche.com/en/article/220072.html) · 205.04 s |
+| appointments.webp | [Porsche NewsTV](https://newstv.porsche.com/en/article/220072.html) · 16.52 s |
+| profile.webp | [Porsche NewsTV](https://newstv.porsche.com/en/article/220072.html) · 254 s |
+| audit-logs.webp | [Porsche NewsTV](https://newstv.porsche.com/en/article/220072.html) · 260 s |
+| quality.webp | [Porsche NewsTV](https://newstv.porsche.com/en/article/226786.html) · 30.12 s |
