@@ -1,12 +1,12 @@
 <template>
   <div class="modal-backdrop" @mousedown.self="$emit('close')">
-    <section class="modal" :class="wide ? 'modal-wide' : ''" role="dialog" aria-modal="true" :aria-label="title">
+    <section ref="dialogRef" class="modal" :class="wide ? 'modal-wide' : ''" role="dialog" aria-modal="true" :aria-labelledby="titleId" tabindex="-1">
       <header class="modal-header">
         <div>
           <p v-if="eyebrow" class="eyebrow">{{ eyebrow }}</p>
-          <h2>{{ title }}</h2>
+          <h2 :id="titleId">{{ title }}</h2>
         </div>
-        <button class="icon-button" type="button" aria-label="关闭" @click="$emit('close')">×</button>
+        <button class="icon-button" type="button" aria-label="关闭弹窗" @click="$emit('close')">×</button>
       </header>
       <div class="modal-body"><slot /></div>
       <footer v-if="$slots.footer" class="modal-footer"><slot name="footer" /></footer>
@@ -15,19 +15,65 @@
 </template>
 
 <script setup>
-import { onBeforeUnmount, onMounted } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 
 defineProps({ title: String, eyebrow: String, wide: Boolean })
 const emit = defineEmits(['close'])
-function onKey(event) {
-  if (event.key === 'Escape') emit('close')
+const dialogRef = ref(null)
+const titleId = `modal-title-${Math.random().toString(36).slice(2, 8)}`
+let previouslyFocused = null
+
+function focusableElements() {
+  if (!dialogRef.value) return []
+  return Array.from(dialogRef.value.querySelectorAll(
+    'a[href], button:not(:disabled), input:not(:disabled):not([type="hidden"]), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])'
+  ))
 }
-onMounted(() => {
+
+function onKey(event) {
+  if (event.key === 'Escape') {
+    emit('close')
+    return
+  }
+  if (event.key !== 'Tab') return
+  const focusables = focusableElements()
+  if (!focusables.length) {
+    event.preventDefault()
+    dialogRef.value?.focus()
+    return
+  }
+  const first = focusables[0]
+  const last = focusables[focusables.length - 1]
+  if (event.shiftKey && (document.activeElement === first || document.activeElement === dialogRef.value)) {
+    event.preventDefault()
+    last.focus()
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault()
+    first.focus()
+  }
+}
+
+onMounted(async () => {
+  previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null
   document.body.classList.add('modal-open')
   window.addEventListener('keydown', onKey)
+  await nextTick()
+  const autofocused = dialogRef.value?.querySelector('[autofocus]')
+  const focusables = focusableElements()
+  if (autofocused instanceof HTMLElement) {
+    autofocused.focus()
+  } else if (focusables.length) {
+    focusables[0].focus()
+  } else {
+    dialogRef.value?.focus()
+  }
 })
+
 onBeforeUnmount(() => {
   document.body.classList.remove('modal-open')
   window.removeEventListener('keydown', onKey)
+  if (previouslyFocused && document.contains(previouslyFocused)) {
+    previouslyFocused.focus()
+  }
 })
 </script>

@@ -20,16 +20,16 @@
         <form class="form-stack auth-form" @submit.prevent="submit">
           <label class="field"><span>用户名</span><input v-model.trim="form.username" autocomplete="username" required maxlength="30" placeholder="请输入用户名" /></label>
           <label class="field"><span>密码</span><input v-model="form.password" type="password" autocomplete="current-password" required maxlength="64" placeholder="请输入密码" /></label>
-          <label class="field">
-            <span>图形验证码</span>
+          <div class="field">
+            <label for="login-captcha-code">图形验证码</label>
             <div class="captcha-row">
-              <input v-model.trim="form.captchaCode" required maxlength="8" autocomplete="off" placeholder="请输入右侧字符" />
-              <button class="captcha-button" type="button" :disabled="captchaLoading" title="点击刷新验证码" @click="loadCaptcha">
-                <img v-if="captchaImage" class="captcha-image" :src="captchaImage" alt="图形验证码" />
+              <input id="login-captcha-code" v-model.trim="form.captchaCode" required maxlength="8" autocomplete="off" placeholder="请输入右侧字符" />
+              <button class="captcha-button" type="button" :disabled="captchaLoading" aria-label="刷新图形验证码" title="点击刷新验证码" @click="loadCaptcha">
+                <img v-if="captchaImage" class="captcha-image" :src="captchaImage" alt="图形验证码图片" />
                 <span v-else>{{ captchaLoading ? '加载中…' : '刷新验证码' }}</span>
               </button>
             </div>
-          </label>
+          </div>
           <p v-if="error" class="form-error" role="alert">{{ error }}</p>
           <p v-if="registered" class="form-success" role="status">注册成功，请使用新账号登录。</p>
           <button class="button button-primary button-block" type="submit" :disabled="loading">{{ loading ? '正在登录…' : '登录' }}</button>

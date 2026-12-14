@@ -25,3 +25,6 @@ Thumbs.db
 # Test and coverage artifacts
 coverage/
 *.exec
+frontend/test-results/
+frontend/playwright-report/
+playwright/.cache/
