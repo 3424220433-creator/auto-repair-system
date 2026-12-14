@@ -18,6 +18,7 @@ async function loginThroughUi(page, username, password) {
 }
 
 async function logoutThroughUi(page) {
+  await page.evaluate(() => window.scrollTo(0, 0))
   await page.getByRole('button', { name: '账户菜单' }).click()
   await page.getByRole('button', { name: '退出' }).click()
   await expect(page).toHaveURL(/\/$/)
