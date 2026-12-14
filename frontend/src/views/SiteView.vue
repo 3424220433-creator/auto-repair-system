@@ -60,7 +60,6 @@
           <svg viewBox="0 0 28 18"><path d="m4 4 10 9L24 4" /></svg>
         </a>
         <div v-if="!failed" class="transport">
-          <div class="film-meter" aria-hidden="true"><span :style="{ transform: 'scaleX(' + progress + ')' }" /></div>
           <button type="button" :aria-label="$t(paused ? '播放视频' : '暂停视频')" @click="paused = !paused">
             <svg viewBox="0 0 20 20">
               <path v-if="paused" d="m6 4 10 6-10 6z" />
@@ -169,7 +168,7 @@ const booking = computed(() =>
       : '/dashboard'
     : { path: '/login', query: { redirect: '/appointments' } },
 )
-const { poster, paused, progress, onTime, failed, reduced, road } = useFilm(hero, video, route)
+const { poster, paused, onTime, failed, reduced, road } = useFilm(hero, video, route)
 useScenes(site, reduced)
 
 function jump(id) {

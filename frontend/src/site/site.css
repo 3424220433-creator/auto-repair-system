@@ -44,9 +44,7 @@
 .scroll-cue{position:absolute;bottom:3.7%;left:50%;padding:10px;transform:translateX(-50%)}
 .scroll-cue svg{width:28px;animation:bob 2.4s ease infinite}
 @keyframes bob{50%{transform:translateY(5px)}}
-.transport{position:absolute;bottom:5%;right:var(--edge);gap:20px}
-.film-meter{width:clamp(60px,7vw,128px);height:2px;background:#ffffff45}
-.film-meter span{display:block;height:100%;background:white;transform-origin:left;transition:transform .24s linear}
+.transport{position:absolute;bottom:5%;right:var(--edge)}
 .transport button{border:1px solid #ffffff73;display:grid;place-items:center;background:none;border-radius:50%;width:44px;height:44px;cursor:pointer}
 .transport svg{width:19px;fill:white}
 .studio,.shot,.finish{display:flex;align-items:center}
@@ -173,7 +171,6 @@
   .journey li span{margin-right:14px}
   .journey li p{margin-bottom:0}
   .transport{bottom:4%;gap:12px}
-  .film-meter{width:55px}
   .site footer{flex-wrap:wrap}
   .site footer span{width:100%;order:3}
 }
