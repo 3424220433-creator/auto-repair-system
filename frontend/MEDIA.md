@@ -58,3 +58,7 @@ Each protected route uses one local WebP still under `public/media/workspace`. T
 | profile.webp | [Porsche NewsTV](https://newstv.porsche.com/en/article/220072.html) · 254 s |
 | audit-logs.webp | [Porsche NewsTV](https://newstv.porsche.com/en/article/220072.html) · 260 s |
 | quality.webp | [Porsche NewsTV](https://newstv.porsche.com/en/article/226786.html) · 30.12 s |
+
+## V5 illustrations
+
+[Workshop drawings and generation prompts](./STUDIES.md) covers the four local WebP illustrations used below the service lists and in the two workflow sections.

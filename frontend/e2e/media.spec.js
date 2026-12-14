@@ -46,12 +46,17 @@ test('reduced motion uses only local stills on the public page', async ({ page }
   await page.setViewportSize({ width: 820, height: 1180 })
   await page.goto('/')
   await expect(page.locator('video')).toHaveAttribute('poster', '/media/drive-mobile.jpg')
-  const photos = page.locator('.site main img')
+  const photos = page.locator('.site main img:not(.drawing img)')
   await expect(photos).toHaveCount(6)
   for (const photo of await photos.all()) {
     await photo.scrollIntoViewIfNeeded()
     await expect(photo).toHaveAttribute('src', /^\/media\/\w+\.webp$/)
     await photo.evaluate((el) => el.decode())
   }
+  const illustration = page.locator('#process .drawing img')
+  await expect(illustration).toHaveAttribute('src', '/media/studies/silhouette.webp')
+  await illustration.scrollIntoViewIfNeeded()
+  await illustration.evaluate((el) => el.decode())
+  await expect(illustration).toHaveCSS('animation-name', 'none')
   expect(videos).toEqual([])
 })
