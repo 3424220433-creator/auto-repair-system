@@ -6,8 +6,8 @@
           <p v-if="eyebrow" class="eyebrow">{{ eyebrow }}</p>
           <h2 :id="titleId">{{ title }}</h2>
         </div>
-        <slot name="tools" />
-        <button class="icon-button" type="button" aria-label="关闭弹窗" @click="$emit('close')">×</button>
+        <LocaleSwitch />
+        <button class="icon-button" type="button" :aria-label="$t('关闭弹窗')" @click="$emit('close')">×</button>
       </header>
       <div class="modal-body"><slot /></div>
       <footer v-if="$slots.footer" class="modal-footer"><slot name="footer" /></footer>
@@ -16,6 +16,7 @@
 </template>
 
 <script setup>
+import LocaleSwitch from './LocaleSwitch.vue'
 import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 
 defineProps({ title: String, eyebrow: String, wide: Boolean })
@@ -27,7 +28,7 @@ let previouslyFocused = null
 function focusableElements() {
   if (!dialogRef.value) return []
   return Array.from(dialogRef.value.querySelectorAll(
-    'a[href], button:not(:disabled), input:not(:disabled):not([type="hidden"]), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])'
+    'a[href], summary, button:not(:disabled), input:not(:disabled):not([type="hidden"]), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])'
   ))
 }
 
@@ -59,7 +60,7 @@ onMounted(async () => {
   document.body.classList.add('modal-open')
   window.addEventListener('keydown', onKey)
   await nextTick()
-  const autofocused = dialogRef.value?.querySelector('[autofocus]')
+  const autofocused = dialogRef.value?.querySelector('[autofocus], input:not([type=hidden]):not(:disabled), textarea:not(:disabled), select:not(:disabled)')
   const focusables = focusableElements()
   if (autofocused instanceof HTMLElement) {
     autofocused.focus()

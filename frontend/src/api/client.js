@@ -1,3 +1,5 @@
+
+import { tr } from '../i18n.js'
 const API_PREFIX = '/api'
 
 export class ApiError extends Error {
@@ -77,7 +79,7 @@ export async function api(path, { method = 'GET', body, formData, params, signal
     })
   } catch (error) {
     if (error.name === 'AbortError') throw error
-    throw new ApiError('无法连接服务器，请检查网络或后端服务状态')
+    throw new ApiError(tr('无法连接服务器，请检查网络或后端服务状态'))
   }
 
   if (response.status === 401 && !_retried && !['/auth/login', '/auth/register', '/auth/refresh', '/auth/logout'].includes(path)) {
@@ -92,7 +94,7 @@ export async function api(path, { method = 'GET', body, formData, params, signal
     payload = await response.json()
   } catch {
     if (response.status === 401) clearStoredAuth()
-    throw new ApiError(`服务器返回了无法解析的响应（HTTP ${response.status}）`, response.status)
+    throw new ApiError(tr('服务器返回了无法解析的响应（HTTP {0}）', [response.status]), response.status)
   }
 
   if (response.status === 401) {
@@ -100,7 +102,7 @@ export async function api(path, { method = 'GET', body, formData, params, signal
   }
 
   if (!response.ok || payload.code !== 0) {
-    throw new ApiError(payload.message || `请求失败（HTTP ${response.status}）`, response.status, payload.code)
+    throw new ApiError(payload.message || tr('请求失败（HTTP {0}）', [response.status]), response.status, payload.code)
   }
   return payload.data
 }

@@ -76,7 +76,6 @@
     </main>
     <footer><a href="#overview" @click.prevent="jump('overview')"><Wordmark/></a><span>© {{ year }} REVLINE · 驰修</span><a href="#overview" @click.prevent="jump('overview')">{{ $t('回到顶部') }} ↑</a></footer>
     <AppModal v-if="route.meta.panel" class="auth-overlay" eyebrow="REVLINE" :title="$t(route.meta.title)" @close="router.replace('/')">
-      <template #tools><LocaleSwitch /></template>
       <RouterView/>
     </AppModal>
   </div>

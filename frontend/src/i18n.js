@@ -19,3 +19,17 @@ watchEffect(() => {
 export function message(value) {
   return typeof value === 'string' && Object.hasOwn(copy, value) ? tr(value) : value
 }
+
+// Match only the service's fixed notice templates. Keep order IDs and user remarks verbatim.
+const notices = Object.keys(copy)
+  .filter(id => id.startsWith('工单 {0}') || id.startsWith('领料单 {0}'))
+  .map(id => [id, new RegExp('^' + id.replace(/\{\d\}/g, '([\\s\\S]*?)') + '$')])
+export function noticeText(value) {
+  if (locale.value === 'en') {
+    for (const [key, pattern] of notices) {
+      const match = pattern.exec(value)
+      if (match) return tr(key, match.slice(1))
+    }
+  }
+  return value
+}

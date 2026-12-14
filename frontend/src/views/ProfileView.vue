@@ -3,8 +3,8 @@
     <section class="page-heading">
       <div>
         <p class="eyebrow">PERSONAL CENTER</p>
-        <h1>个人中心</h1>
-        <p>维护个人联系资料、修改登录密码并查看当前账号所拥有的角色与权限。</p>
+        <h1>{{ $t('个人中心') }}</h1>
+        <p>{{ $t('维护个人联系资料、修改登录密码并查看当前账号所拥有的角色与权限。') }}</p>
       </div>
     </section>
 
@@ -16,29 +16,29 @@
           <div class="section-heading">
             <div>
               <p class="eyebrow">BASIC INFORMATION</p>
-              <h2>基本资料</h2>
-              <p class="muted">修改真实姓名与联系电话后会同步更新顶部账号显示。</p>
+              <h2>{{ $t('基本资料') }}</h2>
+              <p class="muted">{{ $t('修改真实姓名与联系电话后会同步更新顶部账号显示。') }}</p>
             </div>
           </div>
           <form class="form-stack" @submit.prevent="saveProfile">
             <label class="field">
-              <span>登录用户名</span>
+              <span>{{ $t('登录用户名') }}</span>
               <input :value="profile.username" disabled />
             </label>
             <label class="field">
-              <span>真实姓名</span>
-              <input v-model.trim="profileForm.realName" required maxlength="50" autocomplete="name" placeholder="请输入真实姓名" />
+              <span>{{ $t('真实姓名') }}</span>
+              <input v-model.trim="profileForm.realName" required maxlength="50" autocomplete="name" :placeholder="$t('请输入真实姓名')" />
             </label>
             <label class="field">
-              <span>联系电话 <small>选填</small></span>
-              <input v-model.trim="profileForm.phone" maxlength="20" autocomplete="tel" placeholder="请输入联系电话" />
+              <span>{{ $t('联系电话') }} <small>{{ $t('选填') }}</small></span>
+              <input v-model.trim="profileForm.phone" maxlength="20" autocomplete="tel" :placeholder="$t('请输入联系电话')" />
             </label>
-            <p v-if="profileError" class="form-error" role="alert">{{ profileError }}</p>
+            <p v-if="profileError" class="form-error" role="alert">{{ message(profileError) }}</p>
             <div class="inline-actions">
               <button class="button button-primary" type="submit" :disabled="savingProfile">
-                {{ savingProfile ? '保存中…' : '保存资料' }}
+                {{ savingProfile ? $t('保存中…') : $t('保存资料') }}
               </button>
-              <button class="button" type="button" :disabled="savingProfile" @click="resetProfileForm">重置</button>
+              <button class="button" type="button" :disabled="savingProfile" @click="resetProfileForm">{{ $t('重置') }}</button>
             </div>
           </form>
         </section>
@@ -47,27 +47,27 @@
           <div class="section-heading">
             <div>
               <p class="eyebrow">PASSWORD &amp; SECURITY</p>
-              <h2>修改登录密码</h2>
-              <p class="muted">修改成功后服务端会立即使原有登录凭证失效，需要重新登录。</p>
+              <h2>{{ $t('修改登录密码') }}</h2>
+              <p class="muted">{{ $t('修改成功后服务端会立即使原有登录凭证失效，需要重新登录。') }}</p>
             </div>
           </div>
           <form class="form-stack" @submit.prevent="savePassword">
             <label class="field">
-              <span>原密码</span>
-              <input v-model="passwordForm.oldPassword" type="password" required maxlength="64" autocomplete="current-password" placeholder="请输入当前密码" />
+              <span>{{ $t('原密码') }}</span>
+              <input v-model="passwordForm.oldPassword" type="password" required maxlength="64" autocomplete="current-password" :placeholder="$t('请输入当前密码')" />
             </label>
             <label class="field">
-              <span>新密码</span>
-              <input v-model="passwordForm.newPassword" type="password" required minlength="6" maxlength="64" autocomplete="new-password" placeholder="6-64 位，须同时包含字母和数字" />
+              <span>{{ $t('新密码') }}</span>
+              <input v-model="passwordForm.newPassword" type="password" required minlength="6" maxlength="64" autocomplete="new-password" :placeholder="$t('6-64 位，须同时包含字母和数字')" />
             </label>
             <label class="field">
-              <span>确认新密码</span>
-              <input v-model="passwordForm.confirmPassword" type="password" required maxlength="64" autocomplete="new-password" placeholder="请再次输入新密码" />
+              <span>{{ $t('确认新密码') }}</span>
+              <input v-model="passwordForm.confirmPassword" type="password" required maxlength="64" autocomplete="new-password" :placeholder="$t('请再次输入新密码')" />
             </label>
-            <p v-if="passwordError" class="form-error" role="alert">{{ passwordError }}</p>
+            <p v-if="passwordError" class="form-error" role="alert">{{ message(passwordError) }}</p>
             <div class="inline-actions">
               <button class="button button-primary" type="submit" :disabled="savingPassword">
-                {{ savingPassword ? '提交中…' : '更新密码' }}
+                {{ savingPassword ? $t('提交中…') : $t('更新密码') }}
               </button>
             </div>
           </form>
@@ -76,17 +76,17 @@
 
       <aside class="card profile-card">
         <p class="eyebrow">ACCOUNT SUMMARY</p>
-        <h2>账号与权限概览</h2>
+        <h2>{{ $t('账号与权限概览') }}</h2>
         <dl class="profile-list">
-          <div><dt>用户编号</dt><dd>#{{ profile.id }}</dd></div>
-          <div><dt>登录账号</dt><dd>{{ profile.username }}</dd></div>
-          <div><dt>账号状态</dt><dd>{{ profile.enabled ? '已启用' : '已禁用' }}</dd></div>
-          <div><dt>持有角色</dt><dd>{{ (profile.roles || []).join('、') || '未分配' }}</dd></div>
-          <div><dt>创建时间</dt><dd>{{ dateTime(profile.createdAt, true) }}</dd></div>
-          <div><dt>最近更新</dt><dd>{{ dateTime(profile.updatedAt, true) }}</dd></div>
+          <div><dt>{{ $t('用户编号') }}</dt><dd>#{{ profile.id }}</dd></div>
+          <div><dt>{{ $t('登录账号') }}</dt><dd>{{ profile.username }}</dd></div>
+          <div><dt>{{ $t('账号状态') }}</dt><dd>{{ profile.enabled ? $t('已启用') : $t('已禁用') }}</dd></div>
+          <div><dt>{{ $t('持有角色') }}</dt><dd>{{ (profile.roles || []).join('、') || $t('未分配') }}</dd></div>
+          <div><dt>{{ $t('创建时间') }}</dt><dd>{{ dateTime(profile.createdAt, true) }}</dd></div>
+          <div><dt>{{ $t('最近更新') }}</dt><dd>{{ dateTime(profile.updatedAt, true) }}</dd></div>
         </dl>
         <div class="permission-box">
-          <strong>当前已授予 {{ (profile.permissions || []).length }} 项权限</strong>
+          <strong>{{ $t('当前已授予') }} {{ (profile.permissions || []).length }} {{ $t('项权限') }}</strong>
           <div class="permission-tags">
             <span v-for="permission in profile.permissions" :key="permission">{{ permission }}</span>
           </div>
@@ -97,6 +97,8 @@
 </template>
 
 <script setup>
+import { tr, message } from '../i18n.js'
+
 import { onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { get, put } from '../api/client.js'
@@ -144,7 +146,7 @@ async function saveProfile() {
     profile.value = await put('/profile', { realName: profileForm.realName, phone: profileForm.phone })
     resetProfileForm()
     await auth.refresh()
-    notify('个人资料已更新')
+    notify(tr('个人资料已更新'))
   } catch (err) {
     profileError.value = err.message
   } finally {
@@ -169,7 +171,7 @@ async function savePassword() {
       newPassword: passwordForm.newPassword,
     })
     auth.clear()
-    notify('密码修改成功，请使用新密码重新登录')
+    notify(tr('密码修改成功，请使用新密码重新登录'))
     await router.replace('/login')
   } catch (err) {
     passwordError.value = err.message
