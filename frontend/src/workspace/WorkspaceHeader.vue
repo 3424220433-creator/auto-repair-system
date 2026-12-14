@@ -1,7 +1,7 @@
 <template>
   <div
     class="workspace-shade"
-    :class="{ shown: !!panel || mobileOpen, account: panel === 'account', drawer: mobileOpen }"
+    :class="{ shown: !!panel || mobileOpen, settings: settingsOpen, drawer: mobileOpen }"
     aria-hidden="true"
     @click="close"
   />
@@ -67,33 +67,68 @@
         </Transition>
       </div>
     </nav>
-    <div class="user-area">
-      <LocaleSwitch />
-      <div class="notice-anchor">
-        <button
-          type="button"
-          class="utility"
-          :aria-expanded="panel === 'notices'"
-          aria-controls="realtime-notice-panel"
-          :aria-label="$t('消息通知{0}', [realtime.unreadCount ? $t('（{0}条未读）', [realtime.unreadCount]) : ''])"
-          @click="toggle('notices')"
-        >
-          <span class="ws-dot" :class="{ online: realtime.connected }" aria-hidden="true" />
-          <LineIcon name="bell" />
-          <span v-if="realtime.unreadCount" class="notice-badge">{{ realtime.unreadCount }}</span>
-        </button>
-        <Transition name="unfold">
-          <div
-            v-show="panel === 'notices'"
-            :inert="panel !== 'notices'"
-            id="realtime-notice-panel"
-            class="notice-panel"
-            role="region"
-            :aria-label="$t('实时消息')"
-          >
+    <div
+      class="user-area"
+      @pointerenter="hover($event, 'settings')"
+      @pointerleave="leave($event, 'settings')"
+      @focusout="leaveGroup($event, 'settings')"
+    >
+      <button
+        ref="settingsButton"
+        class="settings-toggle"
+        type="button"
+        :aria-label="$t('快捷设置') + unreadLabel"
+        :aria-expanded="settingsOpen"
+        aria-controls="workspace-settings"
+        @click="toggle('settings')"
+        @keydown.down.prevent="enterGroup($event, 'settings')"
+      >
+        <LineIcon name="settings" />
+        <span v-if="realtime.unreadCount" class="unread-dot" aria-hidden="true" />
+      </button>
+      <Transition name="unfold">
+        <div v-show="settingsOpen" id="workspace-settings" :inert="!settingsOpen" class="settings-flyout">
+          <div v-if="panel !== 'notices'" id="workspace-account" class="account-panel">
+            <RouterLink
+              class="profile-link"
+              to="/profile"
+              :aria-label="$t('个人中心')"
+              :title="$t('个人中心')"
+              @click="close"
+            >
+              <span class="avatar">{{ name.slice(0, 1) }}</span>
+              <span class="identity">
+                <strong>{{ name }}</strong>
+                <small>{{ rolesLabel(auth.user?.roles) || '—' }}</small>
+              </span>
+              <LineIcon name="arrow" />
+            </RouterLink>
+            <LocaleSwitch @click="escape">
+              <LineIcon name="globe" />
+              <span class="setting-label">{{ $t('语言') }}</span>
+            </LocaleSwitch>
+            <button
+              ref="notificationButton"
+              class="notifications"
+              type="button"
+              :aria-label="$t('消息通知{0}', [unreadLabel])"
+              @click="showNotifications"
+            >
+              <LineIcon name="bell" />
+              <span class="setting-label">{{ $t('消息通知{0}', ['']) }}</span>
+              <span v-if="realtime.unreadCount" class="notice-badge">{{ realtime.unreadCount }}</span>
+              <span v-else class="ws-dot" :class="{ online: realtime.connected }" aria-hidden="true" />
+            </button>
+            <button type="button" :disabled="loggingOut" @click="$emit('logout')">
+              <LineIcon name="logout" /> {{ $t(loggingOut ? '退出中' : '退出') }}
+            </button>
+          </div>
+          <div v-else id="realtime-notice-panel" class="notice-panel" role="region" :aria-label="$t('实时消息')">
             <div class="notice-head">
+              <button ref="backButton" type="button" :aria-label="$t('返回设置')" @click="escape">
+                <LineIcon name="arrow" />
+              </button>
               <strong>{{ $t('实时消息（{0}）', [realtime.connected ? $t('已连接') : $t('重连中')]) }}</strong>
-              <button class="link-button" type="button" @click="escape">{{ $t('关闭') }}</button>
             </div>
             <ul v-if="realtime.notices.length" class="notice-list">
               <li v-for="item in realtime.notices" :key="item.id">
@@ -109,34 +144,8 @@
             </ul>
             <p v-else class="muted">{{ $t('暂无实时推送消息。') }}</p>
           </div>
-        </Transition>
-      </div>
-      <div class="account-anchor">
-        <button
-          type="button"
-          class="avatar"
-          :aria-label="$t('账户菜单')"
-          :aria-expanded="panel === 'account'"
-          aria-controls="workspace-account"
-          @click="toggle('account')"
-        >
-          {{ name.slice(0, 1) }}
-        </button>
-        <Transition name="unfold">
-          <div
-            v-show="panel === 'account'"
-            :inert="panel !== 'account'"
-            id="workspace-account"
-            class="account-panel"
-          >
-            <strong>{{ name }}</strong><span>{{ rolesLabel(auth.user?.roles) || '—' }}</span>
-            <RouterLink to="/profile" @click="close">{{ $t('个人中心') }} <LineIcon name="/profile" /></RouterLink>
-            <button type="button" :disabled="loggingOut" @click="$emit('logout')">
-              {{ $t(loggingOut ? '退出中' : '退出') }} <LineIcon name="logout" />
-            </button>
-          </div>
-        </Transition>
-      </div>
+        </div>
+      </Transition>
     </div>
   </header>
 </template>
@@ -164,6 +173,11 @@ const menuToggle = ref(null)
 const { hidden, reveal } = useHeaderScroll()
 const panel = ref('')
 const mobileOpen = ref(false)
+const settingsButton = ref(null)
+const notificationButton = ref(null)
+const backButton = ref(null)
+const settingsOpen = computed(() => panel.value === 'settings' || panel.value === 'notices')
+const unreadLabel = computed(() => realtime.unreadCount ? tr('（{0}条未读）', [realtime.unreadCount]) : '')
 const narrow = matchMedia('(max-width: 980px)')
 let timer
 let hovered = false
@@ -179,9 +193,15 @@ function close() {
   mobileOpen.value = false
 }
 function toggle(key) {
-  if (key === 'account' || key === 'notices') mobileOpen.value = false
-  setPanel(panel.value === key && !hovered ? '' : key)
-  if (panel.value === 'notices') markNoticesRead()
+  if (key === 'settings') mobileOpen.value = false
+  const open = key === 'settings' ? settingsOpen.value : panel.value === key
+  setPanel(open && !hovered ? '' : key)
+}
+async function showNotifications() {
+  setPanel('notices')
+  markNoticesRead()
+  await nextTick()
+  backButton.value?.focus()
 }
 function toggleMobile() {
   setPanel()
@@ -189,24 +209,27 @@ function toggleMobile() {
   mobileOpen.value = !mobileOpen.value
 }
 function dismissGroup() {
-  if (!narrow.matches && hovered) setPanel()
+  if (hovered) setPanel()
 }
 function hover(e, key) {
-  if (narrow.matches || e.pointerType !== 'mouse') return
+  if (e.pointerType !== 'mouse' || (narrow.matches && key !== 'settings')) return
   clearTimeout(timer)
-  if (panel.value === key) return
+  if (panel.value === key || (key === 'settings' && settingsOpen.value)) return
   timer = setTimeout(() => {
+    if (key === 'settings') mobileOpen.value = false
     setPanel(key)
     hovered = true
   }, 90)
 }
 function leave(e, key) {
-  if (narrow.matches || e.pointerType !== 'mouse') return
+  if (e.pointerType !== 'mouse' || (narrow.matches && key !== 'settings')) return
   clearTimeout(timer)
+  if (e.currentTarget.querySelector(':focus-visible')) return
   if (panel.value === key && hovered) timer = setTimeout(dismissGroup, 160)
 }
 async function enterGroup(event, key) {
   const group = event.currentTarget.parentElement
+  if (key === 'settings') mobileOpen.value = false
   setPanel(key)
   await nextTick()
   group.querySelector('a')?.focus()
@@ -217,9 +240,13 @@ function leaveGroup(e, key) {
 function leaveHeader(e) {
   if (e.relatedTarget && !header.value.contains(e.relatedTarget)) close()
 }
-function escape() {
-  if (panel.value) {
-    const trigger = header.value.querySelector('button[aria-expanded=true]:not(.menu-button)')
+async function escape() {
+  if (panel.value === 'notices') {
+    setPanel('settings')
+    await nextTick()
+    notificationButton.value?.focus()
+  } else if (panel.value) {
+    const trigger = settingsOpen.value ? settingsButton.value : header.value.querySelector('.category[aria-expanded=true]')
     setPanel()
     trigger?.focus()
   } else if (mobileOpen.value) {
@@ -228,7 +255,7 @@ function escape() {
   }
 }
 function onKey(e) {
-  if (e.key === 'Escape' && panel.value) close()
+  if (e.key === 'Escape' && (panel.value || mobileOpen.value)) escape()
 }
 watch(hidden, (away) => {
   if (!away) return

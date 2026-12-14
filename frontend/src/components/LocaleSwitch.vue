@@ -5,6 +5,7 @@
     :aria-label="locale === 'en' ? '切换到中文' : 'Switch to English'"
     @click="toggle"
   >
+    <slot />
     <span lang="en" :class="{ chosen: locale === 'en' }">EN</span>
     <span class="slash">/</span>
     <span lang="zh-CN" :class="{ chosen: locale === 'zh' }">中文</span>

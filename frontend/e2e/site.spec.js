@@ -56,7 +56,7 @@ test('the public site preserves the film, form and locale across its account rou
   await page.locator('.workspace-brand').click()
   await expect(page.locator('.sign-link')).toHaveText('Dashboard')
   await page.locator('.sign-link').click()
-  await page.getByRole('button', { name: 'Account menu' }).click()
+  await page.getByRole('button', { name: 'Quick settings' }).click()
   await page.getByRole('button', { name: 'Sign out' }).click()
   await expect(page).toHaveURL(/\/$/)
 })
@@ -89,7 +89,7 @@ test('reduced motion, direct links and mobile layout', async ({ page }) => {
   await expect(modal).toContainText('保存车辆')
   await page.keyboard.press('Escape')
   await expect(modal).toHaveCount(0)
-  await page.getByLabel('账户菜单').click()
+  await page.getByLabel('快捷设置').click()
   await page.getByRole('button', { name: '退出' }).click()
   await expect(page).toHaveURL(/\/$/)
 })
@@ -125,7 +125,7 @@ test('administrator navigation and system tools in both languages', async ({ pag
   const photos = new Set()
   for (const url of urls) {
     if (url === '/profile') {
-      await page.getByRole('button', { name: 'Account menu' }).click()
+      await page.getByRole('button', { name: 'Quick settings' }).click()
       await page.locator('#workspace-account a').click()
     } else {
       const link = nav.locator('a[href="' + url + '"]')
@@ -147,9 +147,11 @@ test('administrator navigation and system tools in both languages', async ({ pag
     await expect(page.locator('.state-panel .spinner')).toHaveCount(0)
     await expect(page.locator('.state-error')).toHaveCount(0)
     await expect(page.locator('h1')).not.toContainText('undefined')
+    await page.locator('.settings-toggle').click()
     await page.locator('.topbar .locale-switch').click()
     await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN')
     await expect(page.locator('h1')).toContainText(/[\u4e00-\u9fa5]/)
+    await page.locator('.settings-toggle').click()
     await page.locator('.topbar .locale-switch').click()
     if (url === '/users') {
       await page.getByRole('button', { name: 'New user' }).click()
@@ -168,7 +170,7 @@ test('administrator navigation and system tools in both languages', async ({ pag
     expect(await page.evaluate(() => document.documentElement.scrollWidth), url).toBeLessThanOrEqual(390)
     await page.setViewportSize({ width: 1280, height: 820 })
   }
-  await page.getByRole('button', { name: 'Account menu' }).click()
+  await page.getByRole('button', { name: 'Quick settings' }).click()
   await page.getByRole('button', { name: 'Sign out' }).click()
   await expect(page).toHaveURL(/\/$/)
   expect(photos.size).toBe(urls.length)

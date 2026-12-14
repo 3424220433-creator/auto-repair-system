@@ -689,7 +689,7 @@
   }
 }
 
-/* Keep the notification bell and account actions reachable after a save. */
+/* Keep settings reachable after a save. */
 .toast-stack:has(~ .app-shell) {
   top: auto;
   bottom: max(24px, env(safe-area-inset-bottom));

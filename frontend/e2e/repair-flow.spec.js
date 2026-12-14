@@ -19,7 +19,7 @@ async function loginThroughUi(page, username, password) {
 
 async function logoutThroughUi(page) {
   await page.evaluate(() => window.scrollTo(0, 0))
-  await page.getByRole('button', { name: '账户菜单' }).click()
+  await page.getByRole('button', { name: '快捷设置' }).click()
   await page.getByRole('button', { name: '退出' }).click()
   await expect(page).toHaveURL(/\/$/)
 }
@@ -67,7 +67,9 @@ test('full repair flow with captcha, AI precheck/summary, keyboard modal, WebSoc
   const ownerContext = await browser.newContext()
   const liveOwnerPage = await ownerContext.newPage()
   await loginThroughUi(liveOwnerPage, 'owner', 'Owner123')
+  await liveOwnerPage.locator('.settings-toggle').click()
   await expect(liveOwnerPage.locator('.ws-dot.online')).toBeVisible()
+  await liveOwnerPage.keyboard.press('Escape')
 
   await loginThroughUi(page, 'advisor', 'Advisor123')
   await expect(page.getByText('待处理预约')).toBeVisible()
@@ -101,6 +103,8 @@ test('full repair flow with captcha, AI precheck/summary, keyboard modal, WebSoc
 
   // Live owner page receives WebSocket push toast & unread badge without reloading
   await expect(liveOwnerPage.getByText(/检测报价待确认/).first()).toBeVisible()
+  await expect(liveOwnerPage.locator('.settings-toggle .unread-dot')).toBeVisible()
+  await liveOwnerPage.locator('.settings-toggle').click()
   await expect(liveOwnerPage.getByLabel(/消息通知/)).toContainText('1')
   await logoutThroughUi(page)
 
@@ -108,7 +112,7 @@ test('full repair flow with captcha, AI precheck/summary, keyboard modal, WebSoc
   await liveOwnerPage.getByLabel(/消息通知/).click()
   await liveOwnerPage.locator('#realtime-notice-panel a').first().click()
   await expect(liveOwnerPage).toHaveURL(orderUrl)
-  await expect(liveOwnerPage.locator('.notice-badge')).toHaveCount(0)
+  await expect(liveOwnerPage.locator('.notice-badge, .unread-dot')).toHaveCount(0)
   await expect(liveOwnerPage.getByText('演示服务顾问').first()).toBeVisible()
   await expect(liveOwnerPage.getByText('演示维修技师').first()).toBeVisible()
   await liveOwnerPage.getByRole('button', { name: '生成智能摘要' }).click()
