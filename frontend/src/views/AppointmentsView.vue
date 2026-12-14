@@ -2,19 +2,12 @@
   <div class="page-stack">
     <section class="page-heading">
       <div>
-        <p class="eyebrow">{{ $t('到店服务') }}</p>
+        <p class="eyebrow">{{ $t('客户服务') }}</p>
         <h1>{{ $t('预约管理') }}</h1>
-        <p>{{ $t('车主提交预约，服务顾问受理后可转为维修工单。') }}</p>
+        <p>{{ $t('安排到店时间，跟踪预约进度。') }}</p>
       </div>
-      <button
-        v-if="auth.can('appointment:create') && auth.hasRole('OWNER')"
-        class="button button-primary"
-        @click="openCreate"
-      >
-        {{ $t('新建预约') }}
-      </button>
     </section>
-    <section class="card filter-card">
+    <section class="filter-card">
       <form class="filter-bar" @submit.prevent="search">
         <label class="field"
           ><span>{{ $t('预约状态') }}</span
@@ -24,16 +17,25 @@
           </select></label
         >
         <div class="filter-actions">
-          <button class="button button-dark">{{ $t('查询') }}</button
-          ><button class="button" type="button" @click="reset">{{ $t('重置') }}</button>
+          <button class="button button-dark">{{ $t('查询') }}</button><button
+            class="button"
+            type="button"
+            @click="reset"
+          >
+            {{ $t('重置') }}
+          </button>
         </div>
       </form>
+      <button
+        v-if="auth.can('appointment:create') && auth.hasRole('OWNER')"
+        class="button button-primary"
+        @click="openCreate"
+      >
+        {{ $t('新建预约') }}
+      </button>
     </section>
-    <section class="card table-card">
-      <div class="table-meta">
-        <strong>{{ $t('预约记录') }}</strong
-        ><span>{{ $t('仅待受理预约可修改或删除') }}</span>
-      </div>
+    <section class="table-card">
+      <p class="table-meta">{{ $t('仅待受理预约可修改或删除') }}</p>
       <DataState
         :loading="loading"
         :error="error"
@@ -42,7 +44,7 @@
         @retry="load"
       />
       <div v-if="!loading && !error && page.records.length" class="table-wrap">
-        <table>
+        <table v-row-labels class="records">
           <thead>
             <tr>
               <th>{{ $t('预约编号') }}</th>
@@ -56,16 +58,16 @@
           <tbody>
             <tr v-for="item in page.records" :key="item.id">
               <td>
-                <span class="cell-main mono">{{ item.appointmentNo }}</span
-                ><span class="cell-sub">{{ $t('创建于') }} {{ dateTime(item.createdAt) }}</span>
+                <span class="cell-main mono">{{ item.appointmentNo }}</span><span class="cell-sub"
+                  >{{ $t('创建于') }} {{ dateTime(item.createdAt) }}</span
+                >
               </td>
               <td>
                 <span class="cell-main">{{
                   item.plateNumber
                     ? `${item.plateNumber} · ${item.vehicleModel || ''}`
                     : $t('车辆 #{0}', [item.vehicleId])
-                }}</span
-                ><span class="cell-sub">{{ item.ownerName || $t('车主 #{0}', [item.ownerId]) }}</span>
+                }}</span><span class="cell-sub">{{ item.ownerName || $t('车主 #{0}', [item.ownerId]) }}</span>
               </td>
               <td class="nowrap">{{ dateTime(item.expectedTime) }}</td>
               <td class="description-cell">
@@ -181,8 +183,9 @@
         </label>
         <div class="ai-inline-bar">
           <button class="button button-small" type="button" :disabled="aiLoading" @click="runPrecheck">
-            {{ aiLoading ? $t('AI 分析中…') : $t('AI 故障预检') }}</button
-          ><span class="muted">{{ $t('根据故障描述智能分类并推荐检测项') }}</span>
+            {{ aiLoading ? $t('AI 分析中…') : $t('AI 故障预检') }}</button><span class="muted">{{
+            $t('根据故障描述智能分类并推荐检测项')
+          }}</span>
         </div>
         <div v-if="aiPrecheck" class="ai-panel">
           <strong>{{ aiPrecheck.category }}{{ $t('（风险：') }}{{ aiPrecheck.severity }})</strong>

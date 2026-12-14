@@ -2,15 +2,12 @@
   <div class="page-stack">
     <section class="page-heading">
       <div>
-        <p class="eyebrow">{{ $t('人员与权限') }}</p>
+        <p class="eyebrow">{{ $t('系统管理') }}</p>
         <h1>{{ $t('用户管理') }}</h1>
-        <p>{{ $t('维护用户资料、启禁状态与角色分配，变更角色后原登录凭证将失效。') }}</p>
+        <p>{{ $t('维护用户资料、账号状态和角色分配。') }}</p>
       </div>
-      <button v-if="auth.can('user:create')" class="button button-primary" @click="openCreate">
-        {{ $t('创建用户') }}
-      </button>
     </section>
-    <section class="card filter-card">
+    <section class="filter-card">
       <form class="filter-bar" @submit.prevent="search">
         <label class="field"
           ><span>{{ $t('用户名或姓名') }}</span
@@ -28,12 +25,12 @@
           ><button class="button" type="button" @click="reset">{{ $t('重置') }}</button>
         </div>
       </form>
+      <button v-if="auth.can('user:create')" class="button button-primary" @click="openCreate">
+        {{ $t('创建用户') }}
+      </button>
     </section>
-    <section class="card table-card">
-      <div class="table-meta">
-        <strong>{{ $t('系统用户') }}</strong
-        ><span>{{ $t('删除为后端软删除，当前登录用户不能删除或禁用自己') }}</span>
-      </div>
+    <section class="table-card">
+      <p class="table-meta">{{ $t('不能删除或停用当前登录的账号。') }}</p>
       <DataState
         :loading="loading"
         :error="error"
@@ -42,7 +39,7 @@
         @retry="load"
       />
       <div v-if="!loading && !error && page.records.length" class="table-wrap">
-        <table>
+        <table v-row-labels class="records">
           <thead>
             <tr>
               <th>{{ $t('用户') }}</th>

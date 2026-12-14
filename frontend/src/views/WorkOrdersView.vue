@@ -2,15 +2,12 @@
   <div class="page-stack">
     <section class="page-heading">
       <div>
-        <p class="eyebrow">{{ $t('维修服务') }}</p>
+        <p class="eyebrow">{{ $t('客户服务') }}</p>
         <h1>{{ $t('维修工单') }}</h1>
-        <p>{{ $t('跟踪从接车检测到结算交车的完整服务状态。') }}</p>
+        <p>{{ $t('跟踪从接车到交付的每一步。') }}</p>
       </div>
-      <button v-if="auth.can('work-order:create')" class="button button-primary" @click="openCreate">
-        {{ $t('现场建单') }}
-      </button>
     </section>
-    <section class="card filter-card">
+    <section class="filter-card">
       <form class="filter-bar" @submit.prevent="search">
         <label class="field"
           ><span>{{ $t('工单编号') }}</span
@@ -27,12 +24,12 @@
           ><button class="button" type="button" @click="reset">{{ $t('重置') }}</button>
         </div>
       </form>
+      <button v-if="auth.can('work-order:create')" class="button button-primary" @click="openCreate">
+        {{ $t('现场建单') }}
+      </button>
     </section>
-    <section class="card table-card">
-      <div class="table-meta">
-        <strong>{{ $t('工单列表') }}</strong
-        ><span>{{ $t('点击工单编号进入详情与业务操作') }}</span>
-      </div>
+    <section class="table-card">
+      <p class="table-meta">{{ $t('点击工单编号进入详情与业务操作') }}</p>
       <DataState
         :loading="loading"
         :error="error"
@@ -41,7 +38,7 @@
         @retry="load"
       />
       <div v-if="!loading && !error && page.records.length" class="table-wrap">
-        <table>
+        <table v-row-labels class="records">
           <thead>
             <tr>
               <th>{{ $t('工单编号') }}</th>

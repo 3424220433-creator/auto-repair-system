@@ -2,15 +2,12 @@
   <div class="page-stack">
     <section class="page-heading">
       <div>
-        <p class="eyebrow">{{ $t('费用管理') }}</p>
+        <p class="eyebrow">{{ $t('维修协同') }}</p>
         <h1>{{ $t('结算管理') }}</h1>
-        <p>{{ $t('后端按维修项目与净领料金额生成结算，收款后工单进入待交车。') }}</p>
+        <p>{{ $t('核对工时费、配件费及收款记录。') }}</p>
       </div>
-      <button v-if="auth.can('settlement:create')" class="button button-primary" @click="openCreate()">
-        {{ $t('生成结算单') }}
-      </button>
     </section>
-    <section class="card filter-card">
+    <section class="filter-card">
       <form class="filter-bar" @submit.prevent="search">
         <label class="field"
           ><span
@@ -29,12 +26,11 @@
           ><button class="button" type="button" @click="reset">{{ $t('重置') }}</button>
         </div>
       </form>
+      <button v-if="auth.can('settlement:create')" class="button button-primary" @click="openCreate()">
+        {{ $t('生成结算单') }}
+      </button>
     </section>
-    <section class="card table-card">
-      <div class="table-meta">
-        <strong>{{ $t('结算单列表') }}</strong
-        ><span>{{ $t('所有金额均由后端按分计算，前端仅转换为元显示') }}</span>
-      </div>
+    <section class="table-card">
       <DataState
         :loading="loading"
         :error="error"
@@ -43,7 +39,7 @@
         @retry="load"
       />
       <div v-if="!loading && !error && page.records.length" class="table-wrap">
-        <table>
+        <table v-row-labels class="records">
           <thead>
             <tr>
               <th>{{ $t('结算单号') }}</th>

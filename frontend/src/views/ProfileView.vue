@@ -1,10 +1,10 @@
 <template>
-  <div class="page-stack">
+  <div class="page-stack profile-page">
     <section class="page-heading">
       <div>
         <p class="eyebrow">{{ $t('我的账号') }}</p>
         <h1>{{ $t('个人中心') }}</h1>
-        <p>{{ $t('维护个人联系资料、修改登录密码并查看当前账号所拥有的角色与权限。') }}</p>
+        <p>{{ $t('管理联系信息、登录密码和账号安全。') }}</p>
       </div>
     </section>
 
@@ -15,7 +15,6 @@
         <section class="card">
           <div class="section-heading">
             <div>
-              <p class="eyebrow">{{ $t('联系信息') }}</p>
               <h2>{{ $t('基本资料') }}</h2>
               <p class="muted">{{ $t('修改真实姓名与联系电话后会同步更新顶部账号显示。') }}</p>
             </div>
@@ -61,7 +60,6 @@
         <section class="card">
           <div class="section-heading">
             <div>
-              <p class="eyebrow">{{ $t('账号安全') }}</p>
               <h2>{{ $t('修改登录密码') }}</h2>
               <p class="muted">{{ $t('修改成功后服务端会立即使原有登录凭证失效，需要重新登录。') }}</p>
             </div>
@@ -112,7 +110,6 @@
       </div>
 
       <aside class="card profile-card">
-        <p class="eyebrow">{{ $t('账号信息') }}</p>
         <h2>{{ $t('账号与权限概览') }}</h2>
         <dl class="profile-list">
           <div>

@@ -2,15 +2,12 @@
   <div class="page-stack">
     <section class="page-heading">
       <div>
-        <p class="eyebrow">{{ $t('配件目录') }}</p>
+        <p class="eyebrow">{{ $t('配件库存') }}</p>
         <h1>{{ $t('配件管理') }}</h1>
-        <p>{{ $t('维护配件售价、库存预警值与入库记录，金额以人民币元显示。') }}</p>
+        <p>{{ $t('管理配件售价、安全库存与入库记录。') }}</p>
       </div>
-      <button v-if="auth.can('part:create')" class="button button-primary" @click="openCreate">
-        {{ $t('新增配件') }}
-      </button>
     </section>
-    <section class="card filter-card">
+    <section class="filter-card">
       <form class="filter-bar" @submit.prevent="search">
         <label class="field"
           ><span>{{ $t('配件编号或名称') }}</span
@@ -28,12 +25,12 @@
           ><button class="button" type="button" @click="reset">{{ $t('重置') }}</button>
         </div>
       </form>
+      <button v-if="auth.can('part:create')" class="button button-primary" @click="openCreate">
+        {{ $t('新增配件') }}
+      </button>
     </section>
-    <section class="card table-card">
-      <div class="table-meta">
-        <strong>{{ $t('配件档案') }}</strong
-        ><span>{{ $t('低于或等于预警值的库存将突出显示') }}</span>
-      </div>
+    <section class="table-card">
+      <p class="table-meta">{{ $t('低于或等于预警值的库存将突出显示') }}</p>
       <DataState
         :loading="loading"
         :error="error"
@@ -42,7 +39,7 @@
         @retry="load"
       />
       <div v-if="!loading && !error && page.records.length" class="table-wrap">
-        <table>
+        <table v-row-labels class="records">
           <thead>
             <tr>
               <th>{{ $t('配件编号 / 名称') }}</th>

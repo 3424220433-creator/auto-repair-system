@@ -2,15 +2,12 @@
   <div class="page-stack">
     <section class="page-heading">
       <div>
-        <p class="eyebrow">{{ $t('维修验收') }}</p>
+        <p class="eyebrow">{{ $t('维修协同') }}</p>
         <h1>{{ $t('质检管理') }}</h1>
-        <p>{{ $t('对维修完成的工单执行质检，通过后进入结算，驳回则返回维修。') }}</p>
+        <p>{{ $t('查看维修后的检查结果与返修记录。') }}</p>
       </div>
-      <button v-if="auth.can('quality:create')" class="button button-primary" @click="openCreate()">
-        {{ $t('执行质检') }}
-      </button>
     </section>
-    <section class="card filter-card">
+    <section class="filter-card">
       <form class="filter-bar" @submit.prevent="search">
         <label class="field"
           ><span
@@ -22,12 +19,11 @@
           ><button class="button" type="button" @click="reset">{{ $t('重置') }}</button>
         </div>
       </form>
+      <button v-if="auth.can('quality:create')" class="button button-primary" @click="openCreate()">
+        {{ $t('执行质检') }}
+      </button>
     </section>
-    <section class="card table-card">
-      <div class="table-meta">
-        <strong>{{ $t('质检记录') }}</strong
-        ><span>{{ $t('每次质检均保留独立结果与说明') }}</span>
-      </div>
+    <section class="table-card">
       <DataState
         :loading="loading"
         :error="error"
@@ -36,7 +32,7 @@
         @retry="load"
       />
       <div v-if="!loading && !error && page.records.length" class="table-wrap">
-        <table>
+        <table v-row-labels class="records">
           <thead>
             <tr>
               <th>{{ $t('记录 ID') }}</th>

@@ -2,13 +2,13 @@
   <div class="page-stack">
     <section class="page-heading">
       <div>
-        <p class="eyebrow">{{ $t('安全审计') }}</p>
+        <p class="eyebrow">{{ $t('系统管理') }}</p>
         <h1>{{ $t('操作审计日志') }}</h1>
-        <p>{{ $t('由 Spring AOP 自动记录认证、权限变更与核心业务关键操作，仅具备审计权限的管理员可查看。') }}</p>
+        <p>{{ $t('查阅登录、权限变更及业务操作记录。') }}</p>
       </div>
     </section>
 
-    <section class="card filter-card">
+    <section class="filter-card">
       <form class="filter-bar" @submit.prevent="search">
         <label class="field">
           <span>{{ $t('操作模块') }}</span>
@@ -36,11 +36,10 @@
       </form>
     </section>
 
-    <section class="card table-card">
-      <div class="table-meta">
-        <strong>{{ $t('审计明细') }}</strong>
-        <span>{{ $t('共') }} {{ page.total }} {{ $t('条记录 · 失败调用会记录异常摘要，不记录明文密码') }}</span>
-      </div>
+    <section class="table-card">
+      <p class="table-meta">
+        {{ $t('共') }} {{ page.total }} {{ $t('条记录 · 失败调用会记录异常摘要，不记录明文密码') }}
+      </p>
       <DataState
         :loading="loading"
         :error="error"
@@ -49,7 +48,7 @@
         @retry="load"
       />
       <div v-if="!loading && !error && page.records.length" class="table-wrap">
-        <table>
+        <table v-row-labels class="records">
           <thead>
             <tr>
               <th>{{ $t('时间') }}</th>

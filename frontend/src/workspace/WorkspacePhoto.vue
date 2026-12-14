@@ -19,7 +19,7 @@ import { useRoute } from 'vue-router'
 
 // The router's path pattern keeps filters and order IDs from restarting a scene.
 const scenes = {
-  '/dashboard': ['dashboard', '50% 53%', '54% 50%', 0.48],
+  '/dashboard': ['dashboard', '50% 54%', '60% 50%', 0.42],
   '/profile': ['profile', '45% 48%', '39% 50%', 0.59],
   '/vehicles': ['vehicles', '52% 68%', '49% 50%', 0.75],
   '/appointments': ['appointments', '50% 56%', '54% 40%', 0.55],
@@ -86,7 +86,7 @@ watch(
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(180deg, #030405b8, #03040518 32%, #03040514 43%, #090a0ca8 71%, var(--canvas) 98%),
+    linear-gradient(180deg, #030405cf, #03040522 32%, #03040514 43%, #090a0ca8 71%, var(--canvas) 98%),
     linear-gradient(90deg, #07080ac9 20%, #0506095e 53%, #05060928 94%);
 }
 .workspace-photo.dashboard,
@@ -94,13 +94,13 @@ watch(
   height: max(100svh, 650px);
 }
 .workspace-photo.dashboard img {
-  width: 78%;
-  mask-image: linear-gradient(90deg, transparent 0%, #000 35%);
+  width: 82%;
+  mask-image: linear-gradient(90deg, transparent 4%, #000 60%);
 }
 .workspace-photo.dashboard::after {
   background:
-    linear-gradient(180deg, #030405ae, transparent 28%, transparent 60%, #090a0c55 74%, var(--canvas) 100%),
-    linear-gradient(90deg, #07080ac9 13%, #07080a4a 47%, transparent 75%);
+    linear-gradient(180deg, #030405c4, #03040510 27%, #03040518 58%, #090a0c92 75%, var(--canvas) 100%),
+    linear-gradient(90deg, #07080ad9 16%, #07080a78 42%, transparent 71%);
 }
 .workspace-photo.order-detail {
   height: clamp(490px, 68svh, 680px);
@@ -145,11 +145,11 @@ watch(
   }
   .workspace-photo.dashboard::after {
     background:
-      linear-gradient(#040506aa, transparent 34%, #090a0c22 55%, var(--canvas) 98%),
-      linear-gradient(90deg, #07080a9c, transparent 87%);
+      linear-gradient(#040506cc, transparent 32%, #090a0c22 55%, var(--canvas) 98%),
+      linear-gradient(90deg, #07080ae6, #07080ab0 44%, transparent 81%);
   }
   .workspace-photo.dashboard img {
-    object-position: 27% 50%;
+    object-position: 47% 50%;
   }
 }
 @media (max-width: 620px) {
@@ -170,7 +170,7 @@ watch(
   }
   .workspace-photo.dashboard::after {
     background:
-      linear-gradient(#050609aa, transparent 17%, #090a0c0d 36%, #090a0cd6 64%, var(--canvas) 85%),
+      linear-gradient(#050609df, #05060938 17%, #090a0c50 36%, #090a0cd6 64%, var(--canvas) 85%),
       linear-gradient(90deg, #06070950, transparent);
   }
 }

@@ -1,9 +1,8 @@
 <template>
-  <div class="page-stack">
+  <div class="page-stack order-page">
     <section class="page-heading">
       <div>
         <RouterLink class="link-button" to="/work-orders">{{ $t('← 返回工单列表') }}</RouterLink>
-        <p class="eyebrow detail-eyebrow">{{ $t('服务跟踪') }}</p>
         <h1>{{ order?.orderNo || $t('工单详情') }}</h1>
         <p v-if="order">{{ $t('工单 #') }}{{ order.id }}{{ $t('，创建于') }} {{ dateTime(order.createdAt) }}</p>
       </div>
@@ -12,26 +11,16 @@
     <template v-if="!loading && !error && order">
       <div class="order-strip">
         <div>
-          <span>{{ $t('当前进度') }}</span
-          ><StatusBadge :map="workOrderStatus" :value="order.status" />
+          <span>{{ $t('当前进度') }}</span><StatusBadge :map="workOrderStatus" :value="order.status" />
         </div>
         <div>
-          <span>{{ $t('报价合计') }}</span
-          ><strong>{{ money(order.quoteTotalCents) }}</strong>
+          <span>{{ $t('报价合计') }}</span><strong>{{ money(order.quoteTotalCents) }}</strong>
         </div>
         <div>
-          <span>{{ $t('实际结算') }}</span
-          ><strong>{{ money(order.actualTotalCents) }}</strong>
+          <span>{{ $t('实际结算') }}</span><strong>{{ money(order.actualTotalCents) }}</strong>
         </div>
       </div>
-      <section class="card action-panel" v-if="availableActions">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow">{{ $t('下一步') }}</p>
-            <h2>{{ $t('当前可执行操作') }}</h2>
-            <p>{{ $t('可用操作随工单状态和角色变化。') }}</p>
-          </div>
-        </div>
+      <section class="action-panel" :aria-label="$t('当前可执行操作')" v-if="availableActions">
         <div class="heading-actions">
           <button v-if="canReception" class="button button-primary" :disabled="busy" @click="reception">
             {{ $t('确认接车') }}
@@ -78,7 +67,6 @@
       <section class="card">
         <div class="section-heading">
           <div>
-            <p class="eyebrow">{{ $t('接车信息') }}</p>
             <h2>{{ $t('工单信息') }}</h2>
           </div>
           <RouterLink
@@ -130,8 +118,7 @@
             <dd>
               <RouterLink v-if="auth.can('quality:read')" :to="`/quality?orderId=${order.id}`">{{
                 $t('质检记录')
-              }}</RouterLink
-              ><span v-else>—</span
+              }}</RouterLink><span v-else>—</span
               ><template v-if="auth.can('settlement:read')">
                 · <RouterLink :to="`/settlements?orderId=${order.id}`">{{ $t('结算记录') }}</RouterLink></template
               >
@@ -151,7 +138,6 @@
         <section class="card">
           <div class="section-heading">
             <div>
-              <p class="eyebrow">{{ $t('费用明细') }}</p>
               <h2>{{ $t('维修项目与报价') }}</h2>
             </div>
             <span class="muted">{{ $t('共') }} {{ items.length }} {{ $t('项') }}</span>
@@ -169,8 +155,9 @@
               <tbody>
                 <tr v-for="item in items" :key="item.id">
                   <td>
-                    <span class="cell-main">{{ item.itemName }}</span
-                    ><span class="cell-sub">{{ item.description || $t('无补充说明') }}</span>
+                    <span class="cell-main">{{ item.itemName }}</span><span class="cell-sub">{{
+                      item.description || $t('无补充说明')
+                    }}</span>
                   </td>
                   <td>{{ item.quantity }}</td>
                   <td>{{ money(item.unitPriceCents) }}</td>
@@ -184,7 +171,6 @@
         <section class="card">
           <div class="section-heading">
             <div>
-              <p class="eyebrow">{{ $t('工单时间线') }}</p>
               <h2>{{ $t('流转与维修记录') }}</h2>
             </div>
           </div>
@@ -198,8 +184,9 @@
           <ol v-if="!logsLoading && !logsError && logs.length" class="timeline">
             <li v-for="log in logs" :key="log.id">
               <div class="timeline-head">
-                <strong>{{ message(actionNames[log.action] || log.action) }}</strong
-                ><time>{{ dateTime(log.createdAt, true) }}</time>
+                <strong>{{ message(actionNames[log.action] || log.action) }}</strong><time>{{
+                  dateTime(log.createdAt, true)
+                }}</time>
               </div>
               <p>{{ log.remark || $t('无备注') }}</p>
               <small
@@ -215,7 +202,6 @@
       <section class="card">
         <div class="section-heading">
           <div>
-            <p class="eyebrow">{{ $t('智能助手') }}</p>
             <h2>{{ $t('AI 智能工单摘要') }}</h2>
             <p>{{ $t('基于工单权限隔离，自动概括维修进度、费用明细与下一步建议。') }}</p>
           </div>
@@ -226,12 +212,10 @@
         <div v-if="aiSummary" class="ai-panel">
           <p>{{ aiSummary.summary }}</p>
           <p>
-            <strong>{{ $t('费用解读：') }}</strong
-            >{{ aiSummary.costBreakdown }}
+            <strong>{{ $t('费用解读：') }}</strong>{{ aiSummary.costBreakdown }}
           </p>
           <p>
-            <strong>{{ $t('后续建议：') }}</strong
-            >{{ aiSummary.nextStepAdvice }}
+            <strong>{{ $t('后续建议：') }}</strong>{{ aiSummary.nextStepAdvice }}
           </p>
           <small
             >{{ $t('分析引擎：')
@@ -243,7 +227,6 @@
       <section class="card">
         <div class="section-heading">
           <div>
-            <p class="eyebrow">{{ $t('文件管理') }}</p>
             <h2>{{ $t('维修附件') }}</h2>
             <p>{{ $t('支持 JPG、PNG、WEBP 图片与 PDF，单个文件不超过 10MB。') }}</p>
           </div>
@@ -267,15 +250,14 @@
         <ul v-if="!attachmentsLoading && !attachmentsError && attachments.length" class="attachment-list">
           <li v-for="file in attachments" :key="file.id">
             <div>
-              <strong>{{ file.fileName }}</strong
-              ><small
+              <strong>{{ file.fileName }}</strong><small
                 >{{ formatBytes(file.sizeBytes) }} {{ $t('· 上传人 #') }}{{ file.uploaderId }} ·
                 {{ dateTime(file.createdAt, true) }}</small
               >
             </div>
             <div class="heading-actions">
-              <button class="button button-small" type="button" @click="openAttachment(file)">{{ $t('查看') }}</button
-              ><button
+              <button class="button button-small" type="button" @click="openAttachment(file)">
+                {{ $t('查看') }}</button><button
                 v-if="auth.can('work-order:attachment')"
                 class="button button-small button-danger"
                 type="button"

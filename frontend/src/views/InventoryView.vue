@@ -2,12 +2,12 @@
   <div class="page-stack">
     <section class="page-heading">
       <div>
-        <p class="eyebrow">{{ $t('库存台账') }}</p>
+        <p class="eyebrow">{{ $t('配件库存') }}</p>
         <h1>{{ $t('库存流水') }}</h1>
-        <p>{{ $t('查询入库、发料与退料产生的真实库存变动记录。') }}</p>
+        <p>{{ $t('追踪每次入库、发料和退料。') }}</p>
       </div>
     </section>
-    <section class="card filter-card">
+    <section class="filter-card">
       <form class="filter-bar" @submit.prevent="search">
         <label class="field"
           ><span>{{ $t('配件') }}</span
@@ -23,11 +23,8 @@
         </div>
       </form>
     </section>
-    <section class="card table-card">
-      <div class="table-meta">
-        <strong>{{ $t('出入库明细') }}</strong
-        ><span>{{ $t('数量为后端记录的变动值，发料出库显示为负数') }}</span>
-      </div>
+    <section class="table-card">
+      <p class="table-meta">{{ $t('发料出库以负数显示。') }}</p>
       <DataState
         :loading="loading"
         :error="error"
@@ -36,7 +33,7 @@
         @retry="load"
       />
       <div v-if="!loading && !error && page.records.length" class="table-wrap">
-        <table>
+        <table v-row-labels class="records">
           <thead>
             <tr>
               <th>{{ $t('流水编号') }}</th>

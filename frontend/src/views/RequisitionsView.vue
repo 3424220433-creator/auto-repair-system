@@ -2,15 +2,12 @@
   <div class="page-stack">
     <section class="page-heading">
       <div>
-        <p class="eyebrow">{{ $t('配件调配') }}</p>
+        <p class="eyebrow">{{ $t('维修协同') }}</p>
         <h1>{{ $t('领料管理') }}</h1>
-        <p>{{ $t('技师按维修工单申请配件，配件管理员发料，并支持部分退料。') }}</p>
+        <p>{{ $t('跟踪每张工单的配件申请、发料与退料。') }}</p>
       </div>
-      <button v-if="auth.can('requisition:create')" class="button button-primary" @click="openCreate()">
-        {{ $t('申请领料') }}
-      </button>
     </section>
-    <section class="card filter-card">
+    <section class="filter-card">
       <form class="filter-bar" @submit.prevent="search">
         <label class="field"
           ><span
@@ -28,12 +25,12 @@
           ><button class="button" type="button" @click="reset">{{ $t('重置') }}</button>
         </div>
       </form>
+      <button v-if="auth.can('requisition:create')" class="button button-primary" @click="openCreate()">
+        {{ $t('申请领料') }}
+      </button>
     </section>
-    <section class="card table-card">
-      <div class="table-meta">
-        <strong>{{ $t('领料单列表') }}</strong
-        ><span>{{ $t('退料数量不能超过已发料减去已退料的数量') }}</span>
-      </div>
+    <section class="table-card">
+      <p class="table-meta">{{ $t('退料数量不能超过已发料减去已退料的数量') }}</p>
       <DataState
         :loading="loading"
         :error="error"
@@ -42,7 +39,7 @@
         @retry="load"
       />
       <div v-if="!loading && !error && page.records.length" class="table-wrap">
-        <table>
+        <table v-row-labels class="records">
           <thead>
             <tr>
               <th>{{ $t('领料单号') }}</th>

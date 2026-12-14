@@ -1010,5 +1010,19 @@
   "到店凭证": "CHECK-IN QR CODE",
   "签到核验": "VERIFY CHECK-IN CODE",
   "维修纪要": "REPAIR NOTE",
-  "报价复核": "REJECT QUOTATION"
+  "报价复核": "REJECT QUOTATION",
+  "维护用户资料、账号状态和角色分配。": "Manage contact details, account status and roles.",
+  "查看各岗位的权限范围，调整可用功能。": "Review access and assign permissions by role.",
+  "查阅登录、权限变更及业务操作记录。": "Review sign-ins, permission changes and service activity.",
+  "管理配件售价、安全库存与入库记录。": "Manage pricing, stock thresholds and deliveries.",
+  "追踪每次入库、发料和退料。": "Trace deliveries, issued parts and returns.",
+  "安排到店时间，跟踪预约进度。": "Plan a visit and follow its progress.",
+  "跟踪从接车到交付的每一步。": "Follow each job from check-in to handover.",
+  "查看车辆资料、里程与维保履历。": "Review vehicle details, mileage and service history.",
+  "跟踪每张工单的配件申请、发料与退料。": "Track requests, issues and returns for each job.",
+  "查看维修后的检查结果与返修记录。": "Review inspection results and follow-up repairs.",
+  "核对工时费、配件费及收款记录。": "Review labor, parts and payment records.",
+  "管理联系信息、登录密码和账号安全。": "Manage contact information and sign-in security.",
+  "不能删除或停用当前登录的账号。": "You cannot delete or disable your own account.",
+  "发料出库以负数显示。": "Issued quantities appear as negative values."
 }

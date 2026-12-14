@@ -2,19 +2,15 @@
   <div class="page-stack">
     <section class="page-heading">
       <div>
-        <p class="eyebrow">{{ $t('访问控制') }}</p>
+        <p class="eyebrow">{{ $t('系统管理') }}</p>
         <h1>{{ $t('角色权限') }}</h1>
-        <p>{{ $t('配置角色资料及其后端权限点，权限变更会影响对应用户的下一次鉴权。') }}</p>
+        <p>{{ $t('查看各岗位的权限范围，调整可用功能。') }}</p>
       </div>
       <button v-if="auth.can('role:create')" class="button button-primary" @click="openCreate">
         {{ $t('创建角色') }}
       </button>
     </section>
-    <section class="card table-card">
-      <div class="table-meta">
-        <strong>{{ $t('角色列表') }}</strong
-        ><span>{{ $t('权限列表直接来自 /api/permissions') }}</span>
-      </div>
+    <section class="table-card">
       <DataState
         :loading="loading"
         :error="error"
@@ -23,7 +19,7 @@
         @retry="load"
       />
       <div v-if="!loading && !error && roles.length" class="table-wrap">
-        <table>
+        <table v-row-labels class="records">
           <thead>
             <tr>
               <th>{{ $t('角色') }}</th>

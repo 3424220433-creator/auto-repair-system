@@ -2,15 +2,12 @@
   <div class="page-stack">
     <section class="page-heading">
       <div>
-        <p class="eyebrow">{{ $t('车辆档案库') }}</p>
+        <p class="eyebrow">{{ $t('客户服务') }}</p>
         <h1>{{ $t('车辆管理') }}</h1>
-        <p>{{ $t('维护车主车辆档案、识别信息及最新里程，并可追溯历史维保履历。') }}</p>
+        <p>{{ $t('查看车辆资料、里程与维保履历。') }}</p>
       </div>
-      <button v-if="auth.can('vehicle:create')" class="button button-primary" @click="openCreate">
-        {{ $t('登记车辆') }}
-      </button>
     </section>
-    <section class="card filter-card">
+    <section class="filter-card">
       <form class="filter-bar" @submit.prevent="search">
         <label class="field"
           ><span>{{ $t('车牌号') }}</span
@@ -21,12 +18,11 @@
           ><button class="button" type="button" @click="reset">{{ $t('重置') }}</button>
         </div>
       </form>
+      <button v-if="auth.can('vehicle:create')" class="button button-primary" @click="openCreate">
+        {{ $t('登记车辆') }}
+      </button>
     </section>
-    <section class="card table-card">
-      <div class="table-meta">
-        <strong>{{ $t('车辆档案') }}</strong
-        ><span>{{ $t('支持按车辆追溯历次维修工单与费用汇总') }}</span>
-      </div>
+    <section class="table-card">
       <DataState
         :loading="loading"
         :error="error"
@@ -35,7 +31,7 @@
         @retry="load"
       />
       <div v-if="!loading && !error && page.records.length" class="table-wrap">
-        <table>
+        <table v-row-labels class="records">
           <thead>
             <tr>
               <th>{{ $t('车牌 / VIN') }}</th>

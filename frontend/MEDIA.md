@@ -43,7 +43,7 @@ Each protected route uses one local WebP still under `public/media/workspace`. T
 
 | File | Original photograph or film frame |
 | --- | --- |
-| dashboard.webp | [Lorenzo Fustaino](https://unsplash.com/photos/mechanic-working-on-cars-in-a-dimly-lit-garage-WbKt-WmdMf8) · Unsplash |
+| dashboard.webp | [Rafael Hoyos Weht](https://unsplash.com/photos/a-man-working-on-a-car-in-a-garage-73rRn7k37Lg) · Unsplash |
 | work-orders.webp | [CONNOR BOTTS](https://unsplash.com/photos/a-car-is-being-worked-on-in-a-garage-wacb2ChxA4k) · Unsplash |
 | order-detail.webp | [Jimmy Nilsson Masth](https://unsplash.com/photos/a-person-in-black-gloves-working-on-a-car-ekfueZznN1o) · Unsplash |
 | requisitions.webp | [Vladislav Klapin](https://unsplash.com/photos/a-set-of-metal-wrenches-in-a-toolbox-pMRBBWD7Xyk) · Unsplash |

@@ -208,7 +208,7 @@ function escape() {
   }
 }
 function onKey(e) {
-  if (e.key === 'Escape' && hovered) close()
+  if (e.key === 'Escape' && panel.value) close()
 }
 function onScroll() {
   scrolled.value = window.scrollY > 32
