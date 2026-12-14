@@ -144,7 +144,7 @@
           <span class="muted">{{ $t('状态以实际工单为准') }}</span>
         </div>
         <div class="process-body">
-          <WorkshopDrawing plate="engine" />
+          <WorkshopDrawing plate="chassis" />
           <div class="process-line">
             <div v-for="(step, index) in steps" :key="step.title">
               <span>{{ String(index + 1).padStart(2, '0') }}</span><strong>{{ message(step.title) }}</strong>

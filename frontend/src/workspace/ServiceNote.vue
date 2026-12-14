@@ -15,7 +15,7 @@ import WorkshopDrawing from '../components/WorkshopDrawing.vue'
 const props = defineProps({ page: String })
 const notes = {
   vehicles: {
-    plate: 'silhouette',
+    plate: 'plan',
     title: '车辆履历',
     text: '打开一辆车的维保履历，查看历次工单、已交车次数和累计费用。',
   },
@@ -31,7 +31,7 @@ const notes = {
     text: '打开工单，沿时间线查看从接车、报价到质检和交车的每一步。',
   },
   requisitions: {
-    plate: 'brakes',
+    plate: 'damper',
     title: '领料与退料',
     text: '发料时，系统会按申请数量扣减库存。退料时，先核对每种配件的已发数量和已退数量。',
   },
@@ -42,18 +42,18 @@ const notes = {
     artFirst: true,
   },
   settlements: {
-    plate: 'silhouette',
+    plate: 'key',
     title: '读懂结算单',
     text: '结算单分别列出维修项目和配件费用。打开关联工单，可以对照报价和实际用料。',
   },
   parts: {
-    plate: 'engine',
+    plate: 'gears',
     title: '库存不足时',
     text: '当库存降到预警值或更低时，配件会被标记。补货后可在库存流水中查看入库记录。',
     artFirst: true,
   },
   inventory: {
-    plate: 'brakes',
+    plate: 'bearing',
     title: '追溯配件去向',
     text: '选中一种配件，对照每次变动前后的数量。入库和退料会增加库存，发料则会扣减库存。',
   },
