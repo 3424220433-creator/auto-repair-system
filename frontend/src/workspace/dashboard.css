@@ -193,20 +193,45 @@
 .quick-link .line-icon {
   width: 18px;
 }
+.process-body {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1.28fr 1fr;
+  gap: 6vw;
+}
 .process-card .process-line {
+  grid-template-columns: 1fr;
   gap: 0;
+  padding-left: 5px;
 }
 .process-line > div {
-  padding: 22px 24px 0 0;
-  border-top-width: 1px;
+  border-top: 0;
+  border-left: 1px solid var(--line);
+  padding: 0 0 24px 24px;
+}
+.process-line > div:last-child {
+  border-left-color: transparent;
+  padding-bottom: 0;
+}
+.process-line > div::before {
+  left: -4px;
+  top: 7px;
 }
 .process-line strong {
-  font-weight: 550;
-  font-size: 17px;
-  margin: 10px 0;
+  display: inline;
+  font-weight: 580;
+  font-size: 18px;
+  margin-left: 12px;
 }
 .process-line p {
-  font-size: 14px;
+  font-size: 15px;
+  margin-top: 4px;
+}
+@media (max-width: 820px) {
+  .process-body {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
 }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
@@ -290,25 +315,6 @@
   }
   .quick-link {
     padding: 15px 4px 15px 0;
-  }
-  .process-card .process-line {
-    grid-template-columns: 1fr;
-    padding-left: 5px;
-  }
-  .process-line > div {
-    border-top: 0;
-    border-left: 1px solid var(--line);
-    padding: 0 0 24px 24px;
-  }
-  .process-line > div:last-child {
-    border-left-color: transparent;
-  }
-  .process-line > div::before {
-    left: -4px;
-    top: 7px;
-  }
-  .process-line strong {
-    margin: 4px 0;
   }
   .insight-actions {
     font-size: 12px;

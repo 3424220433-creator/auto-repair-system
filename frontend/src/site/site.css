@@ -87,9 +87,15 @@
   background:linear-gradient(90deg,#000e,#0009 32%,#0001 69%),
     linear-gradient(#0008,transparent 44%,#0003 70%,#000a);
 }
-.journey{padding:clamp(120px,12vw,220px) var(--edge);background:#0d0e10}
+.journey{--canvas:#0d0e10;padding:clamp(74px,7.2vw,150px) var(--edge);background:#0d0e10}
+.journey-intro{display:grid;grid-template-columns: .86fr 1.14fr;gap:3vw;align-items:center}
+.journey-intro h2{max-width:11em}
+@media(max-width:760px){
+  .journey-intro{grid-template-columns:1fr;gap:20px}
+  .journey-intro h2{max-width:13em}
+}
 .journey h2,.finish h2{font-size:clamp(48px,5.5vw,104px)}
-.journey ol{display:grid;grid-template-columns:repeat(5,1fr);margin:85px 0 0;padding:0;list-style:none}
+.journey ol{display:grid;grid-template-columns:repeat(5,1fr);margin:clamp(32px,4vw,85px) 0 0;padding:0;list-style:none}
 .journey li{border-top:1px solid #57595c;position:relative;padding:24px 30px 0 0}
 .journey li:before{content:'';position:absolute;top:-5px;left:0;border-radius:50%;width:9px;height:9px;background:#ff4547}
 .journey li span,.journey li p{color:#b7b9bf;font-size:15px}

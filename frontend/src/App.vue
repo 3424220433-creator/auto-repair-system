@@ -5,7 +5,10 @@
     <a class="skip-link" href="#main-content">{{ $t('跳转到主要内容') }}</a>
     <WorkspacePhoto :shot="scene" />
     <WorkspaceHeader :logging-out="loggingOut" @logout="logout" />
-    <main id="main-content" class="page-content" tabindex="-1"><RouterView /></main>
+    <main id="main-content" class="page-content" tabindex="-1">
+      <RouterView />
+      <ServiceNote :page="scene?.name" />
+    </main>
   </div>
   <div v-else class="boot-screen"><span class="spinner" />{{ $t('正在恢复登录状态') }}</div>
 </template>
@@ -20,6 +23,7 @@ import { connectRealtime, disconnectRealtime } from './store/realtime.js'
 import { post } from './api/client.js'
 import { notify } from './store/toast.js'
 import { scenes } from './workspace/scenes.js'
+import ServiceNote from './workspace/ServiceNote.vue'
 import WorkspacePhoto from './workspace/WorkspacePhoto.vue'
 import WorkspaceHeader from './workspace/WorkspaceHeader.vue'
 import ToastHost from './components/ToastHost.vue'

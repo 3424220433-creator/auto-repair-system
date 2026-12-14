@@ -95,8 +95,13 @@
         </div>
       </section>
       <section id="process" class="journey">
-        <p class="caption">{{ $t('服务流程') }}</p>
-        <h2>{{ $t('从预约到交车。') }}</h2>
+        <div class="journey-intro">
+          <div>
+            <p class="caption">{{ $t('服务流程') }}</p>
+            <h2>{{ $t('从预约到交车。') }}</h2>
+          </div>
+          <WorkshopDrawing plate="silhouette" />
+        </div>
         <ol>
           <li v-for="(step, i) in steps" :key="step[0]">
             <span>0{{ i + 1 }}</span>
@@ -135,6 +140,7 @@
 import { ref, onMounted, onBeforeUnmount, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { auth } from '../store/auth.js'
+import WorkshopDrawing from '../components/WorkshopDrawing.vue'
 import Wordmark from '../components/Wordmark.vue'
 import AppModal from '../components/AppModal.vue'
 import LocaleSwitch from '../components/LocaleSwitch.vue'

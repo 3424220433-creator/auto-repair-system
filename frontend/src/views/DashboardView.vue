@@ -143,10 +143,13 @@
           </div>
           <span class="muted">{{ $t('状态以实际工单为准') }}</span>
         </div>
-        <div class="process-line">
-          <div v-for="(step, index) in steps" :key="step.title">
-            <span>{{ String(index + 1).padStart(2, '0') }}</span><strong>{{ message(step.title) }}</strong>
-            <p>{{ message(step.text) }}</p>
+        <div class="process-body">
+          <WorkshopDrawing plate="engine" />
+          <div class="process-line">
+            <div v-for="(step, index) in steps" :key="step.title">
+              <span>{{ String(index + 1).padStart(2, '0') }}</span><strong>{{ message(step.title) }}</strong>
+              <p>{{ message(step.text) }}</p>
+            </div>
           </div>
         </div>
       </section>
@@ -161,6 +164,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { auth } from '../store/auth.js'
 import { get } from '../api/client.js'
 import { dateTime, money, statusLabel, workOrderStatus } from '../utils/format.js'
+import WorkshopDrawing from '../components/WorkshopDrawing.vue'
 import LineIcon from '../components/LineIcon.vue'
 
 import DataState from '../components/DataState.vue'

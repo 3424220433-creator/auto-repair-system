@@ -5,7 +5,7 @@
     <p>{{ message(error) }}</p>
     <button class="button" type="button" @click="$emit('retry')">{{ $t('重新加载') }}</button>
   </div>
-  <div v-else-if="empty" class="state-panel">
+  <div v-else-if="empty" class="state-panel state-empty">
     <strong>{{ $t('暂无数据') }}</strong>
     <p>{{ message(emptyText) }}</p>
   </div>

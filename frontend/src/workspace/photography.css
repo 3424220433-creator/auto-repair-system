@@ -115,6 +115,15 @@
 }
 @supports (animation-timeline: scroll()) {
   @media (prefers-reduced-motion: no-preference) {
+    .workspace-photo:not(.dashboard, .appointments) img {
+      animation: scene-depth linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 520px;
+      transform-origin: 50% 35%;
+    }
+    @keyframes scene-depth {
+      to { transform: translateY(22px) scale(1.04); }
+    }
     .workspace-photo.dashboard img {
       animation: workshop-shift linear both;
       animation-timeline: scroll(root);

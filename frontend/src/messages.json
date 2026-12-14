@@ -1024,5 +1024,21 @@
   "核对工时费、配件费及收款记录。": "Review labor, parts and payment records.",
   "管理联系信息、登录密码和账号安全。": "Manage contact information and sign-in security.",
   "不能删除或停用当前登录的账号。": "You cannot delete or disable your own account.",
-  "发料出库以负数显示。": "Issued quantities appear as negative values."
+  "发料出库以负数显示。": "Issued quantities appear as negative values.",
+  "车辆履历": "Service history",
+  "打开一辆车的维保履历，查看历次工单、已交车次数和累计费用。": "Open a vehicle’s history to review past work orders, completed visits and total costs.",
+  "到店之前": "Before your visit",
+  "仪表盘亮了哪盏灯？异响是在转弯时还是刹车时出现？预约时写下这些细节，方便技师判断。": "Which warning light came on? Did you hear the noise while turning or braking? A few details in your booking give the technician a place to start.",
+  "打开工单，沿时间线查看从接车、报价到质检和交车的每一步。": "Open a work order to follow the timeline from check-in and the first estimate to inspection and handover.",
+  "领料与退料": "Issues and returns",
+  "发料时，系统会按申请数量扣减库存。退料时，先核对每种配件的已发数量和已退数量。": "Issuing parts deducts the requested quantities from stock. Before returning a part, check how many were issued and how many have already been returned.",
+  "交车之前": "Before handover",
+  "按工单查看历次检查结果和质检说明。需要返修的项目会回到维修环节。": "Each inspection records the result and the inspector’s notes. If a job needs more work, it goes back to the workshop.",
+  "结算单分别列出维修项目和配件费用。打开关联工单，可以对照报价和实际用料。": "Each bill separates repair charges from parts. Open the work order to compare the estimate with the parts used.",
+  "当库存降到预警值或更低时，配件会被标记。补货后可在库存流水中查看入库记录。": "Parts are flagged when stock reaches the minimum or falls below it. After a delivery, check stock movements for the quantity received.",
+  "追溯配件去向": "Following a part",
+  "选中一种配件，对照每次变动前后的数量。入库和退料会增加库存，发料则会扣减库存。": "Select a part to compare quantities before and after each movement. Deliveries and returns add to stock. Issuing parts reduces it.",
+  "库存不足时": "When stock runs low",
+  "跟踪维修进度": "Tracking the repair",
+  "读懂结算单": "Reading your bill"
 }
