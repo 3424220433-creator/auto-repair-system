@@ -1,8 +1,8 @@
 <template>
   <div>
     <section class="welcome-panel">
-      <div><p class="eyebrow light">OPERATIONS OVERVIEW</p><h1>{{ greeting }}，{{ auth.user?.realName }}</h1><p>当前以 {{ auth.user?.roles?.join('、') }} 身份登录。这里汇集了您可以访问的业务入口。</p></div>
-      <span class="welcome-index">{{ today }}</span>
+      <div><p class="eyebrow light">REVLINE  /  驰修</p><h1>{{ greeting }}，{{ auth.user?.realName }}</h1><p>{{ today }}</p></div>
+      
     </section>
 
     <section v-if="canViewDashboard" class="insights-block">
@@ -17,9 +17,9 @@
       <template v-if="!summaryLoading && !summaryError && summary">
         <div class="stat-grid">
           <article v-for="card in statCards" :key="card.label" class="card stat-card">
-            <p class="eyebrow">{{ card.eyebrow }}</p>
+            <div class="stat-label"><LineIcon :name="card.icon"/>{{ card.label }}</div>
             <strong>{{ card.value }}</strong>
-            <span>{{ card.label }} · {{ card.hint }}</span>
+            <span>{{ card.hint }}</span>
           </article>
         </div>
         <div class="dashboard-grid">
@@ -69,7 +69,7 @@
         <div class="section-heading"><div><p class="eyebrow">QUICK ACCESS</p><h2>业务入口</h2></div></div>
         <div class="quick-grid">
           <RouterLink v-for="item in shortcuts" :key="item.path" :to="item.path" class="quick-card">
-            <span class="quick-symbol">{{ item.symbol }}</span><div><strong>{{ item.title }}</strong><p>{{ item.description }}</p></div><span class="arrow">→</span>
+            <span class="quick-symbol"><LineIcon :name="item.path"/></span><div><strong>{{ item.title }}</strong><p>{{ item.description }}</p></div><LineIcon class="arrow" name="arrow"/>
           </RouterLink>
         </div>
         <div v-if="!shortcuts.length" class="state-panel">当前账号没有可访问的业务模块，请联系管理员配置权限。</div>
@@ -93,20 +93,22 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { auth } from '../store/auth.js'
 import { get } from '../api/client.js'
 import { dateTime, money, statusLabel, workOrderStatus } from '../utils/format.js'
+import LineIcon from '../components/LineIcon.vue'
+import { locale } from '../i18n.js'
 import DataState from '../components/DataState.vue'
 
 const allShortcuts = [
-  { path: '/vehicles', title: '车辆管理', symbol: '车', description: '维护车辆档案与里程信息', permission: 'vehicle:read' },
-  { path: '/appointments', title: '预约管理', symbol: '约', description: '创建、受理并转化维修预约', permission: 'appointment:read' },
-  { path: '/work-orders', title: '维修工单', symbol: '修', description: '跟踪接车、报价、维修和交车', permission: 'work-order:read' },
-  { path: '/requisitions', title: '领料管理', symbol: '领', description: '申请配件、发料与退料', permission: 'requisition:read' },
-  { path: '/quality', title: '质检管理', symbol: '检', description: '记录维修质量检查结果', permission: 'quality:read' },
-  { path: '/settlements', title: '结算管理', symbol: '结', description: '生成结算单并登记收款', permission: 'settlement:read' },
-  { path: '/parts', title: '配件档案', symbol: '件', description: '管理配件价格、库存与入库', permission: 'part:read' },
-  { path: '/inventory', title: '库存流水', symbol: '库', description: '追溯每一次库存数量变化', permission: 'inventory:read' },
-  { path: '/users', title: '用户管理', symbol: '用', description: '维护用户资料、状态及角色', permission: 'user:read' },
-  { path: '/roles', title: '角色权限', symbol: '权', description: '配置角色与后端权限点', permission: 'role:read' },
-  { path: '/audit-logs', title: '审计日志', symbol: '审', description: '追溯登录与核心业务操作记录', permission: 'audit-log:read' },
+  { path: '/vehicles', title: '车辆管理', description: '维护车辆档案与里程信息', permission: 'vehicle:read' },
+  { path: '/appointments', title: '预约管理', description: '创建、受理并转化维修预约', permission: 'appointment:read' },
+  { path: '/work-orders', title: '维修工单', description: '跟踪接车、报价、维修和交车', permission: 'work-order:read' },
+  { path: '/requisitions', title: '领料管理', description: '申请配件、发料与退料', permission: 'requisition:read' },
+  { path: '/quality', title: '质检管理', description: '记录维修质量检查结果', permission: 'quality:read' },
+  { path: '/settlements', title: '结算管理', description: '生成结算单并登记收款', permission: 'settlement:read' },
+  { path: '/parts', title: '配件档案', description: '管理配件价格、库存与入库', permission: 'part:read' },
+  { path: '/inventory', title: '库存流水', description: '追溯每一次库存数量变化', permission: 'inventory:read' },
+  { path: '/users', title: '用户管理', description: '维护用户资料、状态及角色', permission: 'user:read' },
+  { path: '/roles', title: '角色权限', description: '配置角色与后端权限点', permission: 'role:read' },
+  { path: '/audit-logs', title: '审计日志', description: '追溯登录与核心业务操作记录', permission: 'audit-log:read' },
 ]
 const steps = [
   { title: '预约与接车', text: '车主预约，服务顾问受理后转为工单并确认接车。' },
@@ -117,10 +119,15 @@ const steps = [
 const summary = ref(null)
 const summaryLoading = ref(false)
 const summaryError = ref('')
-const shortcuts = computed(() => allShortcuts.filter((item) => auth.can(item.permission)))
+const shortcuts = computed(() => {
+  const list = allShortcuts.filter(item => auth.can(item.permission))
+  const priority = ['/vehicles', '/appointments', '/work-orders', '/settlements']
+  return auth.hasRole('OWNER') ? list.sort((a,b)=>rank(a)-rank(b)) : list
+  function rank(item) { const i = priority.indexOf(item.path); return i < 0 ? priority.length : i }
+})
 const canViewDashboard = computed(() => auth.can('dashboard:read'))
 const greeting = computed(() => { const hour = new Date().getHours(); return hour < 11 ? '早上好' : hour < 14 ? '中午好' : hour < 18 ? '下午好' : '晚上好' })
-const today = new Intl.DateTimeFormat('zh-CN', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' }).format(new Date())
+const today = computed(()=>new Intl.DateTimeFormat(locale.value === 'zh' ? 'zh-CN':'en-US', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' }).format(new Date()))
 const activeOrderCount = computed(() => Object.entries(summary.value?.orderStatusCounts || {})
   .filter(([status]) => status !== 'DELIVERED' && status !== 'CANCELLED')
   .reduce((total, [, count]) => total + Number(count || 0), 0))
@@ -128,10 +135,10 @@ const statCards = computed(() => {
   const data = summary.value
   if (!data) return []
   return [
-    { eyebrow: 'ACTIVE ORDERS', label: '进行中工单', value: activeOrderCount.value, hint: '不含已交车与已取消' },
-    { eyebrow: 'PENDING APPOINTMENTS', label: '待处理预约', value: data.pendingAppointments, hint: '等待服务顾问受理' },
-    { eyebrow: 'MONTHLY REVENUE', label: '本月结算收入', value: money(data.monthlySettlementIncomeCents), hint: '本月已收款结算合计' },
-    { eyebrow: 'LOW STOCK PARTS', label: '低库存配件', value: data.lowStockCount, hint: '库存不高于安全库存' },
+    { icon: '/work-orders', label: '进行中工单', value: activeOrderCount.value, hint: '不含已交车与已取消' },
+    { icon: '/appointments', label: '待处理预约', value: data.pendingAppointments, hint: '等待服务顾问受理' },
+    { icon: '/settlements', label: '本月结算收入', value: money(data.monthlySettlementIncomeCents), hint: '本月已收款结算合计' },
+    { icon: '/parts', label: '低库存配件', value: data.lowStockCount, hint: '库存不高于安全库存' },
   ]
 })
 const statusOverview = computed(() => {
