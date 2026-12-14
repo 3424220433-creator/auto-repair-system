@@ -6,6 +6,7 @@
           <p v-if="eyebrow" class="eyebrow">{{ eyebrow }}</p>
           <h2 :id="titleId">{{ title }}</h2>
         </div>
+        <slot name="tools" />
         <button class="icon-button" type="button" aria-label="关闭弹窗" @click="$emit('close')">×</button>
       </header>
       <div class="modal-body"><slot /></div>

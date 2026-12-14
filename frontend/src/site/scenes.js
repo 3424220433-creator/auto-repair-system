@@ -1,0 +1,44 @@
+import { onMounted, onBeforeUnmount, watch } from 'vue'
+import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+
+gsap.registerPlugin(ScrollTrigger)
+
+export function useScenes(site, reduced) {
+  let context
+  function setup() {
+    context?.revert()
+    const root=site.value
+    if (!root) return
+    root.classList.toggle('cinematic', !reduced.value)
+    if(reduced.value) return
+    context=gsap.context(()=>{
+      gsap.to('.film',{opacity:0.08,yPercent:14,ease:'none',
+        scrollTrigger:{trigger:'.opening',start:'top top',end:'bottom 10%',scrub:true}})
+      const unveil=gsap.timeline({scrollTrigger:{trigger:'.studio',start:'top 93%',end:'bottom 25%',scrub:0.35}})
+      unveil.from('.studio-art',{opacity:0.35,scale:1.11,duration:1},0)
+        .from('.studio .scene-copy',{opacity:0,y:40,duration:0.47},0.08)
+        .fromTo('.highlight',{'--glint':'12%'},{'--glint':'115%',ease:'none',duration:1.2},0)
+      // The CSS sticky stage stays in normal document flow, including on resize.
+      const shots=gsap.utils.toArray('.shot',root)
+      const story=gsap.timeline({defaults:{ease:'none'},scrollTrigger:{
+        trigger:'.reel',start:'top top',end:'bottom bottom',scrub:0.3
+      }})
+      shots.forEach((shot,i)=>{
+        const at=i*1.25
+        const words=shot.querySelector('.scene-copy')
+        if(i) {
+          story.from(shot,{opacity:0,duration:0.52},at-0.52)
+          story.from(words,{opacity:0,y:32,duration:0.35},at-0.31)
+        }
+        story.fromTo(shot.querySelector('img'),{scale:1.02},{scale:1.135,duration:1.4},Math.max(0,at-0.42))
+        if(i<shots.length-1)story.to(words,{opacity:0,y:-18,duration:0.25},at+0.62)
+      })
+      gsap.from('.journey li',{opacity:0.36,y:15,stagger:0.15,ease:'none',duration:0.2,
+        scrollTrigger:{trigger:'.journey ol',start:'top 88%',end:'bottom 70%',scrub:0.2}})
+    },root)
+  }
+  onMounted(setup)
+  watch(reduced,setup)
+  onBeforeUnmount(()=>context?.revert())
+}

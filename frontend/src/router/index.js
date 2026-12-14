@@ -2,9 +2,14 @@ import { createRouter, createWebHistory } from 'vue-router'
 import { auth } from '../store/auth.js'
 
 const routes = [
-  { path: '/login', component: () => import('../views/LoginView.vue'), meta: { public: true } },
-  { path: '/register', component: () => import('../views/RegisterView.vue'), meta: { public: true } },
-  { path: '/', component: () => import('../views/DashboardView.vue'), meta: { title: '工作台' } },
+  {
+    path: '/', component: () => import('../views/SiteView.vue'), meta: { public: true, title: '汽车养护' },
+    children: [
+      { path: 'login', component: () => import('../views/LoginView.vue'), meta: { panel: 'login', title: '登录' } },
+      { path: 'register', component: () => import('../views/RegisterView.vue'), meta: { panel: 'register', title: '注册车主账号' } },
+    ],
+  },
+  { path: '/dashboard', component: () => import('../views/DashboardView.vue'), meta: { title: '工作台' } },
   { path: '/profile', component: () => import('../views/ProfileView.vue'), meta: { title: '个人中心' } },
   { path: '/vehicles', component: () => import('../views/VehiclesView.vue'), meta: { title: '车辆管理', permission: 'vehicle:read' } },
   { path: '/appointments', component: () => import('../views/AppointmentsView.vue'), meta: { title: '预约管理', permission: 'appointment:read' } },
@@ -22,12 +27,23 @@ const routes = [
   { path: '/:pathMatch(.*)*', redirect: '/' },
 ]
 
-const router = createRouter({ history: createWebHistory(), routes })
+const router = createRouter({
+  history: createWebHistory(), routes,
+  scrollBehavior(to, from, saved) {
+    if (to.meta.public && from.meta.public) return false
+    return saved || { top: 0 }
+  },
+})
 
+// Resume only an existing, protected application route.
+export function afterLogin(value) {
+  if (typeof value !== 'string' || !/^\/(?![\/\\])/.test(value)) return '/dashboard'
+  const target = router.resolve(value)
+  return target.matched.length && !target.meta.public && !target.matched.at(-1).redirect ? value : '/dashboard'
+}
 router.beforeEach((to) => {
-  document.title = `${to.meta.title || (to.path === '/login' ? '登录' : to.path === '/register' ? '注册' : '管理后台')} · 驰修`
   if (to.meta.public) {
-    if (auth.token && (to.path === '/login' || to.path === '/register')) return '/'
+    if (auth.token && to.meta.panel) return afterLogin(to.query.redirect)
     return true
   }
   if (!auth.token) return { path: '/login', query: { redirect: to.fullPath } }

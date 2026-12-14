@@ -76,7 +76,7 @@ const loggingOut = ref(false)
 const noticeOpen = ref(false)
 const groups = [
   { label: '总览', items: [
-    { path: '/', title: '工作台', symbol: '总' },
+    { path: '/dashboard', title: '工作台', symbol: '总' },
     { path: '/profile', title: '个人中心', symbol: '我' },
   ] },
   { label: '客户服务', items: [
@@ -115,7 +115,7 @@ async function logout() {
     disconnectRealtime()
     auth.clear()
     notify('已安全退出登录')
-    await router.replace('/login')
+    await router.replace('/')
   } catch (error) {
     if (auth.token) notify(error.message, 'error')
   } finally {
