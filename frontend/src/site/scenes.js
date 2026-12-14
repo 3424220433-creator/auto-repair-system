@@ -46,6 +46,16 @@ export function useScenes(site, reduced) {
         story.fromTo(shot.querySelector('img'), { scale: 1 }, { scale: 1.052, duration: 1.4 }, Math.max(0, at - 0.42))
         if (i < shots.length - 1) story.to(words, { opacity: 0, y: -18, duration: 0.25 }, at + 0.62)
       })
+      gsap.fromTo(
+        '.finish img',
+        { scale: 1.105, yPercent: -4 },
+        {
+          scale: 1,
+          yPercent: 0,
+          ease: 'none',
+          scrollTrigger: { trigger: '.finish', start: 'top bottom', end: 'bottom bottom', scrub: 0.35 },
+        },
+      )
       gsap.from('.journey li', {
         opacity: 0.36,
         y: 15,

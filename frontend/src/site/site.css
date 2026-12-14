@@ -89,6 +89,20 @@
     linear-gradient(#0008,transparent 44%,#0003 70%,#000a);
 }
 .journey{--canvas:#0d0e10;padding:clamp(74px,7.2vw,150px) var(--edge);background:#0d0e10}
+@supports (animation-timeline: view()){
+  @media (prefers-reduced-motion:no-preference){
+    .journey {
+      background-image: radial-gradient(ellipse 30% 50% at center, #97aecb21, transparent);
+      background-size: 160% 115%;
+      animation: studio-light linear both;
+      animation-timeline: view();
+    }
+    @keyframes studio-light {
+      from {background-position: 100% 0%}
+      to {background-position: 0% 100%}
+    }
+  }
+}
 .journey-intro{display:grid;grid-template-columns: .86fr 1.14fr;gap:3vw;align-items:center}
 .journey-intro h2{max-width:11em}
 @media(max-width:760px){

@@ -48,7 +48,14 @@ test('service drawings follow records and stay legible with motion disabled on m
   await page.goto('/vehicles')
   await submitSignIn(page, 'admin', 'Admin123')
   for (const [pageName, plate] of Object.entries({
-    vehicles: 'silhouette', appointments: 'cockpit', 'work-orders': 'engine', quality: 'brakes',
+    vehicles: 'plan',
+    appointments: 'cockpit',
+    'work-orders': 'engine',
+    quality: 'brakes',
+    requisitions: 'damper',
+    settlements: 'key',
+    parts: 'gears',
+    inventory: 'bearing',
   })) {
     if (pageName !== 'vehicles') await page.goto('/' + pageName)
     const drawing = page.locator('.service-note img')
@@ -97,4 +104,30 @@ test('one settings button supports hover, keyboard, notifications and touch-size
     await page.mouse.click(12, 550)
     await expect(panel).toBeHidden()
   }
+})
+
+test('scroll changes the workshop light, then a drawing settles after one pass', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/login')
+  await submitSignIn(page, 'admin', 'Admin123')
+  const photo = page.locator('.workspace-photo.dashboard img')
+  await expect(photo).toBeVisible()
+  const light = () => page.locator('.app-shell').evaluate((el) => getComputedStyle(el, '::before').opacity)
+  const initial = await photo.evaluate((el) => getComputedStyle(el).transform)
+  expect(Number(await light())).toBe(0)
+  await page.evaluate(() => scrollTo(0, innerHeight * 0.55))
+  await expect.poll(async () => Number(await light())).toBeGreaterThan(0)
+  await expect(photo).not.toHaveCSS('transform', initial)
+  await expect(page.locator('.process-body img')).toHaveAttribute('src', '/media/studies/chassis.webp')
+  await page.goto('/inventory')
+  const bearing = page.locator('.drawing-bearing')
+  await bearing.scrollIntoViewIfNeeded()
+  await expect(bearing).toHaveClass(/studying/)
+  await expect
+    .poll(() => bearing.evaluate((el) => getComputedStyle(el, '::before').translate))
+    .not.toMatch(/^(none|0px|0%)$/)
+  await expect(bearing).not.toHaveClass(/studying/)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(page.locator('.workspace-photo img')).toHaveCSS('transform', 'none')
+  await expect(bearing).toHaveCSS('animation-name', 'none')
 })

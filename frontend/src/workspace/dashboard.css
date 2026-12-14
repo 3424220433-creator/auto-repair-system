@@ -235,7 +235,10 @@
 }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .overview > section,
+    /* Keep the chassis in the same blending context as the page. */
+    .overview > section:not(.process-card),
+    .process-card > .section-heading,
+    .process-card .process-line,
     .overview :is(.status-bar, .workload-bar) span {
       animation: arrive ease-out both;
       animation-timeline: view();

@@ -1,6 +1,6 @@
 .workspace-photo {
   position: absolute;
-  z-index: -1;
+  z-index: -2;
   inset: 0 0 auto;
   height: calc(var(--bar) + clamp(300px, 45svh, 470px));
   overflow: hidden;
@@ -113,27 +113,54 @@
 .exposure-leave-to {
   opacity: 0;
 }
+/* Let the photographic layer trail the content. The overlay stays aligned with
+   the heading so labels do not lose contrast while the crop changes. */
 @supports (animation-timeline: scroll()) {
   @media (prefers-reduced-motion: no-preference) {
-    .workspace-photo:not(.dashboard, .appointments) img {
+    .workspace-photo img {
       animation: scene-depth linear both;
       animation-timeline: scroll(root);
-      animation-range: 0 520px;
-      transform-origin: 50% 35%;
+      animation-range: 0 min(52svh, 490px);
+      transform-origin: var(--focus);
+    }
+    .workspace-photo.appointments img {
+      --depth: 13%;
+      transform-origin: center;
     }
     @keyframes scene-depth {
-      to { transform: translateY(22px) scale(1.04); }
+      to { transform: translateY(var(--depth, 19%)) scale(1.085); opacity: .48; }
     }
     .workspace-photo.dashboard img {
-      animation: workshop-shift linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 95svh;
+      animation-name: workshop-shift;
+      animation-range: 0 100svh;
+      transform-origin: 65% 44%;
     }
     @keyframes workshop-shift {
-      to {
-        transform: translateY(10%);
-        opacity: 0.5;
-      }
+      48% { opacity: .85; }
+      to { transform: translateY(23%) scale(1.095); opacity: .2; }
+    }
+    /* Light travels across the graphite surface below the photograph. */
+    .app-shell::before {
+      content: '';
+      position: fixed;
+      pointer-events: none;
+      inset: 0 -26vw;
+      opacity: 0;
+      z-index: -1;
+      background:
+        radial-gradient(ellipse 34% 56% at 59% 63%, #aabddc22, transparent),
+        radial-gradient(ellipse 34% 46% at 28% 41%, #ddba9211, transparent);
+      animation: workspace-light linear both;
+      animation-timeline: scroll(root);
+    }
+    .app-shell:has(.service-note.art-first, .process-body)::before {
+      scale: -1 1;
+    }
+    @keyframes workspace-light {
+      from { transform: translate3d(-24vw,-12%,0); opacity: 0; }
+      32% { opacity: .6; }
+      67% { opacity: 1; }
+      to { transform: translate3d(12vw,7%,0); opacity: .87; }
     }
   }
 }
