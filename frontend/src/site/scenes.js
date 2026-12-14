@@ -56,6 +56,15 @@ export function useScenes(site, reduced) {
           scrollTrigger: { trigger: '.finish', start: 'top bottom', end: 'bottom bottom', scrub: 0.35 },
         },
       )
+      const cabin = root.querySelector('.account-art img')
+      if (cabin) {
+        gsap.from(cabin, {
+          scale: 1.045,
+          opacity: 0.52,
+          ease: 'none',
+          scrollTrigger: { trigger: '#account', start: 'top bottom', end: 'top 6%', scrub: 0.25 },
+        })
+      }
       gsap.from('.journey li', {
         opacity: 0.36,
         y: 15,

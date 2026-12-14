@@ -7,7 +7,6 @@
         required
         pattern="[A-Za-z0-9_]{3,30}"
         autocomplete="username"
-        autofocus
         :placeholder="$t('3-30 位字母、数字或下划线')"
     /></label>
     <label class="field"
@@ -42,7 +41,7 @@
     /></label>
     <p v-if="error" class="form-error" role="alert">{{ message(error) }}</p>
     <button class="button button-primary button-block" type="submit" :disabled="loading">
-      {{ loading ? $t('正在注册…') : $t('创建车主账号') }}
+      {{ loading ? $t('正在注册…') : $t('创建车主账号') }} <LineIcon name="arrow" />
     </button>
   </form>
   <p class="auth-switch">
@@ -54,6 +53,7 @@
 </template>
 
 <script setup>
+import LineIcon from '../components/LineIcon.vue'
 import { message } from '../i18n.js'
 
 import { reactive, ref } from 'vue'

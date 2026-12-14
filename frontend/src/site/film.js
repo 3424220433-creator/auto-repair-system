@@ -1,15 +1,13 @@
 import { computed, onMounted, onBeforeUnmount, ref, watch } from 'vue'
 
-export function useFilm(hero, video, route) {
+export function useFilm(hero, video) {
   const portrait = matchMedia('(max-aspect-ratio: 1/1)')
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
   const limited = navigator.connection?.saveData || navigator.deviceMemory <= 2
   const reduced = ref(motion.matches || limited)
   const small = ref(portrait.matches)
-  const paused = ref(reduced.value)
   const visible = ref(!document.hidden)
-  const failed = ref(false)
-  const onScreen = ref(true)
+  const onScreen = ref(false)
   const base = computed(() => '/media/drive-' + (small.value ? 'mobile' : 'wide'))
   const poster = computed(() => base.value + '.jpg')
   const road = ref(false)
@@ -21,7 +19,7 @@ export function useFilm(hero, video, route) {
     small.value = portrait.matches
   }
   function motionChange() {
-    paused.value = reduced.value = motion.matches || limited
+    reduced.value = motion.matches || limited
   }
   function visibility() {
     visible.value = !document.hidden
@@ -38,9 +36,8 @@ export function useFilm(hero, video, route) {
     motion.addEventListener('change', motionChange)
     document.addEventListener('visibilitychange', visibility)
   })
-  // Never re-enable playback after a manual pause, including after auth or a tab switch.
   watch(
-    [video, base, paused, onScreen, visible, () => route.meta.panel],
+    [video, base, reduced, onScreen, visible],
     () => {
       const el = video.value
       if (!el) return
@@ -51,9 +48,8 @@ export function useFilm(hero, video, route) {
         el.removeAttribute('src')
         el.load()
         road.value = false
-        failed.value = false
       }
-      if (paused.value || route.meta.panel || !visible.value || !onScreen.value) {
+      if (reduced.value || !visible.value || !onScreen.value) {
         el.pause()
         return
       }
@@ -61,9 +57,8 @@ export function useFilm(hero, video, route) {
         el.src = src
         el.muted = true
       }
-      el.play().catch((e) => {
-        if (e.name !== 'AbortError') paused.value = true
-      })
+      // Browsers that disallow muted autoplay keep the local poster.
+      el.play().catch(() => {})
     },
     { flush: 'post' },
   )
@@ -73,5 +68,5 @@ export function useFilm(hero, video, route) {
     motion.removeEventListener('change', motionChange)
     document.removeEventListener('visibilitychange', visibility)
   })
-  return { poster, paused, onTime, failed, reduced, road }
+  return { poster, onTime, reduced, road }
 }

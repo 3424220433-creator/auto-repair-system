@@ -1,17 +1,19 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { auth } from '../store/auth.js'
 
+const login = () => import('../views/LoginView.vue')
 const routes = [
   {
     path: '/',
     component: () => import('../views/SiteView.vue'),
     meta: { public: true, title: '汽车养护' },
     children: [
-      { path: 'login', component: () => import('../views/LoginView.vue'), meta: { panel: 'login', title: '登录' } },
+      { path: '', component: login },
+      { path: 'login', component: login, meta: { account: 'login', title: '登录' } },
       {
         path: 'register',
         component: () => import('../views/RegisterView.vue'),
-        meta: { panel: 'register', title: '注册车主账号' },
+        meta: { account: 'register', title: '注册车主账号' },
       },
     ],
   },
@@ -85,7 +87,14 @@ const router = createRouter({
   history: createWebHistory(),
   routes,
   scrollBehavior(to, from, saved) {
-    if (to.meta.public && from.meta.public) return false
+    if (to.meta.account) {
+      const animate = from.meta.public && !matchMedia('(prefers-reduced-motion: reduce)').matches
+      const el = document.getElementById('account')
+      if (!el) return false
+      el.focus({ preventScroll: true })
+      return { el, behavior: animate ? 'smooth' : 'instant' }
+    }
+    if (to.meta.public && from.meta.public) return saved || false
     return saved || { top: 0 }
   },
 })
@@ -98,7 +107,7 @@ export function afterLogin(value) {
 }
 router.beforeEach((to) => {
   if (to.meta.public) {
-    if (auth.token && to.meta.panel) return afterLogin(to.query.redirect)
+    if (auth.token && to.meta.account) return afterLogin(to.query.redirect)
     return true
   }
   if (!auth.token) return { path: '/login', query: { redirect: to.fullPath } }

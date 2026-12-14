@@ -27,6 +27,7 @@ The source car has red wheels and side graphics. Selective colour grading gives 
 | repair.webp | [Jimmy Nilsson Masth](https://unsplash.com/photos/a-man-working-on-a-vehicle-with-a-wrench-HYCy1IHYUo0). Workshop photograph from Falun, Sweden. |
 | quality.webp | [Porsche NewsTV, Nürburgring](https://newstv.porsche.com/en/article/226786.html), 28.32 s. Wheel inspection in the pit area. Reduced saturation on the page. |
 | delivery.webp | [Niklas Neuwelt](https://unsplash.com/photos/a-sleek-grey-porsche-is-parked-indoors-vtA6s55rPUo). Indoor 992 GT3 RS with headlights on. |
+| cockpit.webp | [Porsche NewsTV, Ice Grey Metallic](https://newstv.porsche.com/en/article/220072.html), 282.12 s. Local WebP still of the GT3 RS seat and carbon shell for the sign-in and registration section. |
 | finish.webp | [D Panyukov](https://unsplash.com/photos/a-white-sports-car-driving-down-a-mountain-road-76Y_UEcLFoE). AI-assisted expansion of the mountain road and changes to the paint, wheels and decal colours. |
 
 The service sequence uses original photographic material. The two expanded landscape images were edited with OpenAI ImageGen. The footage and stills show several different cars, so plates and some details vary.

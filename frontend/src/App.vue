@@ -21,7 +21,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { auth } from './store/auth.js'
 import { connectRealtime, disconnectRealtime } from './store/realtime.js'
 import { post } from './api/client.js'
-import { notify } from './store/toast.js'
+import { notify, toasts } from './store/toast.js'
 import { scenes } from './workspace/scenes.js'
 import ServiceNote from './workspace/ServiceNote.vue'
 import WorkspacePhoto from './workspace/WorkspacePhoto.vue'
@@ -40,10 +40,11 @@ async function logout() {
     await post('/auth/logout')
     disconnectRealtime()
     auth.clear()
-    notify(tr('已安全退出登录'))
+    toasts.splice(0)
     await router.replace('/')
   } catch (error) {
     if (auth.token) notify(error.message, 'error')
+    else await router.replace('/')
   } finally {
     loggingOut.value = false
   }
@@ -51,6 +52,10 @@ async function logout() {
 function expired() {
   disconnectRealtime()
   auth.clear()
+  if (loggingOut.value) {
+    toasts.splice(0)
+    return
+  }
   if (!route.meta.public) {
     notify(tr('登录状态已失效，请重新登录'), 'error')
     router.replace({ path: '/login', query: { redirect: route.fullPath } })

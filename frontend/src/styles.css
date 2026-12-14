@@ -147,13 +147,6 @@ td .cell-sub { display: block; margin-top: 3px; color: var(--muted); font-size: 
 .toast { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 13px 16px; border: 1px solid #314c42; border-radius: 9px; background: #173129; color: #78deb2; box-shadow: var(--shadow); text-align: left; font-size: 13px; cursor: pointer; animation: modal-in .2s ease-out; }
 .toast-error { background: #40252a; color: var(--danger); border-color: #5b3034; }
 
-.auth-switch { margin: 22px 0; text-align: center; color: var(--muted); font-size: 13px; }
-.auth-switch a { margin-left: 5px; font-weight: 600; }
-.demo-accounts { border-top: 1px solid var(--line); padding-top: 18px; color: var(--muted); font-size: 12px; }
-.demo-accounts > div { display: flex; flex-wrap: wrap; gap: 6px; }
-.demo-accounts button { border: 1px solid var(--line); border-radius: 5px; background: var(--face); color: var(--ink); padding: 4px 8px; font-size: 12px; cursor: pointer; }
-.demo-accounts button:hover { border-color: #fff; color: var(--ink); }
-.demo-accounts small { display: block; margin-top: 9px; font-size: 11px; }
 .boot-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--muted); font-size: 13px; }
 
 .profile-list { margin: 20px 0; }
@@ -253,10 +246,6 @@ td .cell-sub { display: block; margin-top: 3px; color: var(--muted); font-size: 
   .table-actions { gap: 5px; }
   th, td { padding-left: 12px; padding-right: 12px; }
 }
-.captcha-row { display: grid; grid-template-columns: minmax(0, 1fr) 124px; gap: 10px; align-items: stretch; }
-.captcha-button { display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--face); cursor: pointer; overflow: hidden; min-height: 42px; font-size: 13px; color: var(--muted); }
-.captcha-button:hover:not(:disabled) { border-color: var(--ink); }
-.captcha-image { display: block; width: 120px; height: 40px; }
 .ws-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #94a3b8; margin-right: 5px; }
 .ws-dot.online { background: #74dfaf; }
 .notice-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 17px; height: 17px; padding: 0 4px; margin-left: 5px; border-radius: 999px; background: #dc2626; color: #fff; font-size: 12px; font-weight: 700; }
@@ -288,10 +277,6 @@ td .cell-main { font-weight:600 }
 .modal { min-width:0;overflow:hidden }
 .modal-header,.modal-footer { flex:none }
 .modal-body { min-height:0;overscroll-behavior:contain }
-.auth-form input { min-height:46px }
-.demo-accounts button { padding:6px 10px;background:var(--face);color:var(--ink) }
-.demo-accounts small { font-size:12px }
-.auth-switch a { text-decoration:underline;text-underline-offset:4px }
 .badge { white-space:normal; line-height:1.4;padding:4px 10px }
 @media(max-width:650px){
  .section-heading h2{font-size:18px}
