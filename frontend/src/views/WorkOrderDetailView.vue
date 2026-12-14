@@ -3,7 +3,7 @@
     <section class="page-heading"><div><RouterLink class="link-button" to="/work-orders">← 返回工单列表</RouterLink><p class="eyebrow detail-eyebrow">WORK ORDER DETAIL</p><h1>{{ order?.orderNo || '工单详情' }}</h1><p v-if="order">工单 #{{ order.id }}，创建于 {{ dateTime(order.createdAt) }}</p></div><StatusBadge v-if="order" :map="workOrderStatus" :value="order.status" /></section>
     <DataState :loading="loading" :error="error" :empty="false" @retry="load" />
     <template v-if="!loading && !error && order">
-      <section class="card action-panel" v-if="availableActions.length"><div class="section-heading"><div><p class="eyebrow">NEXT ACTIONS</p><h2>当前可执行操作</h2><p>操作入口依据当前权限和工单状态展示，后端仍会进行最终校验。</p></div></div><div class="heading-actions">
+      <section class="card action-panel" v-if="availableActions"><div class="section-heading"><div><p class="eyebrow">NEXT ACTIONS</p><h2>当前可执行操作</h2><p>操作入口依据当前权限和工单状态展示，后端仍会进行最终校验。</p></div></div><div class="heading-actions">
         <button v-if="canReception" class="button button-primary" :disabled="busy" @click="reception">确认接车</button>
         <button v-if="canAssign" class="button" @click="openAssign">指派技师</button>
         <button v-if="canQuote" class="button button-primary" @click="openQuote">提交检测与报价</button>
