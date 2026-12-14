@@ -44,7 +44,12 @@
           {{ $t(group.label) }} <svg viewBox="0 0 12 8" aria-hidden="true"><path d="m1 1 5 5 5-5" /></svg>
         </button>
         <Transition name="unfold">
-          <div v-show="panel === group.label" :id="'category-' + index" class="subnav">
+          <div
+            v-show="panel === group.label"
+            :inert="panel !== group.label"
+            :id="'category-' + index"
+            class="subnav"
+          >
             <RouterLink
               v-for="item in group.items"
               :key="item.path"
@@ -75,6 +80,7 @@
         <Transition name="unfold">
           <div
             v-show="panel === 'notices'"
+            :inert="panel !== 'notices'"
             id="realtime-notice-panel"
             class="notice-panel"
             role="region"
@@ -112,7 +118,12 @@
           {{ name.slice(0, 1) }}
         </button>
         <Transition name="unfold">
-          <div v-show="panel === 'account'" id="workspace-account" class="account-panel">
+          <div
+            v-show="panel === 'account'"
+            :inert="panel !== 'account'"
+            id="workspace-account"
+            class="account-panel"
+          >
             <strong>{{ name }}</strong><span>{{ rolesLabel(auth.user?.roles) || '—' }}</span>
             <RouterLink to="/profile" @click="close">{{ $t('个人中心') }} <LineIcon name="/profile" /></RouterLink>
             <button type="button" :disabled="loggingOut" @click="$emit('logout')">
