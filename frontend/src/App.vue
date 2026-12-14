@@ -2,6 +2,7 @@
   <ToastHost />
   <RouterView v-if="isPublic" />
   <div v-else-if="auth.token" class="app-shell">
+    <a class="skip-link" href="#main-content">跳转到主要内容</a>
     <aside class="sidebar" :class="{ 'sidebar-open': mobileOpen }">
       <div class="sidebar-brand"><span class="brand-mark">CR</span><div><strong>驰修</strong><small>维修运营管理</small></div></div>
       <nav class="sidebar-nav" aria-label="主导航">
@@ -23,12 +24,12 @@
         </div>
         <div class="user-area">
           <div class="notice-anchor">
-            <button class="button button-small" type="button" :aria-label="`实时通知${realtime.unreadCount ? `（${realtime.unreadCount}条未读）` : ''}`" @click="toggleNotices">
-              <span class="ws-dot" :class="{ online: realtime.connected }" />
+            <button class="button button-small" type="button" :aria-expanded="String(noticeOpen)" aria-controls="realtime-notice-panel" :aria-label="`消息通知${realtime.unreadCount ? `（${realtime.unreadCount}条未读）` : ''}`" @click="toggleNotices">
+              <span class="ws-dot" :class="{ online: realtime.connected }" aria-hidden="true" />
               <span>消息</span>
               <span v-if="realtime.unreadCount" class="notice-badge">{{ realtime.unreadCount }}</span>
             </button>
-            <div v-if="noticeOpen" class="notice-panel card">
+            <div v-if="noticeOpen" id="realtime-notice-panel" class="notice-panel card" role="region" aria-label="实时消息">
               <div class="notice-head">
                 <strong>实时消息（{{ realtime.connected ? '已连接' : '重连中' }}）</strong>
                 <button class="link-button" type="button" @click="noticeOpen = false">关闭</button>
@@ -53,7 +54,7 @@
           <button class="button button-small" type="button" :disabled="loggingOut" @click="logout">{{ loggingOut ? '退出中' : '退出' }}</button>
         </div>
       </header>
-      <main class="page-content"><RouterView /></main>
+      <main id="main-content" class="page-content" tabindex="-1"><RouterView /></main>
     </div>
   </div>
   <div v-else class="boot-screen"><span class="spinner" />正在恢复登录状态</div>
@@ -134,12 +135,20 @@ watch(() => auth.token, (token) => {
   else disconnectRealtime()
 }, { immediate: true })
 watch(() => route.path, () => { mobileOpen.value = false; noticeOpen.value = false })
+function onGlobalKeydown(event) {
+  if (event.key === 'Escape') {
+    noticeOpen.value = false
+    mobileOpen.value = false
+  }
+}
 onMounted(() => {
   window.addEventListener('auth:expired', expired)
+  window.addEventListener('keydown', onGlobalKeydown)
   auth.refresh().catch((error) => { if (auth.token) notify(error.message, 'error') })
 })
 onBeforeUnmount(() => {
   window.removeEventListener('auth:expired', expired)
+  window.removeEventListener('keydown', onGlobalKeydown)
   disconnectRealtime()
 })
 </script>
