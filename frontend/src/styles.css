@@ -45,7 +45,16 @@ input[type='checkbox'] { width: 16px; min-height: 16px; height: 16px; accent-col
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible { outline: 3px solid #ff7474; outline-offset: 2px; }
 ::placeholder { color: #878993; }
 .skip-link { position: fixed; left: -9999px; top: 12px; z-index: 300; padding: 10px 14px; border-radius: 10px; background: var(--ink); color: #0d0e11; font-size: 13px; font-weight: 600; }
-header.nav-away:not(:has(:focus-visible)) { transform: translateY(-102%); pointer-events: none; }
+header:is(.mast, .topbar) {
+  background: transparent;
+  transition: opacity .2s ease-out, transform .24s cubic-bezier(.2,.65,.3,1);
+}
+header.nav-away:not(:has(:focus-visible)) {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-102%);
+  transition: opacity .13s ease-out, transform .21s cubic-bezier(.4,0,.6,1);
+}
 header:is(.topbar, .mast):has(:focus-visible) { transition: none; }
 .skip-link:focus { left: 12px; color: #0d0e11; }
 

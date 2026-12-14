@@ -3,7 +3,7 @@
     <a href="#overview" class="skip-link">{{ $t('跳转到主要内容') }}</a>
     <header
       class="mast"
-      :class="{ solid: scrolled || menu, 'nav-away': hidden && !menu }"
+      :class="{ 'nav-away': hidden && !menu }"
       @focusin="reveal"
       @keydown.esc="menu = false"
     >
@@ -163,7 +163,7 @@ const video = ref(null)
 const route = useRoute()
 const router = useRouter()
 const year = new Date().getFullYear()
-const { scrolled, hidden, reveal } = useHeaderScroll()
+const { hidden, reveal } = useHeaderScroll()
 const menu = ref(false)
 const active = ref('overview')
 const canBook = computed(() => !auth.token || auth.can('appointment:read'))

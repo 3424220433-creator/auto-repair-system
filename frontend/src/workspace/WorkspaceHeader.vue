@@ -1,9 +1,14 @@
 <template>
-  <div class="workspace-shade" :class="{ shown: !!panel || mobileOpen }" aria-hidden="true" @click="close" />
+  <div
+    class="workspace-shade"
+    :class="{ shown: !!panel || mobileOpen, account: panel === 'account', drawer: mobileOpen }"
+    aria-hidden="true"
+    @click="close"
+  />
   <header
     ref="header"
     class="topbar"
-    :class="{ solid: scrolled, expanded: mobileOpen, 'nav-away': hidden && !panel && !mobileOpen }"
+    :class="{ expanded: mobileOpen, 'nav-away': hidden && !panel && !mobileOpen }"
     @focusin="reveal"
     @keydown.esc.stop="escape"
     @focusout="leaveHeader"
@@ -156,7 +161,7 @@ const route = useRoute()
 const active = (item) => route.path === item.path || route.path.startsWith(item.path + '/')
 const header = ref(null)
 const menuToggle = ref(null)
-const { scrolled, hidden, reveal } = useHeaderScroll()
+const { hidden, reveal } = useHeaderScroll()
 const panel = ref('')
 const mobileOpen = ref(false)
 const narrow = matchMedia('(max-width: 980px)')

@@ -14,14 +14,26 @@
   position: fixed;
   inset: 0;
   z-index: 40;
-  background: linear-gradient(#030405eb, #030405ab 325px, #03040570 65%);
-  opacity: 0;
-  transition: opacity 0.3s;
   pointer-events: none;
 }
 .workspace-shade.shown {
-  opacity: 1;
   pointer-events: auto;
+}
+/* Only the hit target covers the page. The visual scrim ends just below the links. */
+.workspace-shade::before {
+  content: '';
+  display: block;
+  height: calc(var(--bar) + 164px);
+  background: linear-gradient(#040507af, #04050798 43%, #04050780 64%, transparent);
+  opacity: 0;
+  transition: opacity .2s;
+}
+.workspace-shade.account::before {
+  height: calc(var(--bar) + 248px);
+  background: radial-gradient(ellipse 330px 245px at calc(100% - var(--rim) - 100px) 34%, #040507fa, #040507bf 55%, transparent);
+}
+.workspace-shade.shown:not(.drawer)::before {
+  opacity: 1;
 }
 .topbar,
 .user-area,
@@ -39,16 +51,14 @@
   justify-content: space-between;
   padding: 0 var(--rim);
   color: white;
-  text-shadow: 0 1px 6px #0006;
-  transition:
-    background 0.3s,
-    height 0.3s,
-    transform 0.32s cubic-bezier(.22, .68, .32, 1);
+  text-shadow: 0 1px 4px #000a, 0 0 16px #0008;
 }
-.topbar.solid,
-.topbar.expanded {
-  background: #07080af5;
-  height: 68px;
+.topbar button {
+  text-shadow: inherit;
+}
+.workspace-brand,
+.utility svg {
+  filter: drop-shadow(0 1px 4px #0007);
 }
 .workspace-brand {
   padding: 14px 0;
@@ -256,14 +266,22 @@
   .workspace-nav {
     display: none;
   }
+  .topbar.expanded::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(#08090ab8, #08090af5);
+  }
   .expanded .workspace-nav {
     display: block;
-    position: fixed;
-    inset: 68px 0 0;
-    padding: 4svh var(--edge) 12svh;
+    position: absolute;
+    inset: 100% 0 auto;
+    max-height: calc(94dvh - var(--bar));
+    padding: 12px var(--edge) 46px;
     overflow-y: auto;
     overscroll-behavior: contain;
-    background: #07080af5;
+    background: linear-gradient(#08090af5, #08090af0 calc(100% - 42px), transparent);
     animation: nav-in 0.22s ease-out;
   }
   @keyframes nav-in {
