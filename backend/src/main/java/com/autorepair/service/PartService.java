@@ -20,6 +20,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -29,6 +30,7 @@ public class PartService {
     private final PartMapper partMapper;
     private final InventoryTransactionMapper inventoryTransactionMapper;
     private final ReferenceLookupService referenceLookupService;
+    private final DashboardCacheService dashboardCacheService;
 
     public PageResult<PartResponse> list(long page, long size, String keyword, Boolean enabled) {
         QueryWrapper<Part> wrapper = new QueryWrapper<>();
@@ -55,6 +57,7 @@ public class PartService {
         part.setVersion(0);
         part.setEnabled(request.getEnabled() == null || request.getEnabled());
         partMapper.insert(part);
+        dashboardCacheService.evict();
         return PartResponse.from(part);
     }
 
@@ -69,12 +72,14 @@ public class PartService {
         if (partMapper.updateById(part) == 0) {
             throw BusinessException.conflict("配件已被其他操作修改");
         }
+        dashboardCacheService.evict();
         return PartResponse.from(part);
     }
 
     public void delete(Long id) {
         requirePart(id);
         partMapper.deleteById(id);
+        dashboardCacheService.evict();
     }
 
     @Transactional
@@ -83,12 +88,13 @@ public class PartService {
         if (!Boolean.TRUE.equals(before.getEnabled())) {
             throw BusinessException.conflict("配件已停用，不能入库");
         }
-        if (partMapper.increaseStock(id, request.getQuantity()) == 0) {
+        if (partMapper.increaseStock(id, request.getQuantity(), LocalDateTime.now()) == 0) {
             throw BusinessException.conflict("配件入库失败");
         }
         Part after = requirePart(id);
         saveTransaction(after.getId(), null, InventoryTransactionType.STOCK_IN, request.getQuantity(),
                 before.getStockQuantity(), after.getStockQuantity(), request.getRemark());
+        dashboardCacheService.evict();
         return PartResponse.from(after);
     }
 
@@ -105,11 +111,19 @@ public class PartService {
     }
 
     public int deductStock(Long partId, int quantity) {
-        return partMapper.deductStock(partId, quantity);
+        int updated = partMapper.deductStock(partId, quantity, LocalDateTime.now());
+        if (updated > 0) {
+            dashboardCacheService.evict();
+        }
+        return updated;
     }
 
     public int increaseStock(Long partId, int quantity) {
-        return partMapper.increaseStock(partId, quantity);
+        int updated = partMapper.increaseStock(partId, quantity, LocalDateTime.now());
+        if (updated > 0) {
+            dashboardCacheService.evict();
+        }
+        return updated;
     }
 
     public Part requirePart(Long id) {

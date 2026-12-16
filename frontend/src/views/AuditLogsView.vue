@@ -2,70 +2,75 @@
   <div class="page-stack">
     <section class="page-heading">
       <div>
-        <p class="eyebrow">SECURITY AUDIT LOG</p>
-        <h1>操作审计日志</h1>
-        <p>由 Spring AOP 自动记录认证、权限变更与核心业务关键操作，仅具备审计权限的管理员可查看。</p>
+        <p class="eyebrow">{{ $t('系统管理') }}</p>
+        <h1>{{ $t('操作审计日志') }}</h1>
+        <p>{{ $t('查阅登录、权限变更及业务操作记录。') }}</p>
       </div>
     </section>
 
-    <section class="card filter-card">
+    <section class="filter-card">
       <form class="filter-bar" @submit.prevent="search">
         <label class="field">
-          <span>操作模块</span>
+          <span>{{ $t('操作模块') }}</span>
           <select v-model="filters.module">
-            <option value="">全部模块</option>
-            <option v-for="mod in modules" :key="mod" :value="mod">{{ mod }}</option>
+            <option value="">{{ $t('全部模块') }}</option>
+            <option v-for="mod in modules" :key="mod" :value="mod">{{ message(mod) }}</option>
           </select>
         </label>
         <label class="field">
-          <span>操作账号</span>
-          <input v-model.trim="filters.operatorUsername" placeholder="输入用户名关键字" />
+          <span>{{ $t('操作账号') }}</span>
+          <input v-model.trim="filters.operatorUsername" :placeholder="$t('输入用户名关键字')" />
         </label>
         <label class="field">
-          <span>执行结果</span>
+          <span>{{ $t('执行结果') }}</span>
           <select v-model="filters.success">
-            <option value="">全部</option>
-            <option value="true">成功</option>
-            <option value="false">失败</option>
+            <option value="">{{ $t('全部') }}</option>
+            <option value="true">{{ $t('成功') }}</option>
+            <option value="false">{{ $t('失败') }}</option>
           </select>
         </label>
         <div class="filter-actions">
-          <button class="button button-dark">查询</button>
-          <button class="button" type="button" @click="reset">重置</button>
+          <button class="button button-dark">{{ $t('查询') }}</button>
+          <button class="button" type="button" @click="reset">{{ $t('重置') }}</button>
         </div>
       </form>
     </section>
 
-    <section class="card table-card">
-      <div class="table-meta">
-        <strong>审计明细</strong>
-        <span>共 {{ page.total }} 条记录 · 失败调用会记录异常摘要，不记录明文密码</span>
-      </div>
-      <DataState :loading="loading" :error="error" :empty="!page.records.length" empty-text="当前条件下没有审计日志。" @retry="load" />
+    <section class="table-card">
+      <p class="table-meta">
+        {{ $t('共') }} {{ page.total }} {{ $t('条记录 · 失败调用会记录异常摘要，不记录明文密码') }}
+      </p>
+      <DataState
+        :loading="loading"
+        :error="error"
+        :empty="!page.records.length"
+        :empty-text="$t('当前条件下没有审计日志。')"
+        @retry="load"
+      />
       <div v-if="!loading && !error && page.records.length" class="table-wrap">
-        <table>
+        <table v-row-labels class="records">
           <thead>
             <tr>
-              <th>时间</th>
-              <th>操作人</th>
-              <th>模块 / 动作</th>
-              <th>请求接口</th>
-              <th>来源 IP</th>
-              <th>结果</th>
-              <th>耗时</th>
-              <th>说明</th>
+              <th>{{ $t('时间') }}</th>
+              <th>{{ $t('操作人') }}</th>
+              <th>{{ $t('模块 / 动作') }}</th>
+              <th>{{ $t('请求接口') }}</th>
+              <th>{{ $t('来源 IP') }}</th>
+              <th>{{ $t('结果') }}</th>
+              <th>{{ $t('耗时') }}</th>
+              <th>{{ $t('说明') }}</th>
             </tr>
           </thead>
           <tbody>
             <tr v-for="item in page.records" :key="item.id">
               <td class="nowrap">{{ dateTime(item.createdAt, true) }}</td>
               <td>
-                <span class="cell-main">{{ item.operatorUsername || '匿名用户' }}</span>
-                <span class="cell-sub">{{ item.operatorId ? `#${item.operatorId}` : '未登录' }}</span>
+                <span class="cell-main">{{ item.operatorUsername || $t('匿名用户') }}</span>
+                <span class="cell-sub">{{ item.operatorId ? `#${item.operatorId}` : $t('未登录') }}</span>
               </td>
               <td>
-                <span class="cell-main">{{ item.action }}</span>
-                <span class="cell-sub">{{ item.module }}</span>
+                <span class="cell-main">{{ message(item.action) }}</span>
+                <span class="cell-sub">{{ message(item.module) }}</span>
               </td>
               <td>
                 <span class="cell-main mono">{{ item.httpMethod }} {{ item.requestUri }}</span>
@@ -73,11 +78,11 @@
               <td class="mono">{{ item.clientIp || '—' }}</td>
               <td>
                 <span class="badge" :class="item.success ? 'badge-success' : 'badge-danger'">
-                  {{ item.success ? '成功' : '失败' }}
+                  {{ item.success ? $t('成功') : $t('失败') }}
                 </span>
               </td>
               <td class="nowrap mono">{{ item.durationMs }} ms</td>
-              <td class="description-cell">{{ item.errorMessage || '正常执行' }}</td>
+              <td class="description-cell">{{ message(item.errorMessage) || $t('正常执行') }}</td>
             </tr>
           </tbody>
         </table>
@@ -88,6 +93,8 @@
 </template>
 
 <script setup>
+import { message } from '../i18n.js'
+
 import { onMounted, reactive, ref } from 'vue'
 import { get } from '../api/client.js'
 import { dateTime, emptyPage } from '../utils/format.js'

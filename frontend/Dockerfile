@@ -1,5 +1,5 @@
-# 前端镜像：Node 20 构建 + Nginx 托管静态资源并反代后端
-FROM node:20-alpine AS build
+# 前端镜像：Node 22 构建 + Nginx 托管静态资源并反代后端
+FROM node:22-alpine AS build
 WORKDIR /app
 
 COPY package.json package-lock.json ./

@@ -4,8 +4,12 @@ import com.fasterxml.jackson.databind.JsonNode;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 class AuthAndSecurityIntegrationTest extends AbstractIntegrationTest {
 
@@ -120,5 +124,22 @@ class AuthAndSecurityIntegrationTest extends AbstractIntegrationTest {
         assertThat(delete.path("message").asText()).isEqualTo(read.path("message").asText());
         assertThat(jdbcTemplate.queryForObject("SELECT plate_number FROM vehicle WHERE id = 1", String.class))
                 .isEqualTo("沪DEMO01");
+    }
+
+    @Test
+    void malformedJsonReturns400WithoutLeakingStackTrace() throws Exception {
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{bad json"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value(400))
+                .andExpect(jsonPath("$.message").value("请求体格式错误或 JSON 无法解析"));
+    }
+
+    @Test
+    void unknownApiEndpointReturns404InsteadOf500() throws Exception {
+        JsonNode notFound = api(HttpMethod.GET, "/api/does-not-exist", token("admin"), null, HttpStatus.NOT_FOUND);
+        assertThat(notFound.path("code").asInt()).isEqualTo(404);
+        assertThat(notFound.path("message").asText()).isEqualTo("请求的接口不存在");
     }
 }

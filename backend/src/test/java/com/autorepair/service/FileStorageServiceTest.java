@@ -61,6 +61,25 @@ class FileStorageServiceTest {
                 .isInstanceOf(BusinessException.class);
     }
 
+    @Test
+    void presignedUrlUsesPublicEndpointOfflineWithoutNetworkCall() {
+        when(clientProvider.getIfAvailable()).thenReturn(minioClient);
+        MinioClient publicPresign = MinioClient.builder()
+                .endpoint("http://localhost:9000")
+                .region("us-east-1")
+                .credentials("demo-access", "demo-secret-123")
+                .build();
+        @SuppressWarnings("unchecked")
+        ObjectProvider<MinioClient> presignProvider = org.mockito.Mockito.mock(ObjectProvider.class);
+        when(presignProvider.getIfAvailable()).thenReturn(publicPresign);
+        FileStorageService service = new FileStorageService(clientProvider, presignProvider, true, "auto-repair", 900);
+
+        String url = service.presignedGetUrl("work-orders/1/demo.png");
+
+        assertThat(url).startsWith("http://localhost:9000/auto-repair/work-orders/1/demo.png?");
+        assertThat(url).contains("X-Amz-Signature=");
+    }
+
     private ByteArrayInputStream stream(String content) {
         return new ByteArrayInputStream(content.getBytes(StandardCharsets.UTF_8));
     }

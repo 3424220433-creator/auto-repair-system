@@ -59,6 +59,7 @@ public class WorkOrderService {
     private final RoleMapper roleMapper;
     private final ReferenceLookupService referenceLookupService;
     private final RealtimeNotificationService realtimeNotificationService;
+    private final DashboardCacheService dashboardCacheService;
 
     public PageResult<WorkOrderResponse> list(long page, long size, String status, String keyword) {
         LoginUser current = SecurityUtils.currentUser();
@@ -106,6 +107,7 @@ public class WorkOrderService {
         WorkOrder order = initializeOrder(vehicle, request.getProblemDescription(), request.getTechnicianId());
         workOrderMapper.insert(order);
         saveLog(order.getId(), null, order.getStatus(), "CREATE", "现场送修创建工单");
+        dashboardCacheService.evict();
         return referenceLookupService.enrichWorkOrder(order);
     }
 
@@ -117,6 +119,7 @@ public class WorkOrderService {
         workOrderMapper.insert(order);
         saveLog(order.getId(), null, order.getStatus(), "CREATE_FROM_APPOINTMENT",
                 "由预约 " + appointment.getAppointmentNo() + " 生成");
+        dashboardCacheService.evict();
         return referenceLookupService.enrichWorkOrder(order);
     }
 
@@ -127,6 +130,7 @@ public class WorkOrderService {
         if (workOrderMapper.updateById(order) == 0) {
             throw BusinessException.conflict("工单已被其他操作修改");
         }
+        dashboardCacheService.evict();
         realtimeNotificationService.notifyOrderEvent(
                 Arrays.asList(order.getTechnicianId()),
                 null,
@@ -148,6 +152,7 @@ public class WorkOrderService {
         }
         workOrderLogMapper.delete(new QueryWrapper<WorkOrderLog>().eq("order_id", id));
         workOrderMapper.deleteById(id);
+        dashboardCacheService.evict();
     }
 
     @Transactional
@@ -170,6 +175,7 @@ public class WorkOrderService {
         if (workOrderMapper.updateById(order) == 0) {
             throw BusinessException.conflict("工单已被其他操作修改");
         }
+        dashboardCacheService.evict();
         realtimeNotificationService.notifyOrderEvent(
                 Arrays.asList(order.getTechnicianId()),
                 null,
@@ -388,6 +394,7 @@ public class WorkOrderService {
             throw BusinessException.conflict("工单已被其他操作修改，请刷新后重试");
         }
         saveLog(order.getId(), from, target.name(), action, remark);
+        dashboardCacheService.evict();
     }
 
     public void requireStatus(WorkOrder order, WorkOrderStatus expected) {

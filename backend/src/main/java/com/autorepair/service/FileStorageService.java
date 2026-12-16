@@ -10,6 +10,8 @@ import io.minio.RemoveObjectArgs;
 import io.minio.http.Method;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -25,16 +27,28 @@ import java.util.concurrent.TimeUnit;
 @Service
 public class FileStorageService {
     private final MinioClient minioClient;
+    private final MinioClient presignClient;
     private final boolean enabled;
     private final String bucket;
     private final int presignExpirySeconds;
     private volatile boolean bucketReady;
 
-    public FileStorageService(ObjectProvider<MinioClient> minioClientProvider,
+    FileStorageService(ObjectProvider<MinioClient> minioClientProvider,
+                       boolean enabled,
+                       String bucket,
+                       int presignExpirySeconds) {
+        this(minioClientProvider, null, enabled, bucket, presignExpirySeconds);
+    }
+
+    @Autowired
+    public FileStorageService(@Qualifier("minioClient") ObjectProvider<MinioClient> minioClientProvider,
+                              @Qualifier("minioPresignClient") ObjectProvider<MinioClient> presignClientProvider,
                               @Value("${app.minio.enabled:false}") boolean enabled,
                               @Value("${app.minio.bucket:auto-repair}") String bucket,
                               @Value("${app.minio.presign-expiry-seconds:900}") int presignExpirySeconds) {
-        this.minioClient = minioClientProvider.getIfAvailable();
+        this.minioClient = minioClientProvider == null ? null : minioClientProvider.getIfAvailable();
+        MinioClient presign = presignClientProvider == null ? null : presignClientProvider.getIfAvailable();
+        this.presignClient = presign != null ? presign : this.minioClient;
         this.enabled = enabled;
         this.bucket = bucket;
         this.presignExpirySeconds = presignExpirySeconds;
@@ -63,7 +77,7 @@ public class FileStorageService {
     public String presignedGetUrl(String objectKey) {
         requireEnabled();
         try {
-            return minioClient.getPresignedObjectUrl(GetPresignedObjectUrlArgs.builder()
+            return presignClient.getPresignedObjectUrl(GetPresignedObjectUrlArgs.builder()
                     .method(Method.GET)
                     .bucket(bucket)
                     .object(objectKey)

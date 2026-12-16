@@ -22,6 +22,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -89,7 +90,7 @@ public class UserService {
         User user = requireUser(id);
         user.setEnabled(false);
         userMapper.updateById(user);
-        userMapper.incrementTokenVersion(id);
+        userMapper.incrementTokenVersion(id, LocalDateTime.now());
         userMapper.deleteById(id);
     }
 
@@ -98,7 +99,7 @@ public class UserService {
         requireUser(id);
         validateRoles(request.getRoleIds());
         replaceRoles(id, request.getRoleIds());
-        userMapper.incrementTokenVersion(id);
+        userMapper.incrementTokenVersion(id, LocalDateTime.now());
         return toResponse(requireUser(id));
     }
 
@@ -110,7 +111,7 @@ public class UserService {
         User user = requireUser(id);
         user.setEnabled(request.getEnabled());
         userMapper.updateById(user);
-        userMapper.incrementTokenVersion(id);
+        userMapper.incrementTokenVersion(id, LocalDateTime.now());
         return toResponse(user);
     }
 

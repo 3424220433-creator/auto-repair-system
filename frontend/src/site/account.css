@@ -1,0 +1,294 @@
+/* The road fades into the cabin, with no panel between the image and the form. */
+.site.guest {
+  --footer: clamp(64px, 8svh, 96px);
+}
+.site.guest footer {
+  padding-block: 0;
+  height: var(--footer);
+}
+.site.guest .finish img {
+  mask-image: linear-gradient(#000 72%, transparent);
+}
+#account {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  justify-items: end;
+  min-height: calc(100svh - var(--footer));
+  padding: clamp(96px, 12svh, 144px) max(9vw, (100vw - 1540px)/2) clamp(26px, 3svh, 54px);
+  outline: none;
+  overflow: hidden;
+}
+.account-art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  mask-image:
+    linear-gradient(transparent, #0003 8%, #000 22%, #000 74%, transparent),
+    linear-gradient(90deg, #000 24%, #000b 45%, #0001 63%, transparent 93%);
+  mask-composite: intersect;
+}
+.account-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 10% 40%;
+  display: block;
+}
+.account-art-register img {
+  object-position: 10% 44%;
+  filter: saturate(0.86);
+}
+.account-art.exposure-enter-active,
+.account-art.exposure-leave-active {
+  transition: opacity 0.45s ease;
+}
+.account-art.exposure-enter-from,
+.account-art.exposure-leave-to {
+  opacity: 0;
+}
+.account-copy {
+  width: clamp(362px, 30vw, 488px);
+  max-width: 100%;
+  min-width: 0;
+}
+.site #account-title {
+  font-size: clamp(42px, 4vw, 74px);
+  line-height: 1.1;
+  font-weight: 440;
+  margin-bottom: clamp(28px, 4.5svh, 52px);
+}
+.auth-form {
+  gap: clamp(17px, 2.8svh, 30px);
+}
+.auth-form .field {
+  gap: 1px;
+}
+.auth-form .field > :is(span, label) {
+  color: #eeeef0;
+  font-size: 14px;
+}
+.auth-form .field input {
+  padding: 9px 0 11px;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px solid #ffffff4d;
+  background: transparent;
+  font-size: 16px;
+  outline: none;
+  box-shadow: none;
+  transition: border-color 0.22s;
+  min-width: 0;
+}
+.auth-form input::placeholder {
+  color: #a4a5aa;
+  font-weight: 360;
+}
+.auth-form .field input:focus {
+  border-color: white;
+}
+.auth-form .field input:autofill {
+  -webkit-text-fill-color: white;
+  box-shadow: 0 0 0 100px #101113 inset;
+}
+.auth-form .field input:focus-visible {
+  border-color: white;
+  border-bottom-width: 2px;
+  padding-bottom: 10px;
+}
+.password-row {
+  position: relative;
+}
+.auth-form .password-row input {
+  padding-right: 46px;
+}
+.password-row button {
+  position: absolute;
+  inset: 0 -8px 0 auto;
+  background: none;
+  width: 44px;
+  border: 0;
+  color: #bdbec2;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.password-row button:hover {
+  color: #fff;
+}
+.captcha-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 110px;
+  column-gap: 16px;
+  align-items: center;
+}
+.captcha-button {
+  padding: 0;
+  display: grid;
+  place-items: center;
+  color: #d6d6d9;
+  font-size: 13px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.captcha-image {
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+  filter: grayscale(1) invert(1) brightness(1.28);
+}
+.auth-form .button-primary {
+  margin-top: 9px;
+  min-height: 50px;
+  border-radius: 11px;
+  gap: 18px;
+  font-size: 16px;
+  transition: background 0.24s;
+}
+.auth-form .button-primary svg {
+  transition: transform 0.25s;
+}
+.auth-form .button-primary:hover svg {
+  transform: translateX(4px);
+}
+.auth-form :is(.form-error, .form-success) {
+  background: none;
+  padding: 0;
+  border: 0;
+  font-size: 14px;
+}
+.auth-switch {
+  color: #b2b3b9;
+  margin: 22px 0 0;
+  font-size: 14px;
+}
+.site .auth-switch a {
+  margin-left: 7px;
+  font-weight: 600;
+  color: white;
+}
+.site .auth-switch a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.demo-accounts {
+  margin: 20px 0 0;
+  font-size: 14px;
+  color: #b2b3b9;
+}
+.demo-accounts summary {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  list-style: none;
+  padding-block: 8px;
+}
+.demo-accounts summary::-webkit-details-marker {
+  display: none;
+}
+.demo-accounts summary::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 1px 1px 0;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 0.2s;
+}
+.demo-accounts[open] summary::after {
+  transform: translateY(2px) rotate(225deg);
+}
+.demo-accounts summary:hover {
+  color: white;
+}
+.demo-accounts > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 10px;
+}
+.demo-accounts button {
+  border: 1px solid #ffffff36;
+  border-radius: 7px;
+  background: transparent;
+  padding: 7px 11px;
+  color: #eee;
+  cursor: pointer;
+}
+.demo-accounts button:hover {
+  border-color: white;
+}
+.demo-accounts small {
+  font-size: 12px;
+}
+@media (max-width: 1100px) {
+  #account {
+    padding-inline: var(--edge);
+  }
+  .account-art {
+    width: 88%;
+  }
+}
+@media (max-width: 830px), (max-aspect-ratio: 1/1) {
+  #account {
+    justify-items: center;
+    align-content: center;
+    padding-block: clamp(174px, 29svh, 428px) 24px;
+  }
+  .account-art {
+    width: 100%;
+    height: clamp(290px, 53svh, 676px);
+    mask-image: linear-gradient(transparent, #000 23%, #000b 50%, transparent 89%);
+  }
+  .account-art img {
+    object-position: 15% 40%;
+  }
+  .account-copy {
+    width: min(444px, 100%);
+  }
+  .site #account-title {
+    font-size: clamp(38px, 7vw, 54px);
+    margin-bottom: 24px;
+  }
+  .auth-form {
+    gap: 16px;
+  }
+  .site.guest footer {
+    gap: 12px;
+    flex-wrap: nowrap;
+  }
+  .site.guest footer span {
+    width: auto;
+    order: 0;
+  }
+  .demo-accounts {
+    margin-top: 10px;
+  }
+}
+@media (max-width: 385px) {
+  .captcha-row {
+    grid-template-columns: minmax(0, 1fr) 96px;
+    gap: 8px;
+  }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  #account {
+    padding-top: 92px;
+    justify-items: end;
+  }
+  .account-copy {
+    width: min(48vw, 360px);
+  }
+  .account-art {
+    height: 100%;
+    width: 78%;
+    mask-image: linear-gradient(90deg, #000, transparent 80%);
+  }
+  .account-art img {
+    height: 100svh;
+  }
+}

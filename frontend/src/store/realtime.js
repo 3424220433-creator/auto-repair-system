@@ -1,4 +1,5 @@
 import { reactive } from 'vue'
+import { noticeText, message } from '../i18n.js'
 import { notify } from './toast.js'
 
 let socket = null
@@ -77,7 +78,7 @@ export function connectRealtime(getToken) {
         realtime.notices.length = 20
       }
       realtime.unreadCount += 1
-      notify(`${payload.title}：${payload.content}`)
+      notify([message(payload.title), noticeText(payload.content)].join(' · '))
       window.dispatchEvent(new CustomEvent('ws:notice', { detail: payload }))
     } catch {
       // Ignore malformed non-JSON messages

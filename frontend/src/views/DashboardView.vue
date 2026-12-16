@@ -1,30 +1,59 @@
 <template>
-  <div>
-    <section class="welcome-panel">
-      <div><p class="eyebrow light">OPERATIONS OVERVIEW</p><h1>{{ greeting }}，{{ auth.user?.realName }}</h1><p>当前以 {{ auth.user?.roles?.join('、') }} 身份登录。这里汇集了您可以访问的业务入口。</p></div>
-      <span class="welcome-index">{{ today }}</span>
-    </section>
-
-    <section v-if="canViewDashboard" class="insights-block">
-      <div class="section-heading">
-        <div><p class="eyebrow">OPERATIONS METRICS</p><h2>运营数据概览</h2></div>
-        <div class="insight-actions">
-          <span v-if="generatedAt" class="muted">数据生成于 {{ generatedAt }}</span>
-          <button class="link-button" type="button" :disabled="summaryLoading" @click="loadSummary">刷新</button>
+  <div class="dashboard">
+    <section class="dashboard-lead">
+      <h1 class="dashboard-title">{{ $t('工作台') }}</h1>
+      <div v-if="canViewDashboard" class="numbers">
+        <DataState
+          v-if="!summary || summaryError"
+          :loading="summaryLoading"
+          :error="summaryError"
+          :empty="false"
+          @retry="loadSummary"
+        />
+        <div v-else class="metrics" :aria-label="$t('运营数据概览')" role="group">
+          <component
+            v-for="card in statCards"
+            :key="card.path"
+            :is="canOpen(card.path) ? RouterLink : 'div'"
+            class="metric"
+            :to="canOpen(card.path) ? card.path : undefined"
+            :title="card.hint"
+          >
+            <strong>{{ card.value }}</strong>
+            <span>{{ card.label }} <LineIcon v-if="canOpen(card.path)" name="arrow" /></span>
+          </component>
         </div>
       </div>
-      <DataState :loading="summaryLoading" :error="summaryError" :empty="false" @retry="loadSummary" />
-      <template v-if="!summaryLoading && !summaryError && summary">
-        <div class="stat-grid">
-          <article v-for="card in statCards" :key="card.label" class="card stat-card">
-            <p class="eyebrow">{{ card.eyebrow }}</p>
-            <strong>{{ card.value }}</strong>
-            <span>{{ card.label }} · {{ card.hint }}</span>
-          </article>
+      <div v-else class="personal-links">
+        <RouterLink v-for="item in personal" :key="item.path" :to="item.path">
+          {{ $t(item.title) }} <LineIcon name="arrow" />
+        </RouterLink>
+      </div>
+      <RouterLink v-if="primary" class="button button-primary lead-action" :to="primary.path">
+        {{ $t(primary.title) }} <LineIcon name="arrow" />
+      </RouterLink>
+      <button class="below" :aria-label="$t('向下浏览')" @click="showOverview">
+        <svg viewBox="0 0 28 18" aria-hidden="true"><path d="m4 4 10 9 10-9" /></svg>
+      </button>
+    </section>
+    <div ref="overview" class="overview" tabindex="-1">
+      <section v-if="canViewDashboard && summary" class="insights-block">
+        <div class="section-heading">
+          <h2>{{ $t('运营数据概览') }}</h2>
+          <div class="insight-actions">
+            <span v-if="generatedAt" class="muted">{{ $t('数据生成于') }} {{ generatedAt }}</span>
+            <button class="link-button" type="button" :disabled="summaryLoading" @click="loadSummary">
+              {{ $t('刷新') }}
+            </button>
+          </div>
         </div>
         <div class="dashboard-grid">
           <div class="card">
-            <div class="section-heading"><div><p class="eyebrow">WORK ORDER MIX</p><h2>工单状态分布</h2></div></div>
+            <div class="section-heading">
+              <div>
+                <h2>{{ $t('工单状态分布') }}</h2>
+              </div>
+            </div>
             <div class="status-overview">
               <div v-for="item in statusOverview" :key="item.status" class="status-row">
                 <span class="status-label">{{ item.label }}</span>
@@ -34,80 +63,116 @@
             </div>
           </div>
           <div class="card">
-            <div class="section-heading"><div><p class="eyebrow">TECHNICIAN LOAD</p><h2>技师工作量</h2></div></div>
+            <div class="section-heading">
+              <div>
+                <h2>{{ $t('技师工作量') }}</h2>
+              </div>
+            </div>
             <div v-if="workload.length" class="workload-list">
               <div v-for="row in workload" :key="row.technicianId" class="workload-row">
-                <div><strong>{{ row.technicianName }}</strong><span>进行中 {{ row.activeCount }} · 累计 {{ row.totalCount }}</span></div>
+                <div>
+                  <strong>{{ row.technicianName }}</strong><span
+                    >{{ $t('进行中') }} {{ row.activeCount }} {{ $t('· 累计') }} {{ row.totalCount }}</span
+                  >
+                </div>
                 <div class="workload-bar"><span :style="{ width: workloadWidth(row) }" /></div>
               </div>
             </div>
-            <div v-else class="state-panel"><strong>暂无技师</strong><p>当前没有启用中的维修技师。</p></div>
+            <div v-else class="state-panel">
+              <strong>{{ $t('暂无技师') }}</strong>
+              <p>{{ $t('当前没有启用中的维修技师。') }}</p>
+            </div>
           </div>
         </div>
         <div class="card low-stock-card">
-          <div class="section-heading"><div><p class="eyebrow">LOW STOCK ALERT</p><h2>低库存配件</h2></div><span class="muted">共 {{ lowStockParts.length }} 项低于安全库存</span></div>
+          <div class="section-heading">
+            <div>
+              <h2>{{ $t('低库存配件') }}</h2>
+            </div>
+            <span class="muted">{{ $t('共') }} {{ lowStockParts.length }} {{ $t('项低于安全库存') }}</span>
+          </div>
           <div v-if="lowStockParts.length" class="table-wrap">
             <table>
-              <thead><tr><th>配件编号</th><th>配件名称</th><th>当前库存</th><th>安全库存</th></tr></thead>
+              <thead>
+                <tr>
+                  <th>{{ $t('配件编号') }}</th>
+                  <th>{{ $t('配件名称') }}</th>
+                  <th>{{ $t('当前库存') }}</th>
+                  <th>{{ $t('安全库存') }}</th>
+                </tr>
+              </thead>
               <tbody>
                 <tr v-for="part in lowStockParts" :key="part.id">
                   <td class="mono">{{ part.partNo }}</td>
                   <td>{{ part.name }}</td>
-                  <td><span class="badge badge-danger">{{ part.stockQuantity }}</span></td>
+                  <td>
+                    <span class="badge badge-danger">{{ part.stockQuantity }}</span>
+                  </td>
                   <td class="mono">{{ part.minStock }}</td>
                 </tr>
               </tbody>
             </table>
           </div>
-          <div v-else class="state-panel"><strong>库存充足</strong><p>当前没有低于安全库存的启用配件。</p></div>
+          <div v-else class="state-panel">
+            <strong>{{ $t('库存充足') }}</strong>
+            <p>{{ $t('当前没有低于安全库存的启用配件。') }}</p>
+          </div>
         </div>
-      </template>
-    </section>
-
-    <section class="dashboard-grid">
-      <div class="card dashboard-main">
-        <div class="section-heading"><div><p class="eyebrow">QUICK ACCESS</p><h2>业务入口</h2></div></div>
+      </section>
+      <section class="dashboard-main">
+        <div class="section-heading">
+          <h2>{{ $t('业务入口') }}</h2>
+        </div>
         <div class="quick-grid">
-          <RouterLink v-for="item in shortcuts" :key="item.path" :to="item.path" class="quick-card">
-            <span class="quick-symbol">{{ item.symbol }}</span><div><strong>{{ item.title }}</strong><p>{{ item.description }}</p></div><span class="arrow">→</span>
+          <RouterLink v-for="item in shortcuts" :key="item.path" :to="item.path" class="quick-link">
+            <div>
+              <strong>{{ $t(item.title) }}</strong>
+              <p>{{ $t(item.description) }}</p>
+            </div>
+            <LineIcon name="arrow" />
           </RouterLink>
         </div>
-        <div v-if="!shortcuts.length" class="state-panel">当前账号没有可访问的业务模块，请联系管理员配置权限。</div>
-      </div>
-      <aside class="card profile-card">
-        <p class="eyebrow">CURRENT IDENTITY</p><h2>当前用户权限</h2>
-        <dl class="profile-list"><div><dt>登录账号</dt><dd>{{ auth.user?.username }}</dd></div><div><dt>用户编号</dt><dd>#{{ auth.user?.id }}</dd></div><div><dt>角色</dt><dd>{{ auth.user?.roles?.join('、') || '未分配' }}</dd></div></dl>
-        <div class="permission-box"><strong>已授予 {{ auth.user?.permissions?.length || 0 }} 项权限</strong><div class="permission-tags"><span v-for="permission in auth.user?.permissions" :key="permission">{{ permission }}</span></div></div>
-        <p class="fine-print">页面操作按权限展示，最终鉴权由后端执行。</p>
-      </aside>
-    </section>
-    <section class="card process-card">
-      <div class="section-heading"><div><p class="eyebrow">SERVICE PROCESS</p><h2>标准维修流程</h2></div><span class="muted">状态以实际工单为准</span></div>
-      <div class="process-line"><div v-for="(step, index) in steps" :key="step.title"><span>{{ String(index + 1).padStart(2, '0') }}</span><strong>{{ step.title }}</strong><p>{{ step.text }}</p></div></div>
-    </section>
+        <div v-if="!shortcuts.length" class="state-panel">
+          {{ $t('当前账号没有可访问的业务模块，请联系管理员配置权限。') }}
+        </div>
+      </section>
+      <section class="process-card">
+        <div class="section-heading">
+          <div>
+            <h2>{{ $t('标准维修流程') }}</h2>
+          </div>
+          <span class="muted">{{ $t('状态以实际工单为准') }}</span>
+        </div>
+        <div class="process-body">
+          <WorkshopDrawing plate="chassis" />
+          <div class="process-line">
+            <div v-for="(step, index) in steps" :key="step.title">
+              <span>{{ String(index + 1).padStart(2, '0') }}</span><strong>{{ message(step.title) }}</strong>
+              <p>{{ message(step.text) }}</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
   </div>
 </template>
 
 <script setup>
+import { tr, message } from '../i18n.js'
+
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { auth } from '../store/auth.js'
 import { get } from '../api/client.js'
 import { dateTime, money, statusLabel, workOrderStatus } from '../utils/format.js'
+import WorkshopDrawing from '../components/WorkshopDrawing.vue'
+import LineIcon from '../components/LineIcon.vue'
+
 import DataState from '../components/DataState.vue'
 
-const allShortcuts = [
-  { path: '/vehicles', title: '车辆管理', symbol: '车', description: '维护车辆档案与里程信息', permission: 'vehicle:read' },
-  { path: '/appointments', title: '预约管理', symbol: '约', description: '创建、受理并转化维修预约', permission: 'appointment:read' },
-  { path: '/work-orders', title: '维修工单', symbol: '修', description: '跟踪接车、报价、维修和交车', permission: 'work-order:read' },
-  { path: '/requisitions', title: '领料管理', symbol: '领', description: '申请配件、发料与退料', permission: 'requisition:read' },
-  { path: '/quality', title: '质检管理', symbol: '检', description: '记录维修质量检查结果', permission: 'quality:read' },
-  { path: '/settlements', title: '结算管理', symbol: '结', description: '生成结算单并登记收款', permission: 'settlement:read' },
-  { path: '/parts', title: '配件档案', symbol: '件', description: '管理配件价格、库存与入库', permission: 'part:read' },
-  { path: '/inventory', title: '库存流水', symbol: '库', description: '追溯每一次库存数量变化', permission: 'inventory:read' },
-  { path: '/users', title: '用户管理', symbol: '用', description: '维护用户资料、状态及角色', permission: 'user:read' },
-  { path: '/roles', title: '角色权限', symbol: '权', description: '配置角色与后端权限点', permission: 'role:read' },
-  { path: '/audit-logs', title: '审计日志', symbol: '审', description: '追溯登录与核心业务操作记录', permission: 'audit-log:read' },
-]
+import { RouterLink } from 'vue-router'
+import { shortcuts } from '../workspace/navigation.js'
+import '../workspace/dashboard.css'
+
 const steps = [
   { title: '预约与接车', text: '车主预约，服务顾问受理后转为工单并确认接车。' },
   { title: '检测与报价', text: '记录检测结果和维修项目，车主确认报价。' },
@@ -117,21 +182,76 @@ const steps = [
 const summary = ref(null)
 const summaryLoading = ref(false)
 const summaryError = ref('')
-const shortcuts = computed(() => allShortcuts.filter((item) => auth.can(item.permission)))
+const overview = ref(null)
+function showOverview() {
+  overview.value.focus({ preventScroll: true })
+  overview.value.scrollIntoView({
+    behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+  })
+}
+const canOpen = (path) => shortcuts.value.some((item) => item.path === path)
+const preferredActions = [
+  ['ADMIN', '/work-orders', '查看工单'],
+  ['OWNER', '/appointments', '立即预约'],
+  ['ADVISOR', '/appointments', '查看预约'],
+  ['TECHNICIAN', '/work-orders', '查看工单'],
+  ['PARTS_MANAGER', '/requisitions', '查看领料'],
+  ['INSPECTOR', '/quality', '查看质检'],
+  ['CASHIER', '/settlements', '查看结算'],
+]
+const primary = computed(() => {
+  for (const [role, path, title] of preferredActions) {
+    if (!auth.hasRole(role) || !canOpen(path)) continue
+    if (role === 'OWNER')
+      return auth.can('appointment:create') ? { path: path + '?create=1', title } : { path, title: '查看预约' }
+    return { path, title }
+  }
+  return shortcuts.value[0]
+})
+const personal = computed(() => {
+  const owner = auth.hasRole('OWNER')
+  const links = owner
+    ? [
+        ['/vehicles', '我的车辆'],
+        ['/appointments', '我的预约'],
+        ['/work-orders', '维修进度'],
+        ['/settlements', '费用记录'],
+      ]
+    : [
+        ['/work-orders', '维修工单'],
+        ['/requisitions', '领料管理'],
+        ['/quality', '质检管理'],
+        ['/vehicles', '车辆管理'],
+      ]
+  const list = links.filter(([path]) => canOpen(path)).map(([path, title]) => ({ path, title }))
+  if (!owner && auth.hasRole('TECHNICIAN') && auth.can('requisition:create')) {
+    const entry = list.find((item) => item.path === '/requisitions')
+    if (entry) {
+      entry.path += '?create=1'
+      entry.title = '申请领料'
+    }
+  }
+  return list.length ? list : shortcuts.value.slice(0, 4)
+})
 const canViewDashboard = computed(() => auth.can('dashboard:read'))
-const greeting = computed(() => { const hour = new Date().getHours(); return hour < 11 ? '早上好' : hour < 14 ? '中午好' : hour < 18 ? '下午好' : '晚上好' })
-const today = new Intl.DateTimeFormat('zh-CN', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' }).format(new Date())
-const activeOrderCount = computed(() => Object.entries(summary.value?.orderStatusCounts || {})
-  .filter(([status]) => status !== 'DELIVERED' && status !== 'CANCELLED')
-  .reduce((total, [, count]) => total + Number(count || 0), 0))
+const activeOrderCount = computed(() =>
+  Object.entries(summary.value?.orderStatusCounts || {})
+    .filter(([status]) => status !== 'DELIVERED' && status !== 'CANCELLED')
+    .reduce((total, [, count]) => total + Number(count || 0), 0),
+)
 const statCards = computed(() => {
   const data = summary.value
   if (!data) return []
   return [
-    { eyebrow: 'ACTIVE ORDERS', label: '进行中工单', value: activeOrderCount.value, hint: '不含已交车与已取消' },
-    { eyebrow: 'PENDING APPOINTMENTS', label: '待处理预约', value: data.pendingAppointments, hint: '等待服务顾问受理' },
-    { eyebrow: 'MONTHLY REVENUE', label: '本月结算收入', value: money(data.monthlySettlementIncomeCents), hint: '本月已收款结算合计' },
-    { eyebrow: 'LOW STOCK PARTS', label: '低库存配件', value: data.lowStockCount, hint: '库存不高于安全库存' },
+    { path: '/work-orders', label: tr('进行中工单'), value: activeOrderCount.value, hint: tr('不含已交车与已取消') },
+    { path: '/appointments', label: tr('待处理预约'), value: data.pendingAppointments, hint: tr('等待服务顾问受理') },
+    {
+      path: '/settlements',
+      label: tr('本月结算收入'),
+      value: money(data.monthlySettlementIncomeCents),
+      hint: tr('本月已收款结算合计'),
+    },
+    { path: '/parts', label: tr('低库存配件'), value: data.lowStockCount, hint: tr('库存不高于安全库存') },
   ]
 })
 const statusOverview = computed(() => {

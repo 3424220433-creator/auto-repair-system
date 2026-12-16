@@ -1,3 +1,4 @@
+import { tr, message, locale } from '../i18n.js'
 export const appointmentStatus = {
   PENDING: ['待受理', 'warning'],
   ACCEPTED: ['已受理', 'info'],
@@ -48,7 +49,7 @@ export const paymentMethods = {
 }
 
 export function statusLabel(map, value) {
-  return map[value]?.[0] || value || '—'
+  return message(map[value]?.[0]) || value || '—'
 }
 
 export function money(cents) {
@@ -57,13 +58,13 @@ export function money(cents) {
   if (!Number.isFinite(value)) return '—'
   const sign = value < 0 ? '-' : ''
   const absolute = Math.abs(Math.trunc(value))
-  return `${sign}¥${Math.floor(absolute / 100).toLocaleString('zh-CN')}.${String(absolute % 100).padStart(2, '0')}`
+  return `${sign}¥${Math.floor(absolute / 100).toLocaleString(locale.value === 'zh' ? 'zh-CN' : 'en-US')}.${String(absolute % 100).padStart(2, '0')}`
 }
 
-export function yuanToCents(value, label = '金额') {
+export function yuanToCents(value, label = tr('金额')) {
   const text = String(value ?? '').trim()
   if (!/^\d+(\.\d{1,2})?$/.test(text)) {
-    throw new Error(`${label}须为不小于 0 的数字，最多两位小数`)
+    throw new Error(tr('{0}须为不小于 0 的数字，最多两位小数', [label]))
   }
   const [yuan, decimal = ''] = text.split('.')
   return Number(yuan) * 100 + Number(decimal.padEnd(2, '0'))
@@ -77,7 +78,9 @@ export function centsToYuan(cents) {
 
 export function dateTime(value, seconds = false) {
   if (!value) return '—'
-  return String(value).replace('T', ' ').slice(0, seconds ? 19 : 16)
+  return String(value)
+    .replace('T', ' ')
+    .slice(0, seconds ? 19 : 16)
 }
 
 export function inputDateTime(value) {
@@ -100,7 +103,7 @@ export function pageCount(total, size) {
 
 export function idNumber(value, label = 'ID') {
   const number = Number(value)
-  if (!Number.isInteger(number) || number < 1) throw new Error(`请选择有效的${label}`)
+  if (!Number.isInteger(number) || number < 1) throw new Error(tr('请选择有效的{0}', [label]))
   return number
 }
 

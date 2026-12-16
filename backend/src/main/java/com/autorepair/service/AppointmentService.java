@@ -34,6 +34,7 @@ public class AppointmentService {
     private final WorkOrderService workOrderService;
     private final MailNotificationService mailNotificationService;
     private final ReferenceLookupService referenceLookupService;
+    private final DashboardCacheService dashboardCacheService;
 
     public PageResult<AppointmentResponse> list(long page, long size, String status) {
         LoginUser current = SecurityUtils.currentUser();
@@ -72,6 +73,7 @@ public class AppointmentService {
         appointment.setProblemDescription(request.getProblemDescription());
         appointment.setStatus(AppointmentStatus.PENDING.name());
         appointmentMapper.insert(appointment);
+        dashboardCacheService.evict();
         mailNotificationService.notifyAppointmentEvent(appointment, "待受理");
         return referenceLookupService.enrichAppointment(appointment);
     }
@@ -94,6 +96,7 @@ public class AppointmentService {
         checkOwner(appointment);
         requireStatus(appointment, AppointmentStatus.PENDING);
         appointmentMapper.deleteById(id);
+        dashboardCacheService.evict();
     }
 
     public AppointmentResponse accept(Long id) {
@@ -101,6 +104,7 @@ public class AppointmentService {
         requireStatus(appointment, AppointmentStatus.PENDING);
         appointment.setStatus(AppointmentStatus.ACCEPTED.name());
         appointmentMapper.updateById(appointment);
+        dashboardCacheService.evict();
         mailNotificationService.notifyAppointmentEvent(appointment, "已受理");
         return referenceLookupService.enrichAppointment(appointment);
     }
@@ -111,6 +115,7 @@ public class AppointmentService {
         appointment.setStatus(AppointmentStatus.REJECTED.name());
         appointment.setRejectReason(request.getReason());
         appointmentMapper.updateById(appointment);
+        dashboardCacheService.evict();
         mailNotificationService.notifyAppointmentEvent(appointment, "已驳回");
         return referenceLookupService.enrichAppointment(appointment);
     }
@@ -124,6 +129,7 @@ public class AppointmentService {
         }
         appointment.setStatus(AppointmentStatus.CANCELLED.name());
         appointmentMapper.updateById(appointment);
+        dashboardCacheService.evict();
         return referenceLookupService.enrichAppointment(appointment);
     }
 
@@ -138,6 +144,7 @@ public class AppointmentService {
         WorkOrderResponse response = workOrderService.createFromAppointment(appointment);
         appointment.setStatus(AppointmentStatus.CONVERTED.name());
         appointmentMapper.updateById(appointment);
+        dashboardCacheService.evict();
         return response;
     }
 

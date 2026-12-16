@@ -15,6 +15,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
+
 /**
  * Handles profile inspection, self-service profile updates, and password rotation.
  */
@@ -60,7 +62,7 @@ public class ProfileService {
         user.setPasswordHash(passwordEncoder.encode(request.getNewPassword()));
         userMapper.updateById(user);
         refreshTokenService.revokeByUserId(userId);
-        if (userMapper.incrementTokenVersion(userId) == 0) {
+        if (userMapper.incrementTokenVersion(userId, LocalDateTime.now()) == 0) {
             throw BusinessException.unauthorized("登录凭证已失效");
         }
     }

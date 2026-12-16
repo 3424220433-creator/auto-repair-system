@@ -28,6 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.time.Duration;
+import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -146,7 +147,7 @@ public class RequisitionService {
                         -quantity, before.getStockQuantity(), after.getStockQuantity(),
                         "领料单 " + requisition.getRequisitionNo() + " 发料");
             }
-            if (requisitionMapper.markIssued(id, SecurityUtils.currentUserId()) == 0) {
+            if (requisitionMapper.markIssued(id, SecurityUtils.currentUserId(), LocalDateTime.now()) == 0) {
                 throw BusinessException.conflict("领料单已被处理，不能重复发料");
             }
             realtimeNotificationService.notifyOrderEvent(

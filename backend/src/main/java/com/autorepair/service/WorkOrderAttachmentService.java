@@ -18,7 +18,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -33,13 +32,14 @@ public class WorkOrderAttachmentService {
     private final WorkOrderAttachmentMapper attachmentMapper;
     private final WorkOrderService workOrderService;
     private final FileStorageService fileStorageService;
+    private final ReferenceLookupService referenceLookupService;
 
     public List<AttachmentResponse> list(Long orderId) {
         WorkOrder order = workOrderService.requireOrder(orderId);
         workOrderService.checkReadAccess(order);
         List<WorkOrderAttachment> attachments = attachmentMapper.selectList(
                 new QueryWrapper<WorkOrderAttachment>().eq("order_id", orderId).orderByDesc("id"));
-        return attachments.stream().map(AttachmentResponse::from).collect(Collectors.toList());
+        return referenceLookupService.enrichAttachments(attachments);
     }
 
     public AttachmentResponse upload(Long orderId, MultipartFile file) {
@@ -66,7 +66,7 @@ public class WorkOrderAttachmentService {
         attachment.setObjectKey(objectKey);
         attachment.setUploaderId(SecurityUtils.currentUserId());
         attachmentMapper.insert(attachment);
-        return AttachmentResponse.from(attachment);
+        return referenceLookupService.enrichAttachment(attachment);
     }
 
     public String downloadUrl(Long orderId, Long attachmentId) {
