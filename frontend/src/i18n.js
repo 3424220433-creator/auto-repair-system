@@ -1,6 +1,7 @@
 import { createI18n } from 'vue-i18n'
 import { watchEffect } from 'vue'
 import copy from './messages.json'
+import { localizeStatusCodes, statusLabel } from './utils/statuses.js'
 
 // Chinese source text is the stable key for the existing service vocabulary.
 const key = 'revline.locale'
@@ -51,28 +52,36 @@ const patterns = Object.keys(copy)
   )
   .map((id) => [id, new RegExp('^' + id.replace(/\{\d\}/g, '([\\s\\S]*?)') + '$')])
 export function displayCopy(text) {
-  return locale.value === 'zh' && typeof text === 'string' ? chineseCopy(text) : text
+  if (typeof text !== 'string') return text
+  return locale.value === 'zh' ? chineseCopy(localizeStatusCodes(text, 'zh')) : localizeStatusCodes(text, 'en')
+}
+
+function isStatusTemplate(id) {
+  return id.includes('当前状态为')
 }
 
 export function noticeText(value) {
-  if (locale.value === 'en') {
-    for (const [key, pattern] of patterns) {
-      const match = pattern.exec(value)
-      if (match) return tr(key, match.slice(1))
-    }
+  for (const [key, pattern] of patterns) {
+    const match = pattern.exec(value)
+    if (!match) continue
+    const args = match.slice(1).map((arg) => {
+      if (!isStatusTemplate(key)) return arg
+      return statusLabel(arg.trim(), locale.value === 'zh' ? 'zh' : 'en', key) || arg
+    })
+    return locale.value === 'zh' ? chineseCopy(tr(key, args)) : tr(key, args)
   }
   return displayCopy(value)
 }
 export function message(value) {
   if (typeof value !== 'string') return value
-  if (locale.value === 'zh') return chineseCopy(value)
+  if (locale.value === 'zh') return chineseCopy(localizeStatusCodes(value, 'zh'))
   if (Object.hasOwn(copy, value)) return tr(value)
   if (/^\w+: /.test(value)) {
     return value
       .split('; ')
       .map((part) => {
         const detail = part.slice(part.indexOf(': ') + 2)
-        return Object.hasOwn(copy, detail) ? tr(detail) : part
+        return Object.hasOwn(copy, detail) ? tr(detail) : localizeStatusCodes(part, 'en')
       })
       .join(' ')
   }
