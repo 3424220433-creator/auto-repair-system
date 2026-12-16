@@ -2,19 +2,23 @@
 FROM maven:3.9-eclipse-temurin-17 AS build
 WORKDIR /build
 
-COPY pom.xml .
-RUN mvn -B -q dependency:go-offline
+RUN mkdir -p /root/.m2 && printf '%s\n' \
+    '<settings><mirrors><mirror>' \
+    '<id>aliyun</id><mirrorOf>central</mirrorOf>' \
+    '<url>https://maven.aliyun.com/repository/public</url>' \
+    '</mirror></mirrors></settings>' > /root/.m2/settings.xml
 
+COPY pom.xml .
 COPY src ./src
 RUN mvn -B -q package -DskipTests
 
-FROM eclipse-temurin:17-jre-alpine
+FROM eclipse-temurin:17-jre
 WORKDIR /app
 
 ENV TZ=Asia/Shanghai \
     JAVA_OPTS="-XX:MaxRAMPercentage=75"
 
-RUN addgroup -S app && adduser -S app -G app \
+RUN groupadd --system app && useradd --system --gid app app \
     && mkdir -p /app/data \
     && chown -R app:app /app
 
