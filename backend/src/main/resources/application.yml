@@ -75,6 +75,8 @@ app:
   minio:
     enabled: ${MINIO_ENABLED:false}
     endpoint: ${MINIO_ENDPOINT:http://localhost:9000}
+    public-endpoint: ${MINIO_PUBLIC_ENDPOINT:}
+    region: ${MINIO_REGION:us-east-1}
     access-key: ${MINIO_ACCESS_KEY:}
     secret-key: ${MINIO_SECRET_KEY:}
     bucket: ${MINIO_BUCKET:auto-repair}
@@ -94,7 +96,7 @@ app:
     base-url: ${AI_BASE_URL:https://api.openai.com/v1}
     api-key: ${AI_API_KEY:}
     model: ${AI_MODEL:gpt-4o-mini}
-    timeout-seconds: ${AI_TIMEOUT_SECONDS:15}
+    timeout-seconds: ${AI_TIMEOUT_SECONDS:30}
 
 springdoc:
   swagger-ui:

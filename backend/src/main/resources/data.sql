@@ -1,21 +1,21 @@
 -- 仅用于课程项目本地演示的初始化数据，不代表真实客户或真实门店数据。
-INSERT OR IGNORE INTO sys_user (id, username, password_hash, real_name, phone, enabled, token_version, deleted) VALUES
-(1, 'admin', '$2a$10$qXHycjaoN2zwSrgXmVUxcOUTIOn815onO5rh2bJlg7ZJcRSaNEVEy', '演示管理员', '13800000001', 1, 0, 0),
-(2, 'owner', '$2a$10$UbHv8Il8HtcPV0zxECUZ6uG8KZChwpWndyKkn00xP.HLcVA2Frp8y', '演示车主', '13800000002', 1, 0, 0),
-(3, 'advisor', '$2a$10$WeIPmso2fszY3vqAlJCA7ejWvk6eVu3adY0THR9OIThhKKZ6Q00V.', '演示服务顾问', '13800000003', 1, 0, 0),
-(4, 'technician', '$2a$10$2IyWHkSrTzAI4V5aCTteKOJzaeJfxYktS.HnCcdTfe7SitMpoUDKC', '演示维修技师', '13800000004', 1, 0, 0),
-(5, 'parts', '$2a$10$RJpsf05DsTbuU/rUcjg3v.Z1vcnRfCzqjXdnZE5qu0FOFlO9NW1tO', '演示配件管理员', '13800000005', 1, 0, 0),
-(6, 'inspector', '$2a$10$JwC1ostX.OvzvTXEfFa7kO8Qks5DTOlxibom6IUyAoP4qAgvsCUeG', '演示质检员', '13800000006', 1, 0, 0),
-(7, 'cashier', '$2a$10$fGfcQZOxLWiyYel3AhNrh.x2le4x.Bb0a456u6s2BrJQmDXHzliZq', '演示结算员', '13800000007', 1, 0, 0);
+INSERT OR IGNORE INTO sys_user (id, username, password_hash, real_name, phone, enabled, token_version, deleted, created_at, updated_at) VALUES
+(1, 'admin', '$2a$10$qXHycjaoN2zwSrgXmVUxcOUTIOn815onO5rh2bJlg7ZJcRSaNEVEy', '演示管理员', '13800000001', 1, 0, 0, datetime('now', 'localtime'), datetime('now', 'localtime')),
+(2, 'owner', '$2a$10$UbHv8Il8HtcPV0zxECUZ6uG8KZChwpWndyKkn00xP.HLcVA2Frp8y', '演示车主', '13800000002', 1, 0, 0, datetime('now', 'localtime'), datetime('now', 'localtime')),
+(3, 'advisor', '$2a$10$WeIPmso2fszY3vqAlJCA7ejWvk6eVu3adY0THR9OIThhKKZ6Q00V.', '演示服务顾问', '13800000003', 1, 0, 0, datetime('now', 'localtime'), datetime('now', 'localtime')),
+(4, 'technician', '$2a$10$2IyWHkSrTzAI4V5aCTteKOJzaeJfxYktS.HnCcdTfe7SitMpoUDKC', '演示维修技师', '13800000004', 1, 0, 0, datetime('now', 'localtime'), datetime('now', 'localtime')),
+(5, 'parts', '$2a$10$RJpsf05DsTbuU/rUcjg3v.Z1vcnRfCzqjXdnZE5qu0FOFlO9NW1tO', '演示配件管理员', '13800000005', 1, 0, 0, datetime('now', 'localtime'), datetime('now', 'localtime')),
+(6, 'inspector', '$2a$10$JwC1ostX.OvzvTXEfFa7kO8Qks5DTOlxibom6IUyAoP4qAgvsCUeG', '演示质检员', '13800000006', 1, 0, 0, datetime('now', 'localtime'), datetime('now', 'localtime')),
+(7, 'cashier', '$2a$10$fGfcQZOxLWiyYel3AhNrh.x2le4x.Bb0a456u6s2BrJQmDXHzliZq', '演示结算员', '13800000007', 1, 0, 0, datetime('now', 'localtime'), datetime('now', 'localtime'));
 
-INSERT OR IGNORE INTO sys_role (id, code, name, description) VALUES
-(1, 'ADMIN', '系统管理员', '管理用户、角色、权限和系统数据'),
-(2, 'OWNER', '车主', '管理自己的车辆预约并确认报价'),
-(3, 'ADVISOR', '服务顾问', '接车、检测报价、指派技师和交车'),
-(4, 'TECHNICIAN', '维修技师', '维修、申请领料和提交质检'),
-(5, 'PARTS_MANAGER', '配件管理员', '配件档案、入库、发料和退料'),
-(6, 'INSPECTOR', '质检员', '维修质量检查'),
-(7, 'CASHIER', '结算员', '生成结算单和确认收款');
+INSERT OR IGNORE INTO sys_role (id, code, name, description, created_at, updated_at) VALUES
+(1, 'ADMIN', '系统管理员', '管理用户、角色、权限和系统数据', datetime('now', 'localtime'), datetime('now', 'localtime')),
+(2, 'OWNER', '车主', '管理自己的车辆预约并确认报价', datetime('now', 'localtime'), datetime('now', 'localtime')),
+(3, 'ADVISOR', '服务顾问', '接车、检测报价、指派技师和交车', datetime('now', 'localtime'), datetime('now', 'localtime')),
+(4, 'TECHNICIAN', '维修技师', '维修、申请领料和提交质检', datetime('now', 'localtime'), datetime('now', 'localtime')),
+(5, 'PARTS_MANAGER', '配件管理员', '配件档案、入库、发料和退料', datetime('now', 'localtime'), datetime('now', 'localtime')),
+(6, 'INSPECTOR', '质检员', '维修质量检查', datetime('now', 'localtime'), datetime('now', 'localtime')),
+(7, 'CASHIER', '结算员', '生成结算单和确认收款', datetime('now', 'localtime'), datetime('now', 'localtime'));
 
 INSERT OR IGNORE INTO sys_permission (id, code, name, description) VALUES
 (1, 'user:read', '查看用户', '用户列表和详情'),
@@ -80,7 +80,7 @@ INSERT OR IGNORE INTO sys_user_role (user_id, role_id) VALUES
 
 -- 角色权限只在首次初始化时写入；之后管理端修改的权限不会被重启覆盖
 INSERT OR IGNORE INTO sys_seed (seed_key, applied_at)
-SELECT 'rbac-v1', datetime('now')
+SELECT 'rbac-v1', datetime('now', 'localtime')
 WHERE EXISTS (SELECT 1 FROM sys_role_permission);
 
 INSERT OR IGNORE INTO sys_role_permission (role_id, permission_id)
@@ -137,7 +137,7 @@ SELECT 7, id FROM sys_permission WHERE code IN (
 AND NOT EXISTS (SELECT 1 FROM sys_seed WHERE seed_key = 'rbac-v1');
 
 INSERT OR IGNORE INTO sys_seed (seed_key, applied_at)
-VALUES ('rbac-v1', datetime('now'));
+VALUES ('rbac-v1', datetime('now', 'localtime'));
 
 -- 运营看板权限使用独立种子键，保证已初始化过的数据库也能补发该权限
 INSERT OR IGNORE INTO sys_role_permission (role_id, permission_id)
@@ -147,7 +147,7 @@ WHERE p.code = 'dashboard:read'
   AND NOT EXISTS (SELECT 1 FROM sys_seed WHERE seed_key = 'dashboard-v1');
 
 INSERT OR IGNORE INTO sys_seed (seed_key, applied_at)
-VALUES ('dashboard-v1', datetime('now'));
+VALUES ('dashboard-v1', datetime('now', 'localtime'));
 
 -- 附件权限使用独立种子键，保证已初始化过的数据库也能补发该权限
 INSERT OR IGNORE INTO sys_permission (code, name, description) VALUES
@@ -160,7 +160,7 @@ WHERE p.code = 'work-order:attachment'
   AND NOT EXISTS (SELECT 1 FROM sys_seed WHERE seed_key = 'attachment-v1');
 
 INSERT OR IGNORE INTO sys_seed (seed_key, applied_at)
-VALUES ('attachment-v1', datetime('now'));
+VALUES ('attachment-v1', datetime('now', 'localtime'));
 
 -- 预约核销权限使用独立种子键，保证已初始化过的数据库也能补发该权限
 INSERT OR IGNORE INTO sys_permission (code, name, description) VALUES
@@ -180,19 +180,19 @@ WHERE p.code = 'verification:consume'
   AND NOT EXISTS (SELECT 1 FROM sys_seed WHERE seed_key = 'verification-v1');
 
 INSERT OR IGNORE INTO sys_seed (seed_key, applied_at)
-VALUES ('verification-v1', datetime('now'));
+VALUES ('verification-v1', datetime('now', 'localtime'));
 
-INSERT OR IGNORE INTO vehicle (id, owner_id, plate_number, vin, brand, model, model_year, mileage) VALUES
-(1, 2, '沪DEMO01', 'DEMO0000000000001', '演示品牌', '演示车型', 2022, 28000);
+INSERT OR IGNORE INTO vehicle (id, owner_id, plate_number, vin, brand, model, model_year, mileage, created_at, updated_at) VALUES
+(1, 2, '沪DEMO01', 'DEMO0000000000001', '演示品牌', '演示车型', 2022, 28000, datetime('now', 'localtime'), datetime('now', 'localtime'));
 
-INSERT OR IGNORE INTO appointment (id, appointment_no, owner_id, vehicle_id, expected_time, problem_description, status) VALUES
-(1, 'APPT-DEMO-001', 2, 1, datetime('now', '+1 day'), '演示预约：车辆制动时有异响，请检测。', 'PENDING');
+INSERT OR IGNORE INTO appointment (id, appointment_no, owner_id, vehicle_id, expected_time, problem_description, status, created_at, updated_at) VALUES
+(1, 'APPT-DEMO-001', 2, 1, datetime('now', 'localtime', '+1 day'), '演示预约：车辆制动时有异响，请检测。', 'PENDING', datetime('now', 'localtime'), datetime('now', 'localtime'));
 
-INSERT OR IGNORE INTO part (id, part_no, name, specification, unit, sale_price_cents, stock_quantity, min_stock, enabled) VALUES
-(1, 'PART-DEMO-001', '演示机油滤清器', '标准规格', '个', 6800, 50, 5, 1),
-(2, 'PART-DEMO-002', '演示制动片', '前轮套装', '套', 32800, 20, 3, 1);
+INSERT OR IGNORE INTO part (id, part_no, name, specification, unit, sale_price_cents, stock_quantity, min_stock, enabled, created_at, updated_at) VALUES
+(1, 'PART-DEMO-001', '演示机油滤清器', '标准规格', '个', 6800, 50, 5, 1, datetime('now', 'localtime'), datetime('now', 'localtime')),
+(2, 'PART-DEMO-002', '演示制动片', '前轮套装', '套', 32800, 20, 3, 1, datetime('now', 'localtime'), datetime('now', 'localtime'));
 
 INSERT OR IGNORE INTO inventory_transaction
-(id, transaction_no, part_id, requisition_item_id, transaction_type, change_quantity, before_quantity, after_quantity, operator_id, remark) VALUES
-(1, 'INIT-PART-001', 1, NULL, 'STOCK_IN', 50, 0, 50, 5, '演示配件期初库存'),
-(2, 'INIT-PART-002', 2, NULL, 'STOCK_IN', 20, 0, 20, 5, '演示配件期初库存');
+(id, transaction_no, part_id, requisition_item_id, transaction_type, change_quantity, before_quantity, after_quantity, operator_id, remark, created_at, updated_at) VALUES
+(1, 'INIT-PART-001', 1, NULL, 'STOCK_IN', 50, 0, 50, 5, '演示配件期初库存', datetime('now', 'localtime'), datetime('now', 'localtime')),
+(2, 'INIT-PART-002', 2, NULL, 'STOCK_IN', 20, 0, 20, 5, '演示配件期初库存', datetime('now', 'localtime'), datetime('now', 'localtime'));

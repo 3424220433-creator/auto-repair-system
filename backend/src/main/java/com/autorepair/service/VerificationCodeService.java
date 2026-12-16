@@ -38,17 +38,20 @@ public class VerificationCodeService {
     private final AppointmentMapper appointmentMapper;
     private final AppointmentService appointmentService;
     private final QrCodeService qrCodeService;
+    private final DashboardCacheService dashboardCacheService;
     private final int expiryHours;
 
     public VerificationCodeService(VerificationCodeMapper verificationCodeMapper,
                                    AppointmentMapper appointmentMapper,
                                    AppointmentService appointmentService,
                                    QrCodeService qrCodeService,
+                                   DashboardCacheService dashboardCacheService,
                                    @Value("${app.verification.expiry-hours:72}") int expiryHours) {
         this.verificationCodeMapper = verificationCodeMapper;
         this.appointmentMapper = appointmentMapper;
         this.appointmentService = appointmentService;
         this.qrCodeService = qrCodeService;
+        this.dashboardCacheService = dashboardCacheService;
         this.expiryHours = expiryHours;
     }
 
@@ -101,6 +104,7 @@ public class VerificationCodeService {
         if (AppointmentStatus.PENDING.name().equals(appointment.getStatus())) {
             appointment.setStatus(AppointmentStatus.ACCEPTED.name());
             appointmentMapper.updateById(appointment);
+            dashboardCacheService.evict();
         }
         log.info("预约核销成功：appointmentId={}，code={}，operator={}",
                 appointment.getId(), code, entity.getUsedBy());

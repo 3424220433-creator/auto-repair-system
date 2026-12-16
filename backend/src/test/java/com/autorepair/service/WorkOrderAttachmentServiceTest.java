@@ -16,6 +16,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.mock.web.MockMultipartFile;
 
+import java.util.List;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -40,6 +42,9 @@ class WorkOrderAttachmentServiceTest {
     @Mock
     private FileStorageService fileStorageService;
 
+    @Mock
+    private ReferenceLookupService referenceLookupService;
+
     @InjectMocks
     private WorkOrderAttachmentService attachmentService;
 
@@ -49,6 +54,11 @@ class WorkOrderAttachmentServiceTest {
         order.setId(7L);
         order.setOwnerId(2L);
         when(workOrderService.requireOrder(7L)).thenReturn(order);
+        when(referenceLookupService.enrichAttachment(any(WorkOrderAttachment.class))).thenAnswer(inv -> {
+            AttachmentResponse vo = AttachmentResponse.from(inv.getArgument(0));
+            vo.setUploaderName("演示服务顾问");
+            return vo;
+        });
         MockMultipartFile file = new MockMultipartFile("file", "damage.png", "image/png",
                 "fake-png-content".getBytes());
 
@@ -61,11 +71,35 @@ class WorkOrderAttachmentServiceTest {
             assertThat(response.getFileName()).isEqualTo("damage.png");
             assertThat(response.getContentType()).isEqualTo("image/png");
             assertThat(response.getSizeBytes()).isEqualTo(file.getSize());
+            assertThat(response.getUploaderName()).isEqualTo("演示服务顾问");
             verify(fileStorageService).upload(
                     org.mockito.ArgumentMatchers.startsWith("work-orders/7/"),
                     any(), eq(file.getSize()), eq("image/png"));
             verify(attachmentMapper).insert(any(WorkOrderAttachment.class));
         }
+    }
+
+    @Test
+    void listEnrichesUploaderNames() {
+        WorkOrder order = new WorkOrder();
+        order.setId(7L);
+        when(workOrderService.requireOrder(7L)).thenReturn(order);
+        WorkOrderAttachment attachment = new WorkOrderAttachment();
+        attachment.setId(9L);
+        attachment.setOrderId(7L);
+        attachment.setFileName("brake.png");
+        attachment.setUploaderId(3L);
+        List<WorkOrderAttachment> rows = List.of(attachment);
+        when(attachmentMapper.selectList(any())).thenReturn(rows);
+        AttachmentResponse enriched = AttachmentResponse.from(attachment);
+        enriched.setUploaderName("演示服务顾问");
+        when(referenceLookupService.enrichAttachments(rows)).thenReturn(List.of(enriched));
+
+        List<AttachmentResponse> result = attachmentService.list(7L);
+
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).getUploaderName()).isEqualTo("演示服务顾问");
+        verify(referenceLookupService).enrichAttachments(rows);
     }
 
     @Test

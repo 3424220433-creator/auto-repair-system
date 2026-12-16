@@ -6,6 +6,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.time.Duration;
 
@@ -52,6 +54,33 @@ public class DashboardCacheService {
         }
         try {
             redisTemplate.opsForValue().set(CACHE_KEY, objectMapper.writeValueAsString(summary), ttl);
+        } catch (Exception ex) {
+            degrade(ex);
+        }
+    }
+
+    public void evict() {
+        if (!usable()) {
+            return;
+        }
+        if (TransactionSynchronizationManager.isActualTransactionActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    deleteCache();
+                }
+            });
+            return;
+        }
+        deleteCache();
+    }
+
+    private void deleteCache() {
+        if (!usable()) {
+            return;
+        }
+        try {
+            redisTemplate.delete(CACHE_KEY);
         } catch (Exception ex) {
             degrade(ex);
         }

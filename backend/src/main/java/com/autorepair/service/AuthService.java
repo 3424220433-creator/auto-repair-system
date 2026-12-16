@@ -30,6 +30,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
@@ -120,7 +121,7 @@ public class AuthService {
         }
         if (!refreshTokenService.consume(jti, userId)) {
             // Replay or revoked refresh token detected: revoke active sessions for safety.
-            userMapper.incrementTokenVersion(userId);
+            userMapper.incrementTokenVersion(userId, LocalDateTime.now());
             refreshTokenService.revokeByUserId(userId);
             throw BusinessException.unauthorized("刷新凭证已失效，请重新登录");
         }
@@ -131,7 +132,7 @@ public class AuthService {
     public void logout() {
         Long userId = SecurityUtils.currentUserId();
         refreshTokenService.revokeByUserId(userId);
-        if (userMapper.incrementTokenVersion(userId) == 0) {
+        if (userMapper.incrementTokenVersion(userId, LocalDateTime.now()) == 0) {
             throw BusinessException.unauthorized("登录凭证已失效");
         }
     }

@@ -10,12 +10,14 @@ import com.autorepair.entity.Settlement;
 import com.autorepair.entity.User;
 import com.autorepair.entity.Vehicle;
 import com.autorepair.entity.WorkOrder;
+import com.autorepair.entity.WorkOrderAttachment;
 import com.autorepair.entity.WorkOrderLog;
 import com.autorepair.mapper.PartMapper;
 import com.autorepair.mapper.UserMapper;
 import com.autorepair.mapper.VehicleMapper;
 import com.autorepair.mapper.WorkOrderMapper;
 import com.autorepair.vo.AppointmentResponse;
+import com.autorepair.vo.AttachmentResponse;
 import com.autorepair.vo.InventoryTransactionResponse;
 import com.autorepair.vo.QualityInspectionResponse;
 import com.autorepair.vo.RequisitionItemResponse;
@@ -249,6 +251,24 @@ public class ReferenceLookupService {
             vo.setOperatorName(userName(users, tx.getOperatorId()));
             return vo;
         }).collect(Collectors.toList());
+    }
+
+    public List<AttachmentResponse> enrichAttachments(List<WorkOrderAttachment> attachments) {
+        if (attachments == null || attachments.isEmpty()) {
+            return Collections.emptyList();
+        }
+        Set<Long> uploaderIds = attachments.stream().map(WorkOrderAttachment::getUploaderId)
+                .filter(Objects::nonNull).collect(Collectors.toSet());
+        Map<Long, User> users = batchMap(userMapper, uploaderIds, User::getId);
+        return attachments.stream().map(attachment -> {
+            AttachmentResponse vo = AttachmentResponse.from(attachment);
+            vo.setUploaderName(userName(users, attachment.getUploaderId()));
+            return vo;
+        }).collect(Collectors.toList());
+    }
+
+    public AttachmentResponse enrichAttachment(WorkOrderAttachment attachment) {
+        return attachment == null ? null : enrichAttachments(List.of(attachment)).get(0);
     }
 
     private <T> Map<Long, T> batchMap(BaseMapper<T> mapper, Collection<Long> ids, Function<T, Long> idGetter) {

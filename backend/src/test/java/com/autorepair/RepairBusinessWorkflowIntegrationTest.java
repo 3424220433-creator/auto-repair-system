@@ -5,6 +5,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 
+import java.time.Duration;
+import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -150,7 +152,10 @@ class RepairBusinessWorkflowIntegrationTest extends AbstractIntegrationTest {
     @Test
     void repeatedIssueIsRejectedWithoutSecondStockDeductionOrTransaction() throws Exception {
         long orderId = createRepairingOrder();
+        LocalDateTime beforeIssue = LocalDateTime.now().minusSeconds(5);
         JsonNode issued = createIssuedRequisition(orderId, 1, 3);
+        LocalDateTime issuedAt = LocalDateTime.parse(issued.at("/data/issuedAt").asText().replace(' ', 'T'));
+        assertThat(Duration.between(beforeIssue, issuedAt).abs()).isLessThan(Duration.ofMinutes(2));
         long requisitionId = issued.at("/data/id").asLong();
         long itemId = issued.at("/data/items/0/id").asLong();
         assertThat(stock(1)).isEqualTo(47);

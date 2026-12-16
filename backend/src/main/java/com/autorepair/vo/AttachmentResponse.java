@@ -15,11 +15,12 @@ public class AttachmentResponse {
     private String contentType;
     private Long sizeBytes;
     private Long uploaderId;
+    private String uploaderName;
     private LocalDateTime createdAt;
 
     public static AttachmentResponse from(WorkOrderAttachment attachment) {
         return new AttachmentResponse(attachment.getId(), attachment.getOrderId(), attachment.getFileName(),
-                attachment.getContentType(), attachment.getSizeBytes(), attachment.getUploaderId(),
+                attachment.getContentType(), attachment.getSizeBytes(), attachment.getUploaderId(), null,
                 attachment.getCreatedAt());
     }
 }
