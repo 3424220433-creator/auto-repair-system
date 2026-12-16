@@ -260,3 +260,77 @@ test('mobile navigation, registration and settings share the last section', asyn
   await expect(page.locator('.auth-form')).toBeInViewport()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375)
 })
+
+test('process steps complete in view as the silhouette glides in from the right', async ({ page }) => {
+  const readProcess = () =>
+    page.evaluate(() => {
+      const car = document.querySelector('#process .drawing-silhouette')
+      const last = document.querySelector('.journey li:last-child')
+      const carMatrix = new DOMMatrixReadOnly(getComputedStyle(car).transform)
+      const lastStyle = getComputedStyle(last)
+      const lastMatrix = new DOMMatrixReadOnly(lastStyle.transform)
+      return {
+        tx: carMatrix.m41,
+        carTransform: getComputedStyle(car).transform,
+        lastOpacity: Number(lastStyle.opacity),
+        lastTy: lastMatrix.m42,
+        overflowX: document.documentElement.scrollWidth - innerWidth,
+      }
+    })
+
+  for (const viewport of [
+    { width: 1280, height: 720 },
+    { width: 1865, height: 928 },
+  ]) {
+    await page.setViewportSize(viewport)
+    await page.goto('/')
+    await page.evaluate(() => {
+      const intro = document.querySelector('.journey-intro')
+      window.scrollTo({ top: intro.getBoundingClientRect().top + scrollY - innerHeight * 0.65, behavior: 'instant' })
+    })
+    await expect.poll(async () => (await readProcess()).tx).toBeGreaterThan(40)
+    expect((await readProcess()).overflowX).toBe(0)
+
+    await page.evaluate(() => {
+      const section = document.querySelector('#process')
+      const rect = section.getBoundingClientRect()
+      const centered = rect.top + scrollY + (rect.height - innerHeight) / 2
+      window.scrollTo({ top: centered - 48, behavior: 'instant' })
+    })
+    await expect
+      .poll(async () => {
+        const s = await readProcess()
+        return s.tx > 40 && s.lastOpacity < 0.9
+      })
+      .toBe(true)
+
+    await page.evaluate(() => {
+      const section = document.querySelector('#process')
+      const rect = section.getBoundingClientRect()
+      const centered = rect.top + scrollY + (rect.height - innerHeight) / 2
+      window.scrollTo({ top: centered, behavior: 'instant' })
+    })
+    await expect
+      .poll(async () => {
+        const s = await readProcess()
+        return Math.abs(s.tx) < 1 && s.lastOpacity === 1 && Math.abs(s.lastTy) < 1 && s.overflowX === 0
+      })
+      .toBe(true)
+    await page.locator('#process .drawing-silhouette img').evaluate((img) => img.decode())
+  }
+
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  await page.evaluate(() => {
+    const intro = document.querySelector('.journey-intro')
+    window.scrollTo({ top: intro.getBoundingClientRect().top + scrollY - innerHeight * 0.65, behavior: 'instant' })
+  })
+  await expect.poll(async () => (await readProcess()).tx).toBeGreaterThan(20)
+  expect((await readProcess()).overflowX).toBe(0)
+
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect.poll(async () => (await readProcess()).carTransform).toBe('none')
+  const reducedState = await readProcess()
+  expect(reducedState.lastOpacity).toBe(1)
+  expect(reducedState.overflowX).toBe(0)
+})
