@@ -37,6 +37,18 @@
   object-position: 10% 40%;
   display: block;
 }
+.account-art-register img {
+  object-position: 10% 44%;
+  filter: saturate(0.86);
+}
+.account-art.exposure-enter-active,
+.account-art.exposure-leave-active {
+  transition: opacity 0.45s ease;
+}
+.account-art.exposure-enter-from,
+.account-art.exposure-leave-to {
+  opacity: 0;
+}
 .account-copy {
   width: clamp(362px, 30vw, 488px);
   max-width: 100%;

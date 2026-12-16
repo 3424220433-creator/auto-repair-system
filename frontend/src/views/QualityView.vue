@@ -61,7 +61,7 @@
       </div>
       <AppPagination :page="page.page" :size="page.size" :total="page.total" :loading="loading" @change="changePage" />
     </section>
-    <AppModal v-if="createOpen" :title="$t('执行维修质检')" :eyebrow="$t('检查记录')" @close="createOpen = false"
+    <AppModal v-if="createOpen" :title="$t('执行维修质检')" :eyebrow="$t('检查记录')" scene="quality" @close="createOpen = false"
       ><form id="quality-form" class="form-stack" @submit.prevent="create">
         <label class="field"
           ><span>{{ $t('待质检工单') }}</span

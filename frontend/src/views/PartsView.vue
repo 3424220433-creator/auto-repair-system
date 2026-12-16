@@ -97,6 +97,7 @@
       v-if="formOpen"
       :title="editing ? $t('编辑配件') : $t('新增配件')"
       :eyebrow="$t('配件信息')"
+      scene="part"
       @close="formOpen = false"
       ><form id="part-form" class="form-grid" @submit.prevent="save">
         <label class="field"
@@ -133,14 +134,14 @@
         </button></template
       ></AppModal
     >
-    <AppModal v-if="stockPart" :title="$t('配件入库')" :eyebrow="$t('库存补充')" @close="stockPart = null"
+    <AppModal v-if="stockPart" :title="$t('配件入库')" :eyebrow="$t('库存补充')" scene="stock-in" compact @close="stockPart = null"
       ><form id="stock-form" class="form-stack" @submit.prevent="stockIn">
         <div class="description-box">
           <strong>{{ stockPart.name }} ({{ stockPart.partNo }})</strong>
           <p>{{ $t('当前库存：') }}{{ stockPart.stockQuantity }} {{ stockPart.unit }}</p>
         </div>
         <label class="field"
-          ><span>{{ $t('入库数量（') }}{{ stockPart.unit }})</span
+          ><span>{{ $t('入库数量（{0}）', [stockPart.unit]) }}</span
           ><input v-model="stockForm.quantity" type="number" required min="1" max="1000000" step="1" /></label
         ><label class="field"
           ><span

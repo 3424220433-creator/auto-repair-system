@@ -65,14 +65,41 @@ export function useScenes(site, reduced) {
           scrollTrigger: { trigger: '#account', start: 'top bottom', end: 'top 6%', scrub: 0.25 },
         })
       }
-      gsap.from('.journey li', {
-        opacity: 0.36,
-        y: 15,
-        stagger: 0.15,
-        ease: 'none',
-        duration: 0.2,
-        scrollTrigger: { trigger: '.journey ol', start: 'top 88%', end: 'bottom 70%', scrub: 0.2 },
-      })
+      const car = root.querySelector('.journey .drawing-silhouette')
+      const mm = gsap.matchMedia()
+      mm.add(
+        { desktop: '(min-width: 791px)', mobile: '(max-width: 790px)' },
+        ({ conditions }) => {
+          if (car) {
+            const arrival = gsap.timeline({
+              scrollTrigger: conditions.desktop
+                ? {
+                    trigger: '.journey-intro',
+                    start: 'top 76%',
+                    endTrigger: '.journey',
+                    end: 'center center',
+                    scrub: 0.45,
+                  }
+                : { trigger: '.journey-intro', start: 'top 86%', end: 'center 36%', scrub: 0.4 },
+            })
+            arrival
+              .from(car, { xPercent: 100, ease: 'none', duration: 1 }, 0)
+              .from(car, { opacity: 0.12, ease: 'power1.out', duration: 0.35 }, 0)
+          }
+          gsap.from('.journey li', {
+            opacity: 0.36,
+            y: 15,
+            stagger: 0.15,
+            ease: 'none',
+            duration: 0.2,
+            scrollTrigger: conditions.desktop
+              ? { trigger: '.journey ol', start: 'top 88%', endTrigger: '.journey', end: 'center center', scrub: 0.25 }
+              : { trigger: '.journey ol', start: 'top 92%', end: 'bottom 88%', scrub: 0.25 },
+          })
+        },
+        root,
+      )
+      return () => mm.revert()
     }, root)
   }
   onMounted(setup)

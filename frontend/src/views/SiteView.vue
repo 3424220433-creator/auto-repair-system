@@ -75,9 +75,11 @@
         </div>
       </section>
       <section v-if="guest" id="account" tabindex="-1" aria-labelledby="account-title">
-        <div class="account-art">
-          <img src="/media/cockpit.webp" loading="lazy" decoding="async" alt="" />
-        </div>
+        <Transition name="exposure">
+          <div :key="accountArt.src" class="account-art" :class="{ 'account-art-register': isRegister }">
+            <img :src="accountArt.src" loading="lazy" decoding="async" alt="" />
+          </div>
+        </Transition>
         <div class="account-copy">
           <h2 id="account-title">{{ $t(route.meta.account === 'register' ? '注册车主账号' : '账号登录') }}</h2>
           <RouterView />
@@ -103,6 +105,7 @@ import { useFilm } from '../site/film.js'
 import { useScenes } from '../site/scenes.js'
 import '../site/site.css'
 import '../site/account.css'
+import { formScenes } from '../components/formScenes.js'
 
 const scenes = [
   ['diagnostics', '故障检测', '描述车辆症状，先做一次 AI 预检。到店后由技师检查，确认故障原因。'],
@@ -130,6 +133,8 @@ watch(
     if (!token) guest.value = true
   },
 )
+const isRegister = computed(() => route.meta.account === 'register')
+const accountArt = computed(() => (isRegister.value ? formScenes.register : { src: '/media/cockpit.webp' }))
 const year = new Date().getFullYear()
 const canBook = computed(() => !auth.token || auth.can('appointment:read'))
 const booking = computed(() =>
@@ -144,6 +149,7 @@ useScenes(site, reduced)
 
 function jump(id) {
   if (route.meta.account) router.replace({ path: '/', query: { redirect: route.query.redirect } })
-  document.getElementById(id)?.scrollIntoView({ behavior: reduced.value ? 'instant' : 'smooth' })
+  const block = id === 'process' && window.innerWidth > 790 ? 'center' : 'start'
+  document.getElementById(id)?.scrollIntoView({ behavior: reduced.value ? 'instant' : 'smooth', block })
 }
 </script>

@@ -100,6 +100,7 @@
       v-if="formOpen"
       :title="editing ? $t('修改工单问题描述') : $t('现场送修建单')"
       :eyebrow="$t('送修信息')"
+      scene="work-order"
       @close="formOpen = false"
       ><form id="order-form" class="form-stack" @submit.prevent="save">
         <template v-if="!editing"
@@ -108,8 +109,8 @@
             ><select v-model="form.vehicleId" required>
               <option value="" disabled>{{ $t('请选择车辆') }}</option>
               <option v-for="vehicle in vehicles" :key="vehicle.id" :value="vehicle.id">
-                {{ vehicle.plateNumber }} · {{ vehicle.brand }} {{ vehicle.model }}{{ $t('（车主 #')
-                }}{{ vehicle.ownerId }})
+                {{ vehicle.plateNumber }} · {{ vehicle.brand }} {{ vehicle.model
+                }}{{ $t('（车主：{0}）', [vehicle.ownerName || `#${vehicle.ownerId}`]) }}
               </option>
             </select></label
           ><label class="field"

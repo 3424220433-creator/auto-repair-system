@@ -102,6 +102,7 @@
       v-if="formOpen"
       :title="mode === 'create' ? $t('创建用户') : mode === 'roles' ? $t('分配用户角色') : $t('编辑用户资料')"
       :eyebrow="$t('账号资料')"
+      scene="user"
       @close="formOpen = false"
       ><form id="user-form" class="form-stack" @submit.prevent="save">
         <template v-if="mode !== 'roles'"

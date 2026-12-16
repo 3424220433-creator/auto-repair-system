@@ -83,6 +83,7 @@
       v-if="modalOpen"
       :title="editing ? $t('编辑车辆档案') : $t('登记车辆')"
       :eyebrow="$t('车辆信息')"
+      scene="vehicle"
       @close="closeModal"
     >
       <form id="vehicle-form" class="form-grid" @submit.prevent="save">
@@ -140,6 +141,7 @@
       v-if="historyVehicle"
       :title="$t('{0} · 维保履历', [historyVehicle.plateNumber])"
       :eyebrow="$t('历史记录')"
+      scene="vehicle-history"
       wide
       @close="historyVehicle = null"
     >

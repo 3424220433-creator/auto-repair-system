@@ -42,7 +42,7 @@ textarea { resize: vertical; min-height: 90px; line-height: 1.6; }
 input:focus, select:focus, textarea:focus { border-color: #fff; box-shadow: 0 0 0 3px #ffffff14; }
 input:disabled, select:disabled, textarea:disabled { background: var(--face); color: var(--muted); }
 input[type='checkbox'] { width: 16px; min-height: 16px; height: 16px; accent-color: var(--ink); padding: 0; }
-button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible { outline: 3px solid #ff7474; outline-offset: 2px; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible { outline: 1.5px solid rgba(246, 246, 248, 0.78); outline-offset: 2px; }
 ::placeholder { color: #878993; }
 .skip-link { position: fixed; left: -9999px; top: 12px; z-index: 300; padding: 10px 14px; border-radius: 10px; background: var(--ink); color: #0d0e11; font-size: 13px; font-weight: 600; }
 header:is(.mast, .topbar) {

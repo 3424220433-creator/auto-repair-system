@@ -5,6 +5,7 @@ import { i18n, message } from './i18n.js'
 import { rowLabels } from './workspace/rowLabels.js'
 import './styles.css'
 import './workspace/pages.css'
+import './workspace/forms.css'
 
 watchEffect(() => {
   const title = router.currentRoute.value.meta.title

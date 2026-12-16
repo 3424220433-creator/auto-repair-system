@@ -98,7 +98,7 @@
       </div>
       <AppPagination :page="page.page" :size="page.size" :total="page.total" :loading="loading" @change="changePage" />
     </section>
-    <AppModal v-if="createOpen" :title="$t('生成工单结算单')" :eyebrow="$t('费用核算')" @close="createOpen = false"
+    <AppModal v-if="createOpen" :title="$t('生成工单结算单')" :eyebrow="$t('费用核算')" scene="settlement" compact @close="createOpen = false"
       ><form id="settlement-form" class="form-stack" @submit.prevent="create">
         <p class="muted">{{ $t('请选择质检通过且处于待结算状态的工单。费用明细由后端实时计算。') }}</p>
         <label class="field"
@@ -121,7 +121,7 @@
         </button></template
       ></AppModal
     >
-    <AppModal v-if="paying" :title="$t('确认结算收款')" :eyebrow="$t('款项登记')" @close="paying = null"
+    <AppModal v-if="paying" :title="$t('确认结算收款')" :eyebrow="$t('款项登记')" scene="payment" compact @close="paying = null"
       ><form id="payment-form" class="form-stack" @submit.prevent="pay">
         <div class="summary-band">
           <div>

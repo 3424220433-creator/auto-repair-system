@@ -251,7 +251,7 @@
           <li v-for="file in attachments" :key="file.id">
             <div>
               <strong>{{ file.fileName }}</strong><small
-                >{{ formatBytes(file.sizeBytes) }} {{ $t('· 上传人 #') }}{{ file.uploaderId }} ·
+                >{{ formatBytes(file.sizeBytes) }} {{ $t('· 上传人：{0}', [file.uploaderName || `#${file.uploaderId}`]) }} ·
                 {{ dateTime(file.createdAt, true) }}</small
               >
             </div>
@@ -270,7 +270,7 @@
         </ul>
       </section>
     </template>
-    <AppModal v-if="assignOpen" :title="$t('指派维修技师')" :eyebrow="$t('人员调度')" @close="assignOpen = false"
+    <AppModal v-if="assignOpen" :title="$t('指派维修技师')" :eyebrow="$t('人员调度')" scene="assign" compact @close="assignOpen = false"
       ><form id="assign-form" class="form-stack" @submit.prevent="assign">
         <label class="field"
           ><span>{{ $t('维修技师') }}</span
@@ -295,6 +295,7 @@
       v-if="quoteOpen"
       :title="$t('提交检测结果与维修报价')"
       :eyebrow="$t('维修方案')"
+      scene="quote"
       wide
       @close="quoteOpen = false"
       ><form id="quote-form" class="form-stack" @submit.prevent="submitQuote">
@@ -365,6 +366,8 @@
       v-if="reasonType"
       :title="reasonType === 'repair' ? $t('填写维修记录') : $t('驳回报价')"
       :eyebrow="reasonType === 'repair' ? $t('维修纪要') : $t('报价复核')"
+      :scene="reasonType === 'repair' ? 'repair-log' : 'reject-quote'"
+      compact
       @close="reasonType = ''"
       ><form id="reason-form" class="form-stack" @submit.prevent="submitReason">
         <p class="muted">

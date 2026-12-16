@@ -66,6 +66,7 @@
       v-if="formOpen"
       :title="editing ? $t('编辑角色') : $t('创建角色')"
       :eyebrow="$t('角色信息')"
+      scene="role"
       @close="formOpen = false"
       ><form id="role-form" class="form-stack" @submit.prevent="save">
         <label class="field"
@@ -101,6 +102,7 @@
           : $t('配置 {0} 的权限', [message(permissionRole.name)])
       "
       :eyebrow="$t('权限矩阵')"
+      scene="permissions"
       wide
       @close="permissionRole = null"
       ><form v-if="!readonlyPermissions" id="permission-form" class="form-stack" @submit.prevent="savePermissions">

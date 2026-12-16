@@ -86,7 +86,8 @@
   background:linear-gradient(90deg,#000e,#0009 32%,#0001 69%),
     linear-gradient(#0008,transparent 44%,#0003 70%,#000a);
 }
-.journey{--canvas:#0d0e10;padding:clamp(74px,7.2vw,150px) var(--edge);background:#0d0e10}
+.journey{--canvas:#0d0e10;padding:clamp(74px,7.2vw,150px) var(--edge);background:#0d0e10;overflow-x:clip}
+.cinematic .journey .drawing-silhouette{animation:none;mask-image:none}
 @supports (animation-timeline: view()){
   @media (prefers-reduced-motion:no-preference){
     .journey {position:relative;isolation:isolate}

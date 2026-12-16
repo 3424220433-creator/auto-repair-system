@@ -66,7 +66,7 @@
               <td class="description-cell">
                 <div v-for="line in item.items" :key="line.id" class="requisition-line">
                   <span>{{
-                    line.partName ? `${line.partName}${line.partNo ? `（${line.partNo})` : ''}` : partName(line.partId)
+                    line.partName ? `${line.partName}${line.partNo ? $t('（{0}）', [line.partNo]) : ''}` : partName(line.partId)
                   }}</span
                   ><small
                     >{{ $t('申请') }} {{ line.requestedQuantity }} {{ $t('/ 已发') }} {{ line.issuedQuantity }}
@@ -119,7 +119,7 @@
       </div>
       <AppPagination :page="page.page" :size="page.size" :total="page.total" :loading="loading" @change="changePage" />
     </section>
-    <AppModal v-if="createOpen" :title="$t('申请维修领料')" :eyebrow="$t('维修用料')" wide @close="createOpen = false"
+    <AppModal v-if="createOpen" :title="$t('申请维修领料')" :eyebrow="$t('维修用料')" scene="requisition" wide @close="createOpen = false"
       ><form id="requisition-form" class="form-stack" @submit.prevent="create">
         <label class="field"
           ><span>{{ $t('维修工单') }}</span
@@ -179,7 +179,7 @@
         </button></template
       ></AppModal
     >
-    <AppModal v-if="returning" :title="$t('配件退料')" :eyebrow="$t('库存退回')" wide @close="returning = null"
+    <AppModal v-if="returning" :title="$t('配件退料')" :eyebrow="$t('库存退回')" scene="return-parts" wide @close="returning = null"
       ><form id="return-form" class="form-stack" @submit.prevent="returnParts">
         <p class="muted">{{ $t('勾选本次需要退回的明细，并填写实际退料数量。') }}</p>
         <div class="table-wrap">

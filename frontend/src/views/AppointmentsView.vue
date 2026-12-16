@@ -156,6 +156,7 @@
       v-if="formOpen"
       :title="editing ? $t('修改预约') : $t('新建维修预约')"
       :eyebrow="$t('预约信息')"
+      scene="appointment"
       @close="formOpen = false"
     >
       <form id="appointment-form" class="form-stack" @submit.prevent="save">
@@ -188,7 +189,7 @@
           }}</span>
         </div>
         <div v-if="aiPrecheck" class="ai-panel">
-          <strong>{{ aiPrecheck.category }}{{ $t('（风险：') }}{{ aiPrecheck.severity }})</strong>
+          <strong>{{ aiPrecheck.category }}{{ $t('（风险：{0}）', [aiPrecheck.severity]) }}</strong>
           <p>{{ displayCopy(aiPrecheck.estimatedNote) }}</p>
           <ul>
             <li v-for="check in aiPrecheck.suggestedChecks" :key="check">{{ displayCopy(check) }}</li>
@@ -206,9 +207,9 @@
         </button></template
       >
     </AppModal>
-    <AppModal v-if="rejecting" :title="$t('驳回预约')" :eyebrow="$t('预约处理')" @close="rejecting = null"
+    <AppModal v-if="rejecting" :title="$t('驳回预约')" :eyebrow="$t('预约处理')" scene="reject-appointment" compact @close="rejecting = null"
       ><form id="reject-form" class="form-stack" @submit.prevent="reject">
-        <p class="muted">{{ $t('预约') }} {{ rejecting.appointmentNo }} {{ $t('将被驳回，请填写明确原因。') }}</p>
+        <p class="muted">{{ $t('预约 {0} 将被驳回，请填写明确原因。', [rejecting.appointmentNo]) }}</p>
         <label class="field"
           ><span>{{ $t('驳回原因') }}</span
           ><textarea v-model.trim="reason" required maxlength="500" autofocus />
@@ -222,7 +223,7 @@
         </button></template
       ></AppModal
     >
-    <AppModal v-if="qrCode" :title="$t('预约到店核销码')" :eyebrow="$t('到店凭证')" @close="qrCode = null"
+    <AppModal v-if="qrCode" :title="$t('预约到店核销码')" :eyebrow="$t('到店凭证')" scene="qr-pass" compact @close="qrCode = null"
       ><div class="qr-panel">
         <img class="qr-image" :src="`data:image/png;base64,${qrCode.qrImageBase64}`" :alt="$t('预约到店核销二维码')" />
         <p class="qr-text">{{ qrCode.code }}</p>
@@ -232,7 +233,7 @@
         </p>
       </div></AppModal
     >
-    <AppModal v-if="consumeOpen" :title="$t('扫码核销预约')" :eyebrow="$t('签到核验')" @close="consumeOpen = false"
+    <AppModal v-if="consumeOpen" :title="$t('扫码核销预约')" :eyebrow="$t('签到核验')" scene="consume" compact @close="consumeOpen = false"
       ><form id="consume-form" class="form-stack" @submit.prevent="consume">
         <p class="muted">{{ $t('输入车主出示的核销码（不区分大小写），核销后预约进入已受理状态。') }}</p>
         <label class="field"

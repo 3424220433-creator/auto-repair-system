@@ -12,13 +12,23 @@
 
     <div v-if="!loading && !loadError && profile" class="detail-columns">
       <div class="page-stack">
-        <section class="card">
-          <div class="section-heading">
-            <div>
+        <section class="card profile-form-card">
+          <aside
+            class="profile-form-stage profile-form-stage-photo"
+            :style="{
+              '--stage-focus': profileInfoScene.focus,
+              '--stage-banner-focus': profileInfoScene.bannerFocus,
+              '--stage-sat': profileInfoScene.saturation,
+            }"
+          >
+            <img :src="profileInfoScene.src" alt="" loading="lazy" decoding="async" />
+            <div class="profile-form-stage-copy">
+              <p class="eyebrow">{{ $t('我的账号') }}</p>
               <h2>{{ $t('基本资料') }}</h2>
               <p class="muted">{{ $t('修改真实姓名与联系电话后会同步更新顶部账号显示。') }}</p>
             </div>
-          </div>
+          </aside>
+          <div class="profile-form-body">
           <form class="form-stack" @submit.prevent="saveProfile">
             <label class="field">
               <span>{{ $t('登录用户名') }}</span>
@@ -55,15 +65,25 @@
               </button>
             </div>
           </form>
+          </div>
         </section>
 
-        <section class="card">
-          <div class="section-heading">
-            <div>
+        <section class="card profile-form-card">
+          <aside
+            class="profile-form-stage profile-form-stage-sketch"
+            :style="{
+              '--stage-focus': profilePasswordScene.focus,
+              '--stage-banner-focus': profilePasswordScene.bannerFocus,
+            }"
+          >
+            <img :src="profilePasswordScene.src" alt="" loading="lazy" decoding="async" />
+            <div class="profile-form-stage-copy">
+              <p class="eyebrow">{{ $t('账号安全') }}</p>
               <h2>{{ $t('修改登录密码') }}</h2>
               <p class="muted">{{ $t('修改成功后服务端会立即使原有登录凭证失效，需要重新登录。') }}</p>
             </div>
-          </div>
+          </aside>
+          <div class="profile-form-body">
           <form class="form-stack" @submit.prevent="savePassword">
             <label class="field">
               <span>{{ $t('原密码') }}</span>
@@ -106,6 +126,7 @@
               </button>
             </div>
           </form>
+          </div>
         </section>
       </div>
 
@@ -158,6 +179,10 @@ import { auth } from '../store/auth.js'
 import { notify } from '../store/toast.js'
 import { dateTime } from '../utils/format.js'
 import DataState from '../components/DataState.vue'
+import { formScenes } from '../components/formScenes.js'
+
+const profileInfoScene = formScenes['profile-info']
+const profilePasswordScene = formScenes['profile-password']
 
 const router = useRouter()
 const profile = ref(null)
